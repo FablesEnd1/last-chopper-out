@@ -86,7 +86,7 @@ function begin(h, score, n) {
   S.order = place < 0 ? MAPS.map((_, i) => (i + next) % MAPS.length) : [place]; Sim.start(h, trial ? 0 : h === 1 && !skill || duel && !skill ? 1 : skill, score, n); music();
 }
 function pause() {
-  if (!S.mode || S.phase === 'done') return; paused = !paused; for (const k in Sim.keys) Sim.keys[k] = 0;
+  if (!S.mode || S.phase === 'done') return; paused = !paused; late.clear(); for (const k in Sim.keys) Sim.keys[k] = 0;
   if (paused) { $('redo').hidden = !trial; write('pinfo', trial ? S.map.name : `${S.map.name}, round ${S.n + 1}, first to ${S.need}`); show('paused') } else show(''); music();
 }
 go('res', pause); go('redo', () => begin(1)); go('pset', () => settings('paused')); go('quit', home); $('pb').onclick = pause;
@@ -111,13 +111,15 @@ function menuKey(e) {
   if (!step) { if (!repeat) (list[at] || $(screen).querySelector('[data-first]') || list[0]).click(); return } list[at < 0 ? 0 : (at + step + list.length) % list.length].focus(); blip();
 }
 addEventListener('pointerdown', () => { touched = true; Replay.stop(); if (screen) tune() });
+// a tap shorter than one picture still counts: letting go waits until the game has seen the press for three steps (1/40 second)
+const seen = {}, late = new Set(); const down = k => { Sim.keys[k] = 1; seen[k] = 0; late.delete(k) }, lift = k => { if (Sim.keys[k] && seen[k] < 3 && S.mode && !paused) late.add(k); else Sim.keys[k] = 0 }, stepped = () => { for (const k in seen) if (seen[k] < 3) seen[k]++; for (const k of late) if (seen[k] >= 3) { Sim.keys[k] = 0; late.delete(k) } };
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; touched = true; if (Replay.on) { e.preventDefault(); if (!e.repeat) Replay.stop(); return } if (screen) { tune(); return menuKey(e) }
-  const k = KEY[e.code]; if (k) { e.preventDefault(); Sim.keys[k] = 1 } else if (e.code === 'Escape' && !e.repeat) pause(); else if (e.code === 'KeyM' && !e.repeat) $('mb').click();
+  const k = KEY[e.code]; if (k) { e.preventDefault(); if (!e.repeat) down(k) } else if (e.code === 'Escape' && !e.repeat) pause(); else if (e.code === 'KeyM' && !e.repeat) $('mb').click();
 });
-addEventListener('keyup', e => { const k = KEY[e.code]; if (k) Sim.keys[k] = 0 }); addEventListener('blur', () => { if (S.mode && !paused && !screen && !Replay.on) pause() }); addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('keyup', e => { const k = KEY[e.code]; if (k) lift(k) }); addEventListener('blur', () => { if (S.mode && !paused && !screen && !Replay.on) pause() }); addEventListener('contextmenu', e => e.preventDefault());
 for (const b of document.querySelectorAll('.screen button:not(.x):not(.arrow)')) b.onpointerenter = e => { if (e.pointerType === 'mouse') b.focus({ preventScroll: true }) };
-for (const b of document.querySelectorAll('#touch button')) { b.onpointerdown = () => Sim.keys[b.dataset.k] = 1; b.onpointerup = b.onpointercancel = b.onpointerleave = () => Sim.keys[b.dataset.k] = 0 }
+for (const b of document.querySelectorAll('#touch button')) { b.onpointerdown = () => down(b.dataset.k); b.onpointerup = b.onpointercancel = b.onpointerleave = () => lift(b.dataset.k) }
 
 /* ---------- the main loop ---------- */
 let last = 0, acc = 0; function frame(t) {
@@ -126,7 +128,7 @@ let last = 0, acc = 0; function frame(t) {
     g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; const s = t/1000; if (screen === 'title') Scene.title(s); else if (screen === 'maps') Scene.maps(s, wall); else if (screen === 'lineup') Scene.crooks(s, wall, players > 1, ready); else { Scene.tilted(s); if (screen === 'settings') Scene.shade(.18, .84) } return }
   if (!paused && S.phase !== 'done') {
     let dt = real; if (hold > 0) { hold -= real; dt = real*.05 } else if (slow > 0) { slow -= real; dt = real*.35 } // a short freeze on hard hits, slow motion when somebody gets away
-    acc += dt; while (acc > Sim.DT) { Sim.tick(); Trial.tick(); acc -= Sim.DT } mix = acc/Sim.DT; scroll += dt; shake = Math.max(0, shake - real); wipe = Math.max(0, wipe - real*1.7); bolt = Math.max(0, bolt - real*1.6); ambient(dt); moveBits(dt); Critters.move(dt); if (!trial) Replay.record();
+    acc += dt; while (acc > Sim.DT) { Sim.tick(); Trial.tick(); stepped(); acc -= Sim.DT } mix = acc/Sim.DT; scroll += dt; shake = Math.max(0, shake - real); wipe = Math.max(0, wipe - real*1.7); bolt = Math.max(0, bolt - real*1.6); ambient(dt); moveBits(dt); Critters.move(dt); if (!trial) Replay.record();
     if (Light.MOOD[S.map.theme].rain && !calm && Math.random() < real/9) { bolt = .4; setTimeout(() => play('thunder', -1, .8), 500) }
     if (!S.mode && S.phase === 'over' && S.t > 2.5) S.score = [0, 0, 0, 0];
   } events(); draw(real);
