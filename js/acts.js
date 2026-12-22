@@ -23,7 +23,7 @@ const ACTS = {
   'Moon base': { cut: 63.4, size: 23, solids: [[0, .4, 5, 12, 'moon'], [2.4, .9, 1.8, .5, 'pad', { bounce: 9 }], [7.1, .4, 3.4, .3, 'hover', { one: 1, move: [2, 0, 5, 0] }], [9, 4, 3.4, 1.5, 'moon'], [14.6, 1, 3.4, 1.7, 'moon'], [15, 5, 2.4, .3, 'hover', { one: 1, move: [2.6, 0, 6, 0] }]],
     guns: [[1.2, .4, 'glove'], [10.8, 4, 'bomb'], [16.3, 1, 'medkit']], spawn: [1.2, 15.4] },
   // Two trampolines over nothing, and stalls to bounce up to.
-  'Carnival': { cut: 44.8, size: 25, solids: [[0, 0, 3.6, 12, 'fair'], [5.2, .2, 2.2, .5, 'tramp', { bounce: 10 }], [9.2, .2, 2.2, .5, 'tramp', { bounce: 10 }], [13, 0, 9.8, 12, 'fair'], [12.6, 2.6, 3.4, .2, 'stall', { one: 1 }], [17.2, 4, 3.2, .2, 'stall', { one: 1 }], [15.4, .85, 2.4, .85, 'prizes']],
+  'Carnival': { cut: 44.8, size: 25, solids: [[0, 0, 3.6, 12, 'fair'], [4.85, .2, 2.9, .5, 'tramp', { bounce: 10 }], [8.85, .2, 2.9, .5, 'tramp', { bounce: 10 }], [13, 0, 9.8, 12, 'fair'], [12.6, 2.6, 3.4, .2, 'stall', { one: 1 }], [17.2, 4, 3.2, .2, 'stall', { one: 1 }], [15.4, .85, 2.4, .85, 'prizes']],
     guns: [[2.6, 0, 'glove'], [14.2, 2.6, 'shield'], [18.8, 4, 'jetpack'], [19.6, 0, 'pistol']], spawn: [1.4, 13.8] },
   // Up the mesa, then the wire, or the ore carts far below it.
   'Desert town': { cut: 52, size: 27, solids: [[0, 0, 3.2, 12, 'sand'], [3.2, 1.6, 2.6, 13, 'rockd'], [5.8, 3.2, 2.8, 15, 'rockd'], [9.8, .4, 2.9, .7, 'minecart', { move: [2, 0, 4, 0] }], [15.6, .4, 2.9, .7, 'minecart', { move: [2.2, 0, 4, 2] }], [21.8, 0, 3, 12, 'sand']],
