@@ -13,23 +13,23 @@ const MAPS = [
   // A cab, then the fish market (in through the front or up the bin and over), and the brick wall at the end of the block.
   { name: 'Downtown', ride: 'truck', shout: 'Get to the truck!', len: 100.5, goal: 94, theme: 'street', snap: 28,
     solids: [[-3, 12, 3, 24, 'cream'], [0, 0, 50, 12, 'road'], [52.4, 0, 62, 12, 'road'], [17, .75, 3.9, .75, 'car'], [17.8, 1.35, 2, .6, 'cabin'],
-      [28.8, 1.3, 2.2, 1.3, 'dumpster'], [31, 4.2, 11, 1.4, 'mass'], [35.2, .85, 2.3, .85, 'counter'], [68, 2.5, 5, 2.5, 'mass']],
+      [26.2, 1.3, 2.2, 1.3, 'dumpster'], [31, 4.2, 11, 1.4, 'mass'], [35.2, .85, 2.3, .85, 'counter'], [68, 2.5, 5, 2.5, 'mass']],
     rooms: [[31, 42, 0, 2.8, 'FISH MARKET', ['shelf', 'cook', 'lamp', 'shelf']]],
-    look: [[36.42, 37.35, 9], [36.42, 37.35, 25.6], [36.42, 37.35, 45], [33, 35.4, 50], [36.42, 37.35, 62], [36.42, 37.35, 84]],
+    look: [[36.42, 37.35, 9], [36.42, 37.35, 23.6], [36.42, 37.35, 45], [33, 35.4, 50], [36.42, 37.35, 62], [36.42, 37.35, 84]],
     guns: [[10, 0, 'pistol'], [18.8, 1.35, 'shotgun'], [39.6, 0, 'uzi'], [36.5, 4.2, 'rocket'], [47, 0, 'bat'], [60, 0, 'shield'], [70.5, 2.5, 'sniper'], [82, 0, 'blower']] },
 
   // Four wide roofs with alleys between them; one has a stair hut and a cable, one a winter garden.
   { name: 'Rooftops', ride: 'chopper', shout: 'Get to the chopper!', len: 100.4, goal: 95, theme: 'roofs', snap: 27,
     solids: [[-3, 3.2, 3, 16, 'cream'], [0, 0, 24, 12, 'red'], [15, 1.2, 1.7, 1.2, 'ac'], [26.4, .8, 24, 13, 'cream'], [38.4, 2.5, 3, 1.7, 'hut'],
-      [52.8, -.2, 25.6, 12, 'red'], [58.4, 1, 1.7, 1.2, 'ac'], [60.1, 4, 10, 1.2, 'mass'], [80.8, .6, 24, 12.6, 'cream'], [102.4, 4, 2, 4, 'cream']],
+      [52.8, -.2, 25.6, 12, 'red'], [55.6, 1, 1.7, 1.2, 'ac'], [60.1, 4, 10, 1.2, 'mass'], [80.8, .6, 24, 12.6, 'cream'], [102.4, 4, 2, 4, 'cream']],
     zips: [[41, 5.1, 55.4, 1.9]], rooms: [[60.1, 70.1, -.2, 2.8, 'GARDEN', ['plant', 'window', 'plant']]],
     look: [[.8, 4.9, 6], [24.9, 27.4, 31], [39.2, 44.15, 72.4], [63.4, 65.9, 99.8]],
     guns: [[11, 0, 'pistol'], [21.6, 0, 'uzi'], [34, .8, 'blower'], [40, 2.5, 'shotgun'], [29, .8, 'hook'], [65, -.2, 'bomb'], [65, 4, 'jetpack'], [76, -.2, 'swap'], [87, .6, 'sniper']] },
 
   // Wagon after wagon, long and mostly bare, with couplings to clear. The coach can be run through or over.
   { name: 'Freight train', ride: 'loco', shout: 'Get to the engine!', len: 101.4, goal: 97, theme: 'train', start: 1.8, snap: 61,
-    solids: [[-1, 0, 15, .7, 'flat'], [15.4, 1.3, 14, 2, 'boxcar'], [30.8, 0, 13.2, .7, 'flat'], [45.4, 0, 13.6, .7, 'flat'], [46.8, 1.5, 10.8, 1.5, 'tank'],
-      [60.4, 0, 12.6, .7, 'coach'], [61.8, 3.1, 11.2, .3, 'coachroof'], [74.4, 1.3, 13.6, 2, 'boxcar'], [89.4, 0, 7.6, .7, 'flat'], [97, 0, 5, .7, 'hide'], [101.4, 6, 2, 6, 'hide']],
+    solids: [[-1, 0, 15, .7, 'flat'], [15, 1.3, 14.4, 2, 'boxcar'], [30.8, 0, 13.2, .7, 'flat'], [45.4, 0, 13.6, .7, 'flat'], [46.8, 1.5, 10.8, 1.5, 'tank'],
+      [60.4, 0, 12.6, .7, 'coach'], [61.8, 3.1, 11.2, .3, 'coachroof'], [74, 1.3, 14, 2, 'boxcar'], [89.4, 0, 7.6, .7, 'flat'], [97, 0, 5, .7, 'hide'], [101.4, 6, 2, 6, 'hide']],
     look: [[37.6, 50.35, 60.3]],
     guns: [[8, 0, 'pistol'], [22.4, 1.3, 'bomb'], [37.4, 0, 'hook'], [52.2, 1.5, 'rocket'], [66.4, 0, 'shotgun'], [68, 3.1, 'jetpack'], [81, 1.3, 'freeze'], [91.4, 0, 'shield']] },
 
@@ -45,7 +45,7 @@ const MAPS = [
   { name: 'Night flight', ride: 'plane', shout: 'Get to the plane!', len: 104.4, goal: 97, theme: 'airport', snap: 20,
     solids: [[-3, 9, 3, 21, 'tilewall'], [0, 1.2, 30, 13, 'tile'], [9, 1.55, 11, .35, 'walkway', { belt: 3.2 }], [0, 6.4, 30, .6, 'ceiling'], [29.8, 5.8, .2, 4.6, 'glass', { glass: 1, hp: 10 }],
       [30, 0, 16, 12, 'apron'], [46.8, -.8, 2.4, .24, 'lift', { one: 1, move: [0, 2.6, 5, 0] }], [50, 0, 64, 12, 'apron'],
-      [60, 1.7, 1.6, 1.7, 'mass'], [61.6, 4.2, 11, 1.2, 'mass'], [64, .6, 6.2, .6, 'belt', { belt: 2.4 }], [79, .75, 2.4, .75, 'tug', { move: [4.4, 0, 7, 0] }], [80.7, 1.2, .55, .45, 'tugcab', { move: [4.4, 0, 7, 0] }]],
+      [57.4, 1.7, 1.6, 1.7, 'mass'], [61.6, 4.2, 11, 1.2, 'mass'], [64, .6, 6.2, .6, 'belt', { belt: 2.4 }], [79, .75, 2.4, .75, 'tug', { move: [4.4, 0, 7, 0] }], [80.7, 1.2, .55, .45, 'tugcab', { move: [4.4, 0, 7, 0] }]],
     rooms: [[61.6, 72.6, 0, 3, 'BAGGAGE', ['screen', 'window', 'lamp', 'screen']]],
     look: [[0, 19.9, 0], [12.8, 13.95, 5.1, 0, 3.95], [10, 19.8, 19.9], [22.3, 41.1, 30.6], [20.2, 21.7, 55], [20.2, 21.7, 76], [46.6, 57.6, 86]],
     guns: [[7, 1.2, 'pistol'], [24.6, 1.2, 'shotgun'], [38, 0, 'uzi'], [47.8, 2.7, 'swap'], [55, 0, 'bat'], [71.4, 0, 'medkit'], [67, 4.2, 'rocket'], [76, 0, 'jetpack'], [90, 0, 'freeze']] },
@@ -80,8 +80,8 @@ const MAPS = [
 
   // A wagon, a mine cart over the canyon, then through the mine or over the mesa.
   { name: 'Desert town', ride: 'ufo', shout: 'Jump in the beam!', len: 105, goal: 98, theme: 'desert', snap: 20,
-    solids: [[-3, 7, 3, 20, 'mesa'], [0, 0, 36, 12, 'sand'], [15.6, 1.05, 2.5, 1.05, 'wagon'], [36.5, .3, 3.6, .7, 'minecart', { move: [2.7, 0, 4.4, 0] }],
-      [43, .3, 13, 12.3, 'sand'], [56, 0, 60, 12, 'sand'], [60.4, 1.8, 2.6, 1.8, 'rockd'], [63, 4.4, 12.4, 1.5, 'mass'], [105.4, 7, 14, 20, 'mesa']],
+    solids: [[-3, 7, 3, 20, 'mesa'], [0, 0, 36, 12, 'sand'], [15.6, 1.05, 2.5, 1.05, 'wagon'], [36.4, .3, 3.6, .7, 'minecart', { move: [1.8, 0, 3.8, 0] }],
+      [42.2, .3, 13.8, 12.3, 'sand'], [56, 0, 60, 12, 'sand'], [57.6, 1.8, 2.6, 1.8, 'rockd'], [63, 4.4, 12.4, 1.5, 'mass'], [105.4, 7, 14, 20, 'mesa']],
     rooms: [[63, 75.4, 0, 2.9, 'MINE', ['beam', 'lamp', 'beam', 'lamp', 'beam']]],
     look: [[.6, 1.75, 5], [3.8, 5, 11], [19.4, 31.25, 22], [31, 38, 36, 0, .2], [3.8, 5, 50], [10, 11.1, 82], [52.8, 57.6, 88.4], [57.6, 63.3, 96.6]],
     guns: [[9, 0, 'pistol'], [16.8, 1.05, 'banana'], [31, 0, 'glove'], [48.6, .3, 'shotgun'], [69, 0, 'medkit'], [69.4, 4.4, 'rocket'], [80, 0, 'uzi'], [86, 0, 'swap']] },
@@ -89,7 +89,7 @@ const MAPS = [
   // A vine over the river, the step temple with a passage under it, and one more stream.
   { name: 'Jungle temple', ride: 'elephant', shout: 'Get to the elephant!', len: 106, goal: 98, theme: 'jungle', snap: 47,
     solids: [[-3, 7, 3, 20, 'templew'], [0, 0, 24, 12, 'jung'], [13.6, 1.3, 2.3, 1.3, 'idol'], [25.75, 5.6, 2.4, .45, 'vine', { move: ['swing', 5.4, .33, 4.4] }], [29.9, 0, 43, 12, 'jung'],
-      [46.4, 1.6, 2.4, 1.6, 'ruin'], [48.8, 4.4, 12, 1.5, 'mass'], [51, 5.8, 7.6, 1.4, 'mass'], [75.4, 0, 40, 12, 'jung']],
+      [43.7, 1.6, 2.4, 1.6, 'ruin'], [48.8, 4.4, 12, 1.5, 'mass'], [51, 5.8, 7.6, 1.4, 'mass'], [75.4, 0, 40, 12, 'jung']],
     rooms: [[48.8, 60.8, 0, 2.9, '', ['fire', 'carving', 'fire', 'carving', 'fire']]], trees: [6, 26.6, 40, 67, 88],
     look: [[55.8, 58.4, 94.4], [60, 78, 99]],
     guns: [[9, 0, 'pistol'], [21, 0, 'hook'], [34, 0, 'uzi'], [54.6, 0, 'shield'], [54.8, 5.8, 'sniper'], [66, 0, 'banana'], [80, 0, 'jetpack'], [90, 0, 'bat']] },
@@ -105,7 +105,7 @@ const MAPS = [
   // Two geysers over the lava, the laboratory, and one last crack in the floor.
   { name: 'Volcano lair', ride: 'drill', shout: 'Get to the drill!', len: 106, goal: 98, theme: 'lava', water: -1.5, snap: 47,
     solids: [[-3, 7.4, 3, 20, 'lairw'], [0, 0, 30, 12, 'basalt'], [9, 1.3, 2.2, 1.3, 'console'], [33.2, -.1, 2.2, .5, 'raftl', { crumble: 1.4 }], [38.6, 0, 34, 12, 'basalt'],
-      [47.4, 1.7, 2, 1.7, 'rockl'], [49.4, 4.5, 10.4, 1.5, 'mass'], [51.8, .5, 5.4, .5, 'belt', { belt: -1.3 }], [75.2, 0, 42, 12, 'basalt']],
+      [44.8, 1.7, 2, 1.7, 'rockl'], [49.4, 4.5, 10.4, 1.5, 'mass'], [51.8, .5, 5.4, .5, 'belt', { belt: -1.3 }], [75.2, 0, 42, 12, 'basalt']],
     winds: [[30.2, 33, .3, 3.4, 6, 62, 2.6, 1.3], [35.6, 38.4, .3, 3.4, 6, 62, 2.6, 1.3]],
     rooms: [[49.4, 59.8, 0, 3, 'LAB', ['screen', 'tank', 'lamp', 'tank', 'screen']]],
     look: [[0, 11.8, 2], [52.8, 80, 91.8]],
@@ -114,7 +114,7 @@ const MAPS = [
   // The beach, a rowing boat, the whole length of a ship's deck, and a galleon run aground.
   { name: 'Pirate cove', ride: 'whale', shout: 'Get to the whale!', len: 105, goal: 98, theme: 'cove', water: -1.5, snap: 63,
     solids: [[-3, 7, 3, 20, 'cliffp'], [0, 0, 22, 12, 'sand'], [23.4, -.3, 3.3, .6, 'rowb', { move: [0, .4, 3.4, 0] }], [27.6, .6, 22, 3.2, 'deck'], [41.6, 1.9, 2.7, 1.3, 'cabinp'],
-      [52.4, 0, 45.6, 12, 'sand'], [61.4, 1.5, 1.8, 1.5, 'crate'], [63.2, 4.4, 13, 1.4, 'mass'], [71.8, 6.6, 4.4, 2.2, 'mass']],
+      [52.4, 0, 45.6, 12, 'sand'], [58.8, 1.5, 1.8, 1.5, 'crate'], [63.2, 4.4, 13, 1.4, 'mass'], [71.8, 6.6, 4.4, 2.2, 'mass']],
     rooms: [[63.2, 76.2, 0, 3, '', ['port', 'lamp', 'port', 'crates', 'port']]], hulk: 63.2,
     look: [[0, 11.5, 3], [20, 30.6, 28.2], [50.2, 58.9, 90]],
     guns: [[8, 0, 'pistol'], [18, 0, 'glove'], [32, .6, 'shotgun'], [43, 1.9, 'uzi'], [56, 0, 'hook'], [73.4, 0, 'medkit'], [67, 4.4, 'swap'], [74, 6.6, 'sniper'], [83, 0, 'freeze'], [89.6, 0, 'bomb']] },
@@ -122,7 +122,7 @@ const MAPS = [
   // Through the graveyard and the old hall, over the drop on the chandelier, then the library.
   { name: 'Haunted manor', ride: 'coach', shout: 'Get to the ghost coach!', len: 109, goal: 101, theme: 'manor', snap: 27,
     solids: [[-3, 8, 3, 20, 'manorw'], [0, 0, 26, 12, 'grave'], [14.6, 1.4, 2.4, 1.4, 'crypt'], [26, .2, 15.6, 12.2, 'manorf'], [44.4, 6, 2.8, .4, 'chand', { move: ['swing', 5.7, .42, 4.6] }],
-      [50, 0, 14.6, 12, 'grave'], [64.6, .3, 14, 12.3, 'manorf'], [64.6, 6.9, 14, 1.2, 'mass'], [67.4, 2.9, 4.4, .2, 'balc', { one: 1 }], [73, 3.6, 4.2, .2, 'balc', { one: 1 }], [78.6, 0, 40, 12, 'grave']],
+      [49.2, 0, 15.4, 12, 'grave'], [64.6, .3, 14, 12.3, 'manorf'], [64.6, 6.9, 14, 1.2, 'mass'], [67.4, 2.9, 4.4, .2, 'balc', { one: 1 }], [73, 3.6, 4.2, .2, 'balc', { one: 1 }], [78.6, 0, 40, 12, 'grave']],
     rooms: [[64.6, 78.6, .3, 5.7, 'LIBRARY', ['books', 'window', 'books', 'window', 'books']]],
     look: [[.9, 4.6, 5], [13.3, 38, 25.3], [53.9, 66.1, 94.9]],
     guns: [[10, 0, 'pistol'], [22, 0, 'banana'], [34, .2, 'shotgun'], [39.6, .2, 'hook'], [56, 0, 'uzi'], [69.4, 2.9, 'bomb'], [75, 3.6, 'rocket'], [76.8, .3, 'medkit'], [86, 0, 'freeze'], [93, 0, 'swap']] }

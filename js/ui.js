@@ -91,7 +91,7 @@ function pause() {
 go('res', pause); go('pset', () => settings('paused')); go('quit', home); $('pb').onclick = pause;
 
 /* ---------- the results ---------- */
-let champ = 0; const stand = () => { const v = $('podium'), s = Math.min(size(3), Math.max(1, Math.floor(innerWidth*.96/v.width))); v.style.width = v.width*s + 'px'; v.style.height = v.height*s + 'px' };
+let champ = 0; const stand = () => { const v = $('podium'), s = Math.min(size(v.width > 110 ? 3 : 3.5), Math.max(1, Math.floor(innerWidth*.96/v.width))); v.style.width = v.width*s + 'px'; v.style.height = v.height*s + 'px' };
 function finish() {
   champ = S.winner; const pair = S.humans === 2, won = Save.d.won || [0, 0], you = champ === 0 && S.humans === 1; if (pair && champ < 2) { won[champ]++; Save.put({ won }) } if (!S.duel) next = (next + S.n + 1) % MAPS.length;
   write('head', `${nameOf(champ)} ${you ? 'win' : 'wins'}!`, COL[champ]); write('lead', pair && won[0] + won[1] > 1 ? won[0] === won[1] ? `${won[0]} matches each` : `Player ${won[0] > won[1] ? 1 : 2} leads ${Math.max(...won)} to ${Math.min(...won)} in matches` : '');
