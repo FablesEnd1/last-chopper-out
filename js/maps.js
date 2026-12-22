@@ -29,13 +29,13 @@ const MAPS = [
   // Wagon after wagon, long and mostly bare, with couplings to clear. The coach can be run through or over.
   { name: 'Freight train', ride: 'loco', shout: 'Get to the engine!', len: 101.4, goal: 97, theme: 'train', start: 1.8, snap: 61,
     solids: [[-1, 0, 15, .7, 'flat'], [15, 1.3, 14.4, 2, 'boxcar'], [30.8, 0, 13.2, .7, 'flat'], [45.4, 0, 13.6, .7, 'flat'], [46.8, 1.5, 10.8, 1.5, 'tank'],
-      [60.4, 0, 12.6, .7, 'coach'], [61.8, 3.1, 11.2, .3, 'coachroof'], [74, 1.3, 14, 2, 'boxcar'], [89.4, 0, 7.6, .7, 'flat'], [97, 0, 5, .7, 'hide'], [101.4, 6, 2, 6, 'hide']],
+      [60.4, 0, 12.6, .7, 'coach'], [61.8, 3.1, 8, .3, 'coachroof'], [74, 1.3, 14, 2, 'boxcar'], [89.4, 0, 7.6, .7, 'flat'], [97, 0, 5, .7, 'hide'], [101.4, 6, 2, 6, 'hide']],
     look: [[37.6, 50.35, 60.3]],
     guns: [[8, 0, 'pistol'], [22.4, 1.3, 'bomb'], [37.4, 0, 'hook'], [52.2, 1.5, 'rocket'], [66.4, 0, 'shotgun'], [68, 3.1, 'jetpack'], [81, 1.3, 'freeze'], [91.4, 0, 'shield']] },
 
   // An empty quay, a barge that rides the swell, and a two-floor warehouse.
   { name: 'Harbour storm', ride: 'boat', shout: 'Get to the boat!', len: 102.6, goal: 96, theme: 'dock', water: -1.5, snap: 27,
-    solids: [[-3, 7.8, 3, 9, 'contwall'], [0, 0, 26, .7, 'pier'], [14.4, 1.2, 4.6, 1.2, 'cont', { c: 0 }], [27.6, -.2, 5.6, .9, 'barge', { move: [0, .3, 4.4, 0] }],
+    solids: [[-3, 7.8, 3, 9, 'contwall'], [0, 0, 26, .7, 'pier'], [14.4, 1.2, 4.6, 1.2, 'cont', { c: 0 }], [27.1, -.2, 6.7, .9, 'barge', { move: [0, .3, 4.4, 0] }],
       [34.8, 0, 61.1, .7, 'pier'], [48, 6.6, 11, 1, 'mass'], [49.6, 2.9, 4.4, .2, 'loft', { one: 1 }], [55.1, 3.6, 3.2, .2, 'loft', { one: 1 }], [73, 1.2, 4.6, 1.2, 'cont', { c: 0 }], [73, 2.4, 4.6, 1.2, 'cont', { c: 1 }]],
     rooms: [[48, 59, 0, 5.6, 'WAREHOUSE 9', ['window', 'crates', 'lamp', 'crates', 'window']]],
     look: [[7.6, 22.05, 20.6], [53.2, 58.9, 89.8]], posts: [7, 41, 66, 82],
@@ -131,14 +131,14 @@ const MAPS = [
 /* Duel arenas, laid out by hand on the scenery of a race map: a main platform, a gap or two, something to stand on higher up, and cover.
    [map, left end, right end, where the two start, solids, how far the scenery is kept on each side] */
 const ARENAS = [
-  ['Rooftops', 10.4, 36.4, [16.9, 28.4], [[10.4, 0, 3.1, 12, 'red'], [15.1, .8, 15.1, 13, 'cream'], [19.4, 1.7, 1.8, .9, 'crate'], [21.2, 2.5, 3, 1.7, 'hut'], [25.6, 3.9, 3.8, .16, 'one', { one: 1 }], [32.3, -.2, 4.1, 12, 'red']]],
+  ['Rooftops', 9.4, 36.4, [17.5, 28.4], [[9.4, 0, 4.1, 12, 'red'], [15.1, .8, 15.1, 13, 'cream'], [19.4, 1.7, 1.8, .9, 'crate'], [21.2, 2.5, 3, 1.7, 'hut'], [25.6, 3.9, 3.8, .16, 'one', { one: 1 }], [32.3, -.2, 4.1, 12, 'red']]],
   ['Castle', 36.4, 59.4, [38.8, 49], [[36.4, .3, 14, 12.3, 'cobble'], [36.5, 1.1, .8, .8, 'cask'], [58.5, .8, .8, .8, 'cask'], [41.4, 1.1, .8, .8, 'cask'], [44, 2.9, 3.9, .2, 'scaff', { one: 1 }], [46.8, 1.3, 1.6, 1, 'crate'], [52.6, 0, 6.8, 12, 'cobble'], [53.6, 2.7, 3, .2, 'scaff', { one: 1 }]]],
   ['Moon base', 39, 63.6, [41, 54.4], [[39, 0, 16.6, 12, 'moon'], [45, 1.1, 1.8, 1.1, 'rover'], [49.4, 4.4, 4, .2, 'solar', { one: 1 }], [52.6, .5, 1.8, .5, 'pad', { bounce: 10 }], [58.2, .4, 5.4, 12.4, 'moon']]],
-  ['Freight train', 12.9, 36.2, [14.6, 22], [[12.9, 1.3, 10.8, 2, 'boxcar'], [17, 2.9, 3.6, .16, 'one', { one: 1 }], [25.2, 0, 11, .7, 'flat'], [29.6, 1.5, 4.4, 1.5, 'tank']]],
+  ['Freight train', 11.1, 34.2, [15.6, 22.2], [[11.1, 1.3, 12.6, 2, 'boxcar'], [17, 2.9, 3.6, .16, 'one', { one: 1 }], [25.6, 0, 8.6, .7, 'flat'], [28.8, 1.5, 4.4, 1.5, 'tank']]],
   ['Jungle temple', 14.6, 38.8, [16.4, 30.2], [[14.6, 0, 17.4, 12, 'jung'], [20.2, .8, 8.6, .8, 'ruin'], [21.6, 1.6, 5.8, .8, 'ruin'], [22.9, 2.4, 3.2, .8, 'ruin'], [15.4, 3.2, 2.8, .2, 'branch', { one: 1 }], [30.4, 3.5, 3.4, .2, 'branch', { one: 1 }], [34.2, 0, 4.6, 12, 'jung']]],
-  ['Harbour storm', 14.8, 36.2, [23.8, 34.6], [[14.8, -.2, 5.6, .9, 'barge', { move: [0, .3, 4.4, 0] }], [22.2, 0, 14, .7, 'pier'], [27, 2.5, 3, .16, 'one', { one: 1 }], [29, .8, .56, .8, 'barrel', { hp: 20 }], [30.6, 1.7, 2.4, .16, 'one', { one: 1 }], [33, 3.4, 2.8, .16, 'one', { one: 1 }]]],
+  ['Harbour storm', 14.8, 36.2, [23.8, 33.8], [[14.8, -.2, 5.6, .9, 'barge', { move: [0, .3, 4.4, 0] }], [22.2, 0, 14, .7, 'pier'], [27, 2.5, 3, .16, 'one', { one: 1 }], [29, .8, .56, .8, 'barrel', { hp: 20 }], [30.6, 1.7, 2.4, .16, 'one', { one: 1 }], [33, 3.4, 2.8, .16, 'one', { one: 1 }]]],
   ['Ski lift', 16.4, 39.2, [19.4, 28.4], [[16.4, .6, 14.2, 12.6, 'snow'], [16.5, 1.4, 1.3, .8, 'logs'], [22.4, .62, 3.4, .2, 'ice', { ice: 1 }], [37.8, .8, 1.3, .8, 'logs'], [24.6, 1.5, 1, .9, 'snowman', { hp: 20, soft: 1 }], [28.6, 2.2, 1.7, .16, 'chair', { one: 1, move: [8, 1, 8, 0] }], [32.2, 0, 7, 12, 'snow'], [34, .55, 1.9, .55, 'drift', { bounce: 9 }]]],
-  ['Volcano lair', 37, 59.4, [39.2, 49.4], [[37, .3, 13.6, 12.3, 'basalt'], [37.1, 1.1, .9, .8, 'crate'], [58.4, .8, .9, .8, 'crate'], [42.6, 1.4, 1.6, 1.1, 'rockl'], [45, 3, 3.6, .2, 'grate', { one: 1 }], [47, 1.1, .56, .8, 'barrel', { hp: 20 }], [52.8, 0, 6.6, 12, 'basalt'], [54.2, 2.7, 3, .2, 'grate', { one: 1, chain: 1 }]]],
+  ['Volcano lair', 37, 59.4, [40, 49], [[37, .3, 13.6, 12.3, 'basalt'], [37.1, 1.1, .9, .8, 'crate'], [58.4, .8, .9, .8, 'crate'], [42.6, 1.4, 1.6, 1.1, 'rockl'], [45, 3, 3.6, .2, 'grate', { one: 1 }], [46.2, 1.1, .56, .8, 'barrel', { hp: 20 }], [52.8, 0, 6.6, 12, 'basalt'], [54.2, 2.7, 3, .2, 'grate', { one: 1, chain: 1 }]]],
   ['Pirate cove', 11.4, 36.6, [17, 30.8], [[11.4, -.2, 2.6, .6, 'rowb', { move: [0, .4, 3.4, 0] }], [15.4, .6, 17, 3.2, 'deck'], [18.7, 1.9, 2.7, 1.3, 'cabinp'], [22.2, 3.4, 4.6, .2, 'yard', { one: 1 }], [27.8, 1.4, .56, .8, 'barrel', { hp: 20 }], [34, -.2, 2.6, .6, 'rowb', { move: [0, .4, 3.4, 1.7] }]]],
   ['Haunted manor', 36, 59, [38.2, 46.2], [[36, .3, 13.6, 12.3, 'manorf'], [36.1, 1.1, .9, .8, 'crate'], [58, .8, .8, .8, 'tomb'], [40.2, 1.1, 1.4, .8, 'coffin'], [43, 2.9, 3.4, .2, 'books', { one: 1, move: [0, .5, 4.2, 0] }], [47.2, 1.7, 1.4, 1.4, 'crate'], [51.8, 0, 7.2, 12, 'grave'], [53.6, .8, .8, .8, 'tomb']]]
 ].map(([name, a, b, at, solids, clip]) => ({ ...MAPS.find(m => m.name === name), duel: [a, b], at, clip, len: 70, look: null, rooms: null, trees: null, wheel: null, ship: null, hulk: 0, floor: 0, goal: 999, guns: [], zips: null, winds: null, solids }));
