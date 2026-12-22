@@ -125,7 +125,7 @@ function tick() {
     const still = r.touch <= 0 && !r.zip && Math.hypot(r.vx, r.vy) < .4; r.hang = still ? (r.hang || 0) + DT : 0; if (r.hang > .25) { const q = r.leg.getWorldCenter(), s = solids.find(s => !s.one && q.x > s.x - .5 && q.x < s.x + s.w + .5 && r.y > s.y + .16 && r.y - 1.9 < s.y), way = s ? (q.x < s.x + s.w/2 ? -1 : 1) : -r.face; for (const b of [r.leg, r.top]) b.setLinearVelocity(V(way*1.4, 1)); r.hang = 0 } // never balance on an edge you can't jump from
     if (was > .15 && vy > 4 && r.vy < 1.5) { snd('land', r.x, Math.min(.7, vy/14)); ev('dust', r.x, r.y, 5); r.squash = Math.min(.2, vy/50) }
     if (r.y > (m.water ? .7 - m.water : 3.4)) { S.stats.falls++; if (m.water) ev('splash', r.x, -m.water); kill(r, S.clock - (r.hitAt ?? -9) < (S.duel ? 4 : 1.8) ? r.last : -1, 1); continue }
-    for (const g of S.guns) if (g.t <= 0 && !r.gun && S.phase === 'play' && Math.abs(g.x - r.x) < .55 && Math.abs(g.y - (r.y - .9)) < 1.05) { g.t = 9; if (g.k === 'medkit' && r.hp >= 100 && r.bot) { g.t = 0; continue } r.gun = g.k; r.ammo = GUNS[g.k].ammo; r.fuel = 1.7; r.cool = .15; r.fHeld = 1; snd('get', r.x, .7); ev('word', r.x, r.y - 2.85, GUNS[g.k].name) } }
+    for (const g of S.guns) if (g.t <= 0 && !r.gun && S.phase === 'play' && Math.abs(g.x - r.x) < .55 && Math.abs(g.y - (r.y - .9)) < 1.05) { g.t = 9; if (g.k === 'medkit' && r.hp >= 100 && r.bot) { g.t = 0; continue } r.gun = g.k; r.ammo = GUNS[g.k].ammo; r.fuel = 1.7; r.cool = .15; r.fHeld = 1; snd('get', r.x, .7); ev('word', r.x, r.y - 2.85, GUNS[g.k].name, r.i) } }
   apart(); for (const g of S.guns) g.t -= DT; shots(); traps(); ride();
 }
 
@@ -135,7 +135,7 @@ function mayhem() {
   const up = S.R.filter(r => !(r.dead > 0) && !r.aboard), any = up[Math.random()*up.length | 0]; if (!any) return; const x = any.x + rnd(6, -3);
   if (S.twist === 'peel') { S.next = .9; S.traps.push({ x, y: any.y - 6.5, vx: 0, vy: 0, i: -1, safe: 0, t: 14 }) }
   else if (S.twist === 'bombs') { S.next = 1.7; S.shots.push({ k: 'bomb', i: -1, x, y: any.y - 6.5, vx: rnd(2, -1), vy: 0, t: 2.3 }) }
-  else { S.next = 6; const two = up.sort(() => Math.random() - .5).slice(0, 2); if (two.length > 1) { swap(...two); for (const r of two) ev('word', r.x, r.y - 2.85, 'Swap!') } }
+  else { S.next = 6; const two = up.sort(() => Math.random() - .5).slice(0, 2); if (two.length > 1) { swap(...two); for (const r of two) ev('word', r.x, r.y - 2.85, 'Swap!', r.i) } }
 }
 
 /* ---------- weapons ---------- */
@@ -185,7 +185,7 @@ function hooked(me, s, r) {
 function swap(a, b) { const at = q => [q.leg, q.top].map(o => [o.getPosition().clone(), o.getAngle(), o.getLinearVelocity().clone()]), A = at(a), B = at(b), put = (q, p) => [q.leg, q.top].forEach((o, n) => { o.setTransform(p[n][0], p[n][1]); o.setLinearVelocity(p[n][2]) }); a.zip = b.zip = null; a.base = b.base = null; put(a, B); put(b, A); sync(a); sync(b); for (const q of [a, b]) { q.touch = 0; q.best = Math.max(q === a ? a.best : 0, q.x); q.was = null; ev('warp', q.x, q.y - 1) } snd('warp', a.x) }
 function traps() { // banana skins lie where they land, and whoever steps on one goes over
   for (const b of S.traps) { b.t -= DT; b.safe -= DT; if (b.on?.gone) b.on = null; if (b.on) { b.x = b.on.x + b.dx; b.y = b.on.y } else { b.vy += S.G*DT; const y = b.y + b.vy*DT; b.x += b.vx*DT; const s = b.vy > 0 && solids.find(s => b.x > s.x && b.x < s.x + s.w && b.y <= s.y + .02 && y >= s.y); if (s) { b.on = s; b.y = s.y; b.dx = b.x - s.x } else b.y = y; if (y > 5) b.t = 0 }
-    if (b.on) for (const r of S.R) if (!(r.dead > 0) && !r.aboard && !(r.trip > 0) && !(b.safe > 0 && r.i === b.i) && r.touch > 0 && Math.abs(r.x - b.x) < .38 && Math.abs(r.y - b.y) < .25) { b.t = 0; const d = Math.sign(r.vx) || r.face; hurt(r, b.i, 8, 0, 0); if (r.dead > 0) break; r.trip = .9; r.touch = 0; r.lock = .3; r.dir = 0; r.ch = 0; r.buf = 0; r.leg.setLinearVelocity(V(d*6.5, -4)); r.top.setLinearVelocity(V(d*1.5, -4)); r.top.setAngularVelocity(-d*7); r.leg.setAngularVelocity(-d*7); snd('boing', r.x, .9); ev('word', r.x, r.y - 2.85, 'Slip!'); break } }
+    if (b.on) for (const r of S.R) if (!(r.dead > 0) && !r.aboard && !(r.trip > 0) && !(b.safe > 0 && r.i === b.i) && r.touch > 0 && Math.abs(r.x - b.x) < .38 && Math.abs(r.y - b.y) < .25) { b.t = 0; const d = Math.sign(r.vx) || r.face; hurt(r, b.i, 8, 0, 0); if (r.dead > 0) break; r.trip = .9; r.touch = 0; r.lock = .3; r.dir = 0; r.ch = 0; r.buf = 0; r.leg.setLinearVelocity(V(d*6.5, -4)); r.top.setLinearVelocity(V(d*1.5, -4)); r.top.setAngularVelocity(-d*7); r.leg.setAngularVelocity(-d*7); snd('boing', r.x, .9); ev('word', r.x, r.y - 2.85, 'Slip!', r.i); break } }
   S.traps = S.traps.filter(b => b.t > 0);
 }
 function shots() {
@@ -223,7 +223,7 @@ function board(r) { const d = S.ride; r.aboard = d.crew.push(r.i); if (r.aboard 
 function seat(r) { const m = S.map, d = S.ride, n = r.slot = (r.slot ?? r.aboard - 1) + ((r.aboard - 1)*(d.crew.length > 2 ? .6 : 1) - (r.slot ?? r.aboard - 1))*.08, sway = Math.sin(S.clock*4 + n*2), q = RIDES[m.ride].seat(n, r), x = m.goal + d.ox + q[0], y = -q[1] - d.oy, a = m.ride === 'chopper' ? sway*.08 : m.ride === 'ufo' ? sway*.35 : 0;
   for (const [b, h] of [[r.leg, -.42], [r.top, -1.12]]) { b.setTransform(V(x - Math.sin(a)*h, y + h), a); b.setLinearVelocity(V(0, 0)); b.setAngularVelocity(0) } r.face = 1; r.touch = 0; sync(r) }
 function fallen() { // a short wait first, in case both go over together
-  if (S.phase === 'play' && S.t > 30 && S.arm !== 'rocket') { S.arm = 'rocket'; for (const r of S.R) { r.gun = S.arm; r.cool = .6; ev('word', r.x, r.y - 2.85, 'Rockets!') } snd('alarm', -1, .5) } // nobody down yet: time to finish it
+  if (S.phase === 'play' && S.t > 30 && S.arm !== 'rocket') { S.arm = 'rocket'; for (const r of S.R) { r.gun = S.arm; r.cool = .6; ev('word', r.x, r.y - 2.85, 'Rockets!', r.i) } snd('alarm', -1, .5) } // nobody down yet: time to finish it
   if (S.phase !== 'play' || !S.R.some(r => r.dead > 0)) { S.fell = 0; return } if ((S.fell += DT) < .07) return;
   const w = S.R.find(r => !(r.dead > 0)); S.winner = w ? w.i : -1; if (w) { S.score[w.i]++; S.tot[w.i].first++; snd('win', -1); ev('win', w.x, w.y - 1) } S.phase = 'over'; S.t = .4;
 }

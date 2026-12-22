@@ -29,7 +29,7 @@ const FX = {
   chill: (x, y) => { spray(18, x, y, ['#d8f4fc', '#8fd0e8'], (i, k) => bit(x, y, R(-3, 3), R(-3, 2), k, 2, .5, 4)); light(x, y, 2.4, '#8fe0ff', .3) },
   warp: (x, y) => { spray(24, x, y, ['#b48af0', '#5fe0a0', '#ffffff'], (i, k) => { const q = R(0, 6.3); bit(x + Math.cos(q), y + Math.sin(q), -Math.cos(q)*3, -Math.sin(q)*3, k, 3, .35, 0) }); light(x, y, 3, '#b48af0', .3) },
   puff: (x, y) => spray(14, x, y, ['#ffffff', '#dfe6ee'], (i, k) => bit(x, y, R(-2, 2), R(-2, 2), k, 3, .4, 0)),
-  word: (x, y, t) => words.push({ x, y, t: 1, s: t }), dmg: (x, y, n, by) => { // quick hits on the same racer add up in one number
+  word: (x, y, t, i) => { if (i !== undefined) for (const w of words) if (w.i === i) w.t = 0; words.push({ x, y, t: 1, s: t, i }) }, dmg: (x, y, n, by) => { // quick hits on the same racer add up in one number
     const w = words.find(w => w.n && w.t > .25 && Math.abs(w.x - x) < 1.4 && Math.abs(w.y - y) < 1.6); if (w) { w.n += n; w.s = String(w.n); w.t = .7; w.x = x; w.y = y; w.big = w.n > 50 } else words.push({ x, y, t: .7, n, s: String(n), k: by >= 0 ? '#ffcf3f' : '#fff', big: n > 50 }) },
   feed: (by, who, how) => { feed.push({ by, who, how, t: 3.4 }); if (feed.length > 4) feed.shift() },
   win: (x, y) => { timed(); spray(60, x, y, COL, (i, k) => bit(x, y, R(-6, 6), R(-10, -2), k, 3, 1.6, 9)); if (S.mode && !calm) slow = .55; light(x, y, 4, '#fff0b0', .4) },

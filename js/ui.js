@@ -123,7 +123,7 @@ for (const b of document.querySelectorAll('#touch button')) { b.onpointerdown = 
 
 /* ---------- the main loop ---------- */
 let last = 0, acc = 0; function frame(t) {
-  requestAnimationFrame(frame); if (S.mode && !paused && !screen) pace(t - last); const wall = Math.min(.05, (t - last)/1000 || 0), real = wall*(S.twist === 'fast' ? 1.5 : 1); last = t; if (Replay.on) return Replay.show(wall); // asked for first, so one bad frame can't stop the game
+  requestAnimationFrame(frame); if (S.mode && !paused && !screen) pace(t - last); const wall = Math.min(.08, (t - last)/1000 || 0), real = wall*(S.twist === 'fast' ? 1.5 : 1); last = t; if (Replay.on) return Replay.show(wall); // asked for first, so one bad frame can't stop the game
   if (screen && !S.mode) { // the menus have their own picture
     g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; const s = t/1000; if (screen === 'title') Scene.title(s); else if (screen === 'maps') Scene.maps(s, wall); else if (screen === 'lineup') Scene.crooks(s, wall, players > 1, ready); else { Scene.tilted(s); if (screen === 'settings') Scene.shade(.18, .84) } return }
   if (!paused && S.phase !== 'done') {
