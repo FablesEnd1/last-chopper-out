@@ -90,7 +90,7 @@ function level(m) {
   const b = paintLevel({ name: m.name, theme: m.theme, len: m.size, solids: own, act: 1 }), [c, g] = cv(a.width + n, a.height);
   g.drawImage(a, 0, 0, at, a.height, 0, 0, at, a.height); g.drawImage(a, at, 0, a.width - at, a.height, at + n, 0, a.width - at, a.height);
   // Things that reach over the cut stay whole: "left" metres belong to the part before it, "right" metres to the part after it.
-  const air = Math.round((Y0 - .75)*T), L = Math.round((m.keep?.[0] || 0)*T), R = Math.round((m.keep?.[1] || 0)*T); if (L) { g.clearRect(at + n, 0, L, air); g.drawImage(a, at, 0, L, air, at, 0, L, air) } if (R) { g.clearRect(at - R, 0, R, air); g.drawImage(a, at - R, 0, R, air, at + n - R, 0, R, air) }
+  const air = Math.round((Y0 - .75)*T), L = Math.round((m.keep?.[0] || 0)*T), R = Math.round((m.keep?.[1] || 0)*T); if (L) { g.clearRect(at + n, 0, L, air); g.drawImage(a, at, 0, L, air, at, 0, L, air) } if (R) { const low = m.theme === 'manor' ? air : Y0*T; g.clearRect(at - R, 0, R, low); g.drawImage(a, at - R, 0, R, low, at + n - R, 0, R, low) }
   g.drawImage(b, -X0*T - 60, 0, n + 90, a.height, at - 60, 0, n + 90, a.height); return c }
 function paintLevel(m) { // back layer, then the solid layer with shadows, all baked into one picture
   const W = Math.ceil((m.len - X0 + 14)*T), [c, g, p] = cv(W, 16*T), X = x => Math.round((x - X0)*T), Y = h => Math.round((Y0 - h)*T); seed = m.len*77 + 5; const px = (x, h, w, d, k) => p(X(x), Y(h), w, d, k);
