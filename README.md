@@ -12,7 +12,7 @@ There is nothing to build. Start any small web server in this folder and open th
 python3 -m http.server
 ```
 
-You need to be online, because the physics library and the typeface load from the web.
+You need to be online, because the physics library loads from the web.
 
 | | Lean and leap (a tap goes up, a long hold goes low and far) | Weapon |
 |---|---|---|
@@ -32,6 +32,7 @@ Both targets can be changed in Settings.
 - `js/sim.js`: rules, physics, weapons and computer racers
 - `js/art.js`, `js/scenery*.js`, `js/stage.js`, `js/light.js`: all the drawing, made in code
 - `js/view.js`, `js/fx.js`, `js/critters.js`, `js/replay.js`: camera, display, effects, sound and replays
+- `js/type.js`: the pixel lettering
 - `js/title.js`, `js/ui.js`: the menus, keys and main loop
 
 ## Credits

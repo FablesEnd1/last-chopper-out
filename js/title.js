@@ -1,33 +1,12 @@
-/* Drawn pieces of the menus: the logo, a crook standing or cheering, the title picture and the photo on the front page. */
-const LETTERS = {
-  L: '##....|##....|##....|##....|##....|##....|######|######', A: '.####.|######|##..##|##..##|######|######|##..##|##..##',
-  S: '.#####|######|##....|#####.|.#####|....##|######|#####.', T: '######|######|..##..|..##..|..##..|..##..|..##..|..##..',
-  C: '.#####|######|##....|##....|##....|##....|######|.#####', H: '##..##|##..##|##..##|######|######|##..##|##..##|##..##',
-  O: '.####.|######|##..##|##..##|##..##|##..##|######|.####.', P: '#####.|######|##..##|##..##|######|#####.|##....|##....',
-  E: '######|######|##....|#####.|#####.|##....|######|######', R: '#####.|######|##..##|##..##|#####.|######|##..##|##..##',
-  U: '##..##|##..##|##..##|##..##|##..##|##..##|######|.####.'
-};
-
-function drawLogo(cv) {
-  const s = 3, deep = 4, x = cv.getContext('2d'); cv.width = 7*7*s + 6; cv.height = 3*(8*s + 8) + 4;
-  const line = (word, top, [light, face, low, side]) => {
-    const each = f => [...word].forEach((ch, n) => LETTERS[ch].split('|').forEach((row, j) => [...row].forEach((on, i) => on === '#' && f(3 + (n*7 + i)*s, top + j*s, j))));
-    x.fillStyle = '#23132b'; each((a, b) => x.fillRect(a - 2, b - 2, s + 4, s + deep + 4));
-    x.fillStyle = side; each((a, b) => x.fillRect(a, b, s, s + deep));
-    each((a, b, j) => { x.fillStyle = j < 4 ? face : low; x.fillRect(a, b, s, s); if (j === 0) { x.fillStyle = light; x.fillRect(a, b, s, 1) } });
-  };
-  const pale = ['#ffffff', '#fff3d9', '#ffd79a', '#c2473f'], red = ['#ffb3a0', '#ff6a55', '#ee4444', '#8a1f3c'];
-  line('LAST', 3, pale); line('CHOPPER', 3 + 8*s + 8, pale); line('OUT', 3 + 2*(8*s + 8), red);
-}
-
-/* A crook, 20 by 44 art pixels, feet at y. pose: 'stand', 'cheer' (arms up) or 'hang' (one hand holding on). */
-function drawCrook(x, who, left, foot, s, { flip = 0, pose = 'stand', look = pose === 'stand' ? 'head' : 'yell', kick = 0 } = {}) {
+/* The pictures behind and inside the menus: the logo with the gang on top of it, a crook in any pose, the map cards, the crooks to choose from and the podium. */
+/* A crook, 20 by 44 art pixels, feet at y. pose: 'stand', 'cheer' (arms up), 'hang' (one hand holding on) or 'aim' (holding out the gun). */
+function drawCrook(x, who, left, foot, s, { flip = 0, pose = 'stand', look = pose === 'stand' ? 'head' : 'yell', kick = 0, gun = '', up = 0 } = {}) {
   const P = people[who], f = flip ? 1 : 0, top = foot - 42*s, side = f ? -1 : 1, mid = left + 10*s;
   const part = (im, dx, dy, px, py, turn = 0) => { x.save(); x.translate(mid + side*dx*s, top + dy*s); x.rotate(side*turn); x.drawImage(im, (f ? px - im.width : -px)*s, -py*s, im.width*s, im.height*s); x.restore() };
-  const arms = pose === 'stand' ? [0, 0] : pose === 'cheer' ? [-2.35, 2.35] : [2.9, -.5];
+  const arms = pose === 'stand' ? [0, 0] : pose === 'cheer' ? [-2.35, 2.35] : pose === 'aim' ? [-1.57 - up, .15] : [2.9, -.5];
   const all = [['arm', pose === 'cheer' ? -4 : -2, 13, 3, 1, arms[1]], ['legB', 0, 24, 7, 3, kick], ['leg', 0, 24, 7, 3, -kick], ['body', 0, 18, 7, 7.5, 0], ['head', 0, 8.5, 8, 9.5, 0], ['arm', pose === 'cheer' ? 4 : 1, 13, 3, 1, arms[0]]];
   for (const [n, a, b, px, py, t] of all) part(P.edge[n === 'legB' ? 'leg' : n][f], a, b, px + 1, py + 1, t);
-  for (const [n, a, b, px, py, t] of all) part((n === 'head' ? P[look] : P[n])[f], a, b, px, py, t);
+  const armLast = all.length - 1; all.forEach(([n, a, b, px, py, t], i) => { if (gun && i === armLast) { const G = Art.GUN[gun][f]; x.save(); x.translate(mid + side*s, top + 14*s); x.rotate(-side*up); x.drawImage(G, (f ? -6 - G.width : 6)*s, -5*s, G.width*s, G.height*s); x.restore() } part((n === 'head' ? P[look] : P[n])[f], a, b, px, py, t) });
 }
 
 function drawHeli(z, hx, hy, rungs, t) { // the chopper with its ladder down; hx, hy is where the ladder starts
@@ -39,18 +18,59 @@ function drawHeli(z, hx, hy, rungs, t) { // the chopper with its ladder down; hx
   for (const s of [-1, 1]) { r(hx + 7*z + s*(blade - 7*z) - (s < 0 ? 0 : 0), hy, 7*z*1, 3*z, '#ffcf3f'); for (let k = 1; k < 9; k++) r(tx + Math.cos(a)*k*s*z, ty + Math.sin(a)*k*s*z, 2*z, 2*z, Art.O) }
 }
 
-function drawTitle(t) { // sunset over the roofs: one crook already on the ladder, the other just too late
-  g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; if (calm) t = 1;
-  const wide = W > H*1.05, z = Math.max(1, Math.round(wide ? Math.min(H/236, W/330) : H/330)), sky = Light.sky('roofs'), k = Math.max(W/480, H/200); g.drawImage(sky, W - 480*k*(wide ? 1 : .8), 0, 480*k, 200*k);
-  const cx = wide ? Math.round(W*.7) : Math.round(W*.56), floor = Math.round(H - (wide ? 46 : 60)*z);
-  for (let n = 0; n < 6; n++) { g.globalAlpha = n % 2 ? .9 : .5; const w = Math.round(((n*197 + t*(n % 2 ? 5 : 3)) % 760 - 80)*z); img(Art.cloud, w, Math.round((14 + n*37 % 60)*z), n % 2 ? z : Math.max(1, z - 1)) } g.globalAlpha = 1;
-  [0, 1].forEach(n => { const im = Art.skyline('roofs', n), y = floor - (n ? 108 : 128)*z, o = Math.round((t*(n ? 3 : 1.4)) % 640)*z; for (let x = -o; x < W; x += 640*z) img(im, x, y, z); rect(0, y + 150*z, W, H, n ? '#5d3a48' : '#8d5563') });
-  const pic = levelOf(ARENAS[0]), sx = Math.round((21.2 - Art.X0)*T) - Math.round(cx/z) + 34; g.drawImage(pic, sx*z > 0 ? sx : 0, 0, Math.ceil(W/z), pic.height, sx > 0 ? 0 : -sx*z, floor - Math.round((Art.Y0 - .8)*T)*z, Math.ceil(W/z)*z, pic.height*z);
-  const hx = cx + Math.round(Math.sin(t*.7)*5)*z, hy = Math.round(wide ? floor - 186*z : Math.max(floor - 196*z, W*.52 + H*.07)) + Math.round(Math.sin(t*1.9)*3)*z, sway = Math.sin(t*1.5);
-  drawHeli(z, hx, hy, 10, t); drawCrook(g, pick[0], hx - 9*z, hy + 124*z, z, { pose: 'hang', kick: .25 + sway*.2 });
-  const j = calm ? .5 : (t*.55) % 1, up = Math.sin(j*Math.PI), px = hx - (58 - j*22)*z; drawCrook(g, pick[1], Math.round(px), Math.round(floor - up*26*z), z, { pose: 'cheer', kick: up*.5 });
-  drawCrook(g, pick[3], cx + 74*z, floor, z, { flip: 1, look: 'out', pose: 'stand' });
-  const G = wide ? g.createLinearGradient(0, 0, W*.62, 0) : g.createLinearGradient(0, H*.12, 0, H); G.addColorStop(0, wide ? '#2b1233e8' : '#2b123300'); G.addColorStop(wide ? .5 : .55, wide ? '#2b1233a8' : '#2b1233aa'); G.addColorStop(1, wide ? '#2b123300' : '#2b1233f2'); g.fillStyle = G; g.fillRect(0, 0, W, H);
+
+/* ---------- the street behind the menus ---------- */
+const Scene = (() => {
+  const mod = (a, n) => (a % n + n) % n, unit = () => (W > H ? Math.min(W/1280, H/720) : Math.min(W/620, H/900)), px = n => Math.max(1, Math.round(n*unit()));
+  const logo = ['LAST CHOPPER', 'OUT'].map((w, i) => { // white on top, colour running up from the bottom, a fat black edge and a thin white one
+    const low = i ? ['#ff6a4a', '#e2382f'] : ['#ffb03a', '#f07a1c'], v = document.createElement('canvas'), m = Type.word(w, '#ffffff', 0), q = m.getContext('2d').getImageData(0, 0, m.width, 8).data, x = v.getContext('2d'); v.width = m.width*3 + 14; v.height = 38; const each = f => { for (let j = 0; j < 8; j++) for (let k = 0; k < m.width; k++) if (q[(j*m.width + k)*4 + 3]) f(7 + k*3, 6 + j*3, j) };
+    x.fillStyle = '#fff'; each((a, b) => x.fillRect(a - 4, b - 4, 11, 14)); x.fillStyle = Type.INK; each((a, b) => { x.fillRect(a - 3, b - 3, 9, 12) }); x.fillStyle = Type.mix(low[1], 0, .45); each((a, b, j) => { if (j === 7) x.fillRect(a, b, 3, 6) }); each((a, b, j) => { x.fillStyle = j < 4 ? '#ffffff' : j < 5 ? '#ffe9c4' : j < 6 ? low[0] : low[1]; x.fillRect(a, b, 3, 3); if (j === 4) { x.fillStyle = '#ffffff'; x.fillRect(a, b, 3, 1) } }); return v });
+  function street(t, z, floor, lean) { // sky, clouds, two rows of buildings, a wall and a plain road
+    const X = lean ? -W*.3 : 0, wide = lean ? W*1.6 : W, low = lean ? H*1.5 : H, theme = 'street', G = g.createLinearGradient(0, 0, 0, floor); G.addColorStop(0, '#1fb4ee'); G.addColorStop(1, '#8fe0fb'); g.fillStyle = G; g.fillRect(X, lean ? -H*.5 : 0, wide, low + H*.5);
+    for (let n = 0; n < 9; n++) { const span = 760*z, w = mod((n*197 + t*(n % 2 ? 5 : 3))*z, span) - 90*z + X; g.globalAlpha = n % 2 ? .95 : .6; img(Art.cloud, Math.round(w), Math.round(floor - (208 - n*37 % 80)*z), z + n % 2) } g.globalAlpha = 1;
+    [0, 1].forEach(n => { const im = Art.skyline(MAPS[0].theme, n), y = floor - (n ? 142 : 156)*z, o = Math.round(mod(t*(n ? 2.4 : 1.2), 640))*z; for (let x = X - o; x < X + wide; x += 640*z) img(im, Math.round(x), y, z) });
+    rect(X, floor - 14*z, wide, 14*z, '#8fb6c0'); rect(X, floor - 14*z, wide, 2*z, '#c4e2e6'); for (let x = X; x < X + wide; x += 46*z) { rect(Math.round(x), floor - 17*z, 5*z, 17*z, '#7a9da9'); rect(Math.round(x), floor - 17*z, 5*z, 2*z, '#c4e2e6') }
+    rect(X, floor, wide, low, '#b4b4b8'); rect(X, floor, wide, 2*z, '#5a5c66'); rect(X, floor + 2*z, wide, 3*z, '#d4d4d6'); rect(X, floor + 5*z, wide, z, '#8f9098');
+  }
+  const ARMS = ['pistol', 'shotgun', 'uzi', 'rocket'], art = () => Math.max(1, Math.round(W > H ? Math.min(H/240, W/400) : Math.min(W/210, H/330)));
+  function title(t) {
+    if (calm) t = 1; const z = art(), tall = W <= H, L = Math.max(1, Math.floor(Math.min(W*(tall ? .94 : .62)/logo[0].width, H*.2/38))), floor = Math.round(H*(tall ? .6 : .69)), base = floor + Math.round(L*3), lw = logo[0].width*L, lx = Math.round((W - lw)/2), top = base - L*63; street(t, z, floor);
+    const hx = Math.round(lx + lw*(tall ? .86 : 1.05) + Math.sin(t*.7)*4*z), rungs = 8, hy = Math.round((tall ? top - 136*z : Math.max(H*.03, top - 108*z)) + Math.sin(t*1.8)*2*z); drawHeli(z, hx, hy, rungs, t); drawCrook(g, pick[2], hx - 9*z, hy + 124*z, z, { pose: 'hang', kick: .25 + Math.sin(t*1.5)*.2 });
+    g.globalAlpha = .22; rect(lx + 6*L, base - 2*L, lw - 18*L, 6*L, '#000'); rect(lx + 30*L, base + 4*L, lw - 80*L, 3*L, '#000'); g.globalAlpha = 1;
+    [0, 1, 3].forEach((n, k) => { const j = mod(t*.33 + k/3, 1), hop = j < .1 ? Math.sin(j*10*Math.PI)*9 : 0, x = lx + lw*[.05, .27, .49][k]; drawCrook(g, pick[n], Math.round(x), Math.round(top + 5*L - hop*z), z, { pose: 'aim', gun: ARMS[k], up: k === 1 ? .9 : .12 + Math.sin(t*1.3 + k)*.08, kick: hop*.05, flip: k === 2 ? 1 : 0 }) });
+    img(logo[1], Math.round(W/2 - logo[1].width*L/2), base - 31*L, L); img(logo[0], lx, top, L);
+  }
+  function tilted(t, gang = 1) { // the same street, leaning, with the chopper pulling away
+    if (calm) t = 1; const z = art(); g.save(); g.translate(W/2, H/2); g.rotate(-.2); g.translate(-W/2, -H/2); street(t, z + 1, Math.round(H*.86), 1); const hx = Math.round(W*.9 + Math.sin(t*.7)*5*z), hy = Math.round(H*.24 + Math.sin(t*1.8)*3*z); drawHeli(z + 1, hx, hy, 8, t); if (gang) drawCrook(g, pick[1], hx - 9*(z + 1), hy + 118*(z + 1), z + 1, { pose: 'hang', kick: .3 + Math.sin(t*1.4)*.2 }); g.restore();
+    if (W > H && gang) { g.save(); g.translate(W*.13, H*.56 + Math.sin(t*1.7)*4*z); g.rotate(.42); drawCrook(g, pick[0], -10*(z + 1), 22*(z + 1), z + 1, { pose: 'aim', gun: 'uzi', kick: .5 }); g.restore() }
+  }
+  const shade = (a, b) => { rect(0, 0, W, H, '#06202fb0'); if (b) rect(0, Math.round(H*a), W, Math.round(H*(b - a)), '#ffffff26') };
+
+  /* ---------- the map cards ---------- */
+  let cards = []; const slide = { map: 0, 0: 0, 1: 0 }, goal = { map: 0, 0: 0, 1: 0 };
+  function makeCards() { const make = f => { const v = document.createElement('canvas'); v.width = 128; v.height = 72; f(v); return v }; cards = [make(v => { const x = v.getContext('2d'), q = document.createElement('canvas'); q.width = 128; q.height = 72; [0, 6, 9, 12].forEach((n, k) => { thumb(MAPS[n], q); x.drawImage(q, 30, 0, 32, 72, k*32, 0, 32, 72); if (k) { x.fillStyle = '#fff'; x.fillRect(k*32 - 1, 0, 2, 72) } }) }), ...MAPS.map(m => make(v => thumb(m, v)))] }
+  const ease = (k, dt) => { const d = goal[k] - slide[k]; slide[k] = calm || Math.abs(d) < .004 ? goal[k] : slide[k] + d*Math.min(1, dt*13) };
+  const cardAt = d => { const z = px(3), y = Math.round(H*.44), big = Math.min(W*.8/128, H*.34/72, z*1.17), small = big*.66, a = Math.abs(d), s = a < 1 ? big + (small - big)*a : small, gap = 128*(big + small)/2 + 26*unit(), x = W/2 + Math.sign(d)*(a < 1 ? a*gap : gap + (a - 1)*(128*small + 22*unit())); return [x, y, s] };
+  function maps(t, dt) { ease('map', dt); tilted(t, 0); shade(.22, .66); const at = Math.round(slide.map); for (const k of [-3, 3, -2, 2, -1, 1, 0]) { const n = at + k, [x, y, s] = cardAt(n - slide.map), im = cards[mod(n, cards.length)], w = Math.round(128*s), h = Math.round(72*s), X = Math.round(x - w/2), Y = Math.round(y - h/2), e = px(k ? 3 : 4); if (X > W || X + w < 0) continue; rect(X - 2*e, Y - 2*e, w + 4*e, h + 4*e, '#fff'); rect(X - e, Y - e, w + 2*e, h + 2*e, Type.INK); g.drawImage(im, X, Y, w, h); if (Math.abs(n - slide.map) > .5) rect(X, Y, w, h, '#06202f70') } }
+  const hitCard = x => { for (const k of [0, -1, 1, -2, 2, -3, 3]) { const [q, , s] = cardAt(k); if (Math.abs(x - q) < 64*s) return k } return 0 };
+
+  /* ---------- choosing a crook ---------- */
+  const dark = Art.CAST.map((_, i) => { const v = document.createElement('canvas'); v.width = 20; v.height = 46; const x = v.getContext('2d'); drawCrook(x, i, 0, 44, 1); x.globalCompositeOperation = 'source-atop'; x.fillStyle = '#071420d0'; x.fillRect(0, 0, 20, 46); return v });
+  const spot = (p, two, d) => { const half = two ? W/2 : W, mid = two ? W*(p ? .75 : .25) : W/2, big = Math.max(2, Math.floor(Math.min(H*.36/46, half*.3/20))), small = Math.max(1, Math.round(big*.52)), a = Math.abs(d), near = 20*(big + small)/2 + 8*unit(); return [mid + Math.sign(d)*(a < 1 ? a*near : near + (a - 1)*24*small), a < 1 ? big + (small - big)*a : small] };
+  function crooks(t, dt, two, ready) {
+    tilted(t, 0); shade(.27, .73); const floor = Math.round(H*.7); for (const p of two ? [0, 1] : [0]) { ease(p, dt); g.save(); if (two) { g.beginPath(); g.rect(p*W/2, 0, W/2, H); g.clip(); const G = g.createLinearGradient(0, H*.27, 0, H*.73); G.addColorStop(0, COL[p] + '00'); G.addColorStop(1, COL[p] + '70'); g.fillStyle = G; g.fillRect(p*W/2, H*.27, W/2, H*.46) }
+      const at = Math.round(slide[p]); for (let k = -8; k <= 8; k++) { const n = at + k, d = n - slide[p], who = mod(n, dark.length); if (Math.abs(d) < .5) continue; const [x, s] = spot(p, two, d); g.drawImage(dark[who], Math.round(x - 10*s), Math.round(floor - 44*s), Math.round(20*s), Math.round(46*s)) }
+      const [x, s] = spot(p, two, at - slide[p]), hop = ready[p] ? Math.abs(Math.sin(t*7))*5*s : 0, w = 13*s; g.globalAlpha = .4; rect(Math.round(x - w), floor - s, w*2, 2*s, '#000'); g.globalAlpha = 1; drawCrook(g, mod(at, dark.length), Math.round(x - 10*s), Math.round(floor - hop), s, { flip: two && p, pose: ready[p] ? 'cheer' : 'stand', look: ready[p] ? 'yell' : (t*.31 + p*.4) % 1 < .04 ? 'blink' : 'head' }); g.restore() }
+    if (two) rect(Math.round(W/2 - px(2)), Math.round(H*.27), px(4), Math.round(H*.46), '#ffffff60');
+  }
+  const hitCrook = (x, two) => { const p = two && x > W/2 ? 1 : 0; for (const k of [0, -1, 1, -2, 2, -3, 3, -4, 4, -5, 5]) { const [q, s] = spot(p, two, k); if (Math.abs(x - q) < 11*s) return [p, k] } return [p, 0] };
+  return { title, tilted, shade, maps, crooks, makeCards, hitCard, hitCrook, slide, goal, mod };
+})();
+
+function drawPodium(cv, champ) { // everybody on their step, the winner on the tallest one
+  const all = [...S.R].sort((a, b) => (b.i === champ) - (a.i === champ) || S.score[b.i] - S.score[a.i]), order = all.length > 2 ? [all[1], all[0], all[2], all[3]].filter(Boolean) : all, x = cv.getContext('2d'); cv.width = order.length*46 + 4; cv.height = 104; x.imageSmoothingEnabled = false;
+  order.forEach((r, n) => { const rank = all.indexOf(r), h = [44, 30, 22, 16][rank], a = 2 + n*46, y = 102 - h; x.fillStyle = '#fff'; x.fillRect(a - 2, y - 2, 48, h + 4); x.fillStyle = Type.INK; x.fillRect(a - 1, y - 1, 46, h + 2); x.fillStyle = COL[r.i]; x.fillRect(a, y, 44, h); x.fillStyle = '#ffffff55'; x.fillRect(a, y, 44, 2); x.fillStyle = '#00000033'; x.fillRect(a, y + h - 3, 44, 3);
+    drawCrook(x, pick[r.i], a + 12, y - 1, 1, { pose: rank ? 'stand' : 'cheer', look: rank ? 'out' : 'yell', flip: n > 1 || n === 1 && rank ? 1 : 0 }); const v = Type.word(S.score[r.i], '#ffffff', 1), k = h > 24 ? 2 : 1; x.drawImage(v, a + 22 - Math.round(v.width*k/2), y + Math.round(h/2 - v.height*k/2), v.width*k, v.height*k) });
 }
 
 function thumb(m, cv2, zoom = 1.6) { // a small picture of a map, cut from the real thing
@@ -60,8 +80,3 @@ function thumb(m, cv2, zoom = 1.6) { // a small picture of a map, cut from the r
   const a = Light.MOOD[m.theme].amb; if (a !== '#fff') { x.globalCompositeOperation = 'multiply'; x.fillStyle = a; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'source-over' }
 }
 
-function frontPhoto(cv, champ) { // the winner in front of the last map, and what became of the others
-  cv.width = 176; cv.height = 116; const x = cv.getContext('2d'); thumb(S.map, cv, 1); x.imageSmoothingEnabled = false; x.fillStyle = '#23132b55'; x.fillRect(0, 100, 176, 16);
-  const rest = S.R.filter(r => r.i !== champ); rest.forEach((r, n) => drawCrook(x, pick[r.i], n === 0 ? 14 : n === 1 ? 142 : 118, 112, 1, { look: 'out', flip: n > 0 }));
-  drawCrook(x, pick[champ], 68, 114, 2, { pose: 'cheer' });
-}
