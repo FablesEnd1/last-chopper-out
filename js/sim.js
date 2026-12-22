@@ -1,7 +1,7 @@
 /* Rules, physics and maps. Units are metres, y points down and the street is y = 0. Needs planck. */
 const Sim = (() => {
 const pl = planck, V = pl.Vec2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = (a = 1, b = 0) => b + Math.random()*(a - b), DT = 1/120, G = 21;
-const JUMP = { full: .42, v0: 5.4, v1: 12.6, a0: .42, a1: .74, walk: 3 };   // seconds to a full charge, speed and angle from a tap to a full hold, and how fast you shuffle along while you hold
+const JUMP = { full: .46, v0: 9.4, v1: 12.9, a0: .13, a1: .88 };   // a held key turns the body from a0 to a1 (radians from upright) in `full` seconds; letting go leaps the way the body points, at v0 to v1
 const GUNS = {
   pistol: { name: 'Pistol', ammo: 6, wait: .28, dmg: 34, speed: 30, kick: 1.2, snd: 'pop' }, uzi: { name: 'Uzi', ammo: 22, wait: .075, dmg: 10, speed: 30, kick: .5, auto: 1, spread: .09, snd: 'pop' },
   shotgun: { name: 'Shotgun', ammo: 3, wait: .7, dmg: 17, speed: 27, kick: 5, pellets: 6, spread: .2, life: .22, snd: 'shotgun' }, sniper: { name: 'Sniper', ammo: 2, wait: .9, dmg: 100, speed: 60, kick: 3.5, snd: 'shotgun' },
@@ -56,7 +56,7 @@ const racer = i => ({ i, kos: 0, hp: 100, face: 1, best: 0, bot: i >= S.humans, 
 function wall([x, top, w, h, kind, o]) { const b = world.createBody({ type: o?.move ? 'kinematic' : 'static', position: V(x + w/2, -top + h/2) }); b.createFixture(pl.Box(w/2, h/2), { friction: .7, filterCategoryBits: 1 }); const s = { ...o, x, y: -top, w, h, kind, b, x0: x, y0: -top, vx: 0, vy: 0, wx: x, wy: -top }; if (s.move) { [s.x, s.y] = spot(s, S.clock0); s.wx = s.x; s.wy = s.y; b.setPosition(V(s.x + w/2, s.y + h/2)) } b.setUserData({ s }); solids.push(s); return s }
 function round() {
   const m = S.map = S.duel ? ARENAS[(S.n + (S.from || 0)) % ARENAS.length] : MAPS[S.order ? S.order[S.n % S.order.length] : S.n % MAPS.length]; const pool = Object.keys(TWISTS).filter(k => k !== S.twist && !(S.duel && !['low', 'heads', 'ice', 'peel'].includes(k)) && !(k === 'low' && m.grav) && !(k === 'ice' && m.theme === 'jungle') && !(k === 'ice' && m.theme === 'snow')); S.twist = S.twists ? pool[Math.random()*pool.length | 0] : null; S.head = S.twist === 'heads' ? BIG : HEAD; S.traps = []; S.next = 2; S.free = []; world = new pl.World({ gravity: V(0, S.G = G*(S.twist === 'low' ? Math.min(.6, m.grav || 1) : m.grav || 1)) }); solids = S.solids = []; S.clock0 = 0; S.back = []; m.solids.forEach(wall); if (!S.duel) wall([m.len + 4.6, 20, 2, 34, 'edge']); if (!S.duel) { for (const [x, h, w, k] of RIDES[m.ride].bed || []) wall([m.goal + x, h, w, k, 'bed']); if (RIDES[m.ride].gate) wall([m.goal + (m.ride === 'rocket' ? 2.9 : 5.1), 14, .2, 14, 'bed']) }
-  world.on('pre-solve', c => { const a = c.getFixtureA().getBody().getUserData(), b = c.getFixtureB().getBody().getUserData(), s = a.s || b.s, r = a.r || b.r; if (a.r?.aboard || b.r?.aboard) return c.setEnabled(false); if (a.r && b.r) { if (a.r.ghost || b.r.ghost || a.r.dead > 0 || b.r.dead > 0 || a.r.zip && b.r.zip || a.r.sunk === b.r) return c.setEnabled(false); if (a.r.zip || b.r.zip) { const z = a.r.zip ? a.r : b.r, o = z === a.r ? b.r : a.r; if (!(S.clock - o.hitAt < .5 && o.last === z.i)) snd('bonk', o.x, .8); o.last = z.i; o.hitAt = S.clock } c.setFriction(0); c.setRestitution(.25); return } if (r && (r.zip || s?.gone)) return c.setEnabled(false); if (s && s.one && r && (r.foot > s.y + .12 + Math.max(0, s.vy*.05) || r.vy - s.vy < -.5)) return c.setEnabled(false); if (s?.glass && r && Math.abs(r.vx) > 2.6) { S.brk.push(s); return c.setEnabled(false) } if (r) { const body = a.r ? c.getFixtureA().getBody() : c.getFixtureB().getBody(), up = lift(c, body) < -.8 && (!s || r.foot < s.y + .16); c.setFriction(up && !(r.ice > 0) ? s?.ice || S.twist === 'ice' && s && !s.move && !s.belt ? .02 : .75 : 0); const go = up ? (s?.belt || 0) + (r.lock <= 0 && !r.lip && r.dir*JUMP.walk*(r.slip ? .5 : 1) || 0) : 0; if (go) c.setTangentSpeed((c.getFixtureA().getBody() === body ? 1 : -1)*go) } });
+  world.on('pre-solve', c => { const a = c.getFixtureA().getBody().getUserData(), b = c.getFixtureB().getBody().getUserData(), s = a.s || b.s, r = a.r || b.r; if (a.r?.aboard || b.r?.aboard) return c.setEnabled(false); if (a.r && b.r) { if (a.r.ghost || b.r.ghost || a.r.dead > 0 || b.r.dead > 0 || a.r.zip && b.r.zip || a.r.sunk === b.r) return c.setEnabled(false); if (a.r.zip || b.r.zip) { const z = a.r.zip ? a.r : b.r, o = z === a.r ? b.r : a.r; if (!(S.clock - o.hitAt < .5 && o.last === z.i)) snd('bonk', o.x, .8); o.last = z.i; o.hitAt = S.clock } c.setFriction(0); c.setRestitution(.25); return } if (r && (r.zip || s?.gone)) return c.setEnabled(false); if (s && s.one && r && (r.foot > s.y + .12 + Math.max(0, s.vy*.05) || r.vy - s.vy < -.5)) return c.setEnabled(false); if (s?.glass && r && Math.abs(r.vx) > 2.6) { S.brk.push(s); return c.setEnabled(false) } if (r) { const body = a.r ? c.getFixtureA().getBody() : c.getFixtureB().getBody(), up = lift(c, body) < -.8 && (!s || r.foot < s.y + .16); c.setFriction(up && !(r.ice > 0) ? s?.ice || S.twist === 'ice' && s && !s.move && !s.belt ? .02 : .75 : 0); const go = up ? (s?.belt || 0) : 0; if (go) c.setTangentSpeed((c.getFixtureA().getBody() === body ? 1 : -1)*go) } });
   if (S.duel) { S.arm = DUEL.filter(k => k !== S.arm)[Math.random()*(DUEL.length - 1) | 0]; S.R = [0, 1].map(racer); S.R.forEach((r, i) => { const x = m.at[i]; r.face = i ? -1 : 1; build(r, x, Math.min(...solids.filter(s => x > s.x && x < s.x + s.w && !s.one).map(s => s.y)) - .02) }) } else {
   S.R = [0, 1, 2, 3].filter(i => i < S.humans || S.skill > 0).map(racer); const order = S.R.map(r => r.i).sort((a, b) => ((a + S.n) % 4) - ((b + S.n) % 4)); for (const r of S.R) build(r, m.start + order.indexOf(r.i)*.75 - .6, -.02) }
   S.guns = m.guns.map(([x, y, k]) => ({ x, y: -y - .75, k, t: 0 })); S.shots = []; S.brk = []; S.jam = {}; S.ride = { on: S.duel ? 0 : 2, t: 9, lt: 0, left: 0, near: 0, ox: 0, oy: 0, crew: [] }; S.winner = -1; S.phase = 'ready'; S.t = 0; ev('round');
@@ -67,14 +67,14 @@ const FEEL = { s0: .3, s1: .7, a: 16, ad: 2.4, g: 58, gd: 5.8, l: .015, m: 40 };
 function leap(r, d, h) { // the same hold always gives the same jump, whatever the body was doing a moment before
   let [vx, vy] = aim(d, h); if (r.base) { vx += r.base.vx; vy += Math.min(0, r.base.vy) } if (r.zip) { r.zip = null; r.zipT = .45 } for (const b of [r.leg, r.top]) { b.setLinearVelocity(V(vx, vy)); b.setAngularVelocity(d*(FEEL.s0 + h*FEEL.s1)) } r.touch = 0; r.lock = .12; r.face = d; r.squash = -.13; r.fly = 1; r.carry = vx; r.carryT = .75; snd(h > .5 ? 'jump2' : 'jump', r.x, .5); ev('dust', r.x, r.y, 3 + Math.round(h*5)); S.tot[r.i].leap++;
 }
-function aim(d, h) { const k = 1 - (1 - h)**1.5, a = d*(JUMP.a0 + (JUMP.a1 - JUMP.a0)*k), v = JUMP.v0 + (JUMP.v1 - JUMP.v0)*k; return [Math.sin(a)*v, -Math.cos(a)*v] } // eased, so short holds already have some reach
+function aim(d, h) { const a = d*(JUMP.a0 + (JUMP.a1 - JUMP.a0)*h), v = JUMP.v0 + (JUMP.v1 - JUMP.v0)*h; return [Math.sin(a)*v, -Math.cos(a)*v] } // a tap goes up, a long hold goes low and far
 const norm = a => { while (a > Math.PI) a -= 2*Math.PI; while (a < -Math.PI) a += 2*Math.PI; return a };
-// Is there still floor just ahead? Holding a key walks you up to a ledge, never over it.
+// Is there still floor just ahead? Leaning out over a ledge never tips you off it.
 const floor = (x, y, d) => solids.some(s => x + d*.45 > s.x && x + d*.45 < s.x + s.w && s.y > y - .3 && s.y < y + .35);
 function pose(r, live) { // muscles: they balance the body on the ground, and hold it loosely in the air
-  const on = r.touch > 0; r.lip = r.dir && on && !floor(r.x, r.y, r.dir); const tilt = r.lip ? 0 : r.dir*(.12 + .34*r.ch), want = r.dir ? tilt : on ? 0 : r.vy > 0 ? clamp(r.vx*FEEL.l, -.3, .3) : clamp(r.vx*.035, -.3, .3);
+  const on = r.touch > 0; r.lip = r.dir && on && !floor(r.x, r.y, r.dir); const tilt = r.dir*(JUMP.a0 + (JUMP.a1 - JUMP.a0)*r.ch), want = r.dir ? tilt : on ? 0 : r.vy > 0 ? clamp(r.vx*FEEL.l, -.3, .3) : clamp(r.vx*.035, -.3, .3);
   if (r.dead > 0 || r.trip > .15) return; for (const [b, k, d] of [[r.leg, on ? FEEL.g : FEEL.a, on ? FEEL.gd : FEEL.ad], [r.top, on ? FEEL.g : FEEL.a, on ? FEEL.gd : FEEL.ad]]) b.applyTorque(clamp((norm(want - b.getAngle())*k - b.getAngularVelocity()*d)*.55, -FEEL.m, FEEL.m), true);
-  if (r.lip && r.lock <= 0 && r.touch >= .09) for (const b of [r.leg, r.top]) { const v = b.getLinearVelocity(), bx = r.base ? r.base.vx : 0; if ((v.x - bx)*r.dir > -.25) b.setLinearVelocity(V(bx + (Math.abs(v.x - bx) > .5 ? (v.x - bx)*.75 : floor(r.x, r.y, -r.dir*.1) && !floor(r.x, r.y, r.dir*.6) ? -r.dir*.25 : 0), v.y)) } if (on && r.lock <= 0) { const v = r.leg.getLinearVelocity(); const sl = r.ice > 0 || r.slip ? .12 : 1, bx = (r.base ? r.base.vx : 0) + (r.lip ? 0 : r.dir*JUMP.walk), f = r.lip ? 6 : r.dir ? 3 : 1; r.leg.applyForceToCenter(V((bx - v.x)*2.4*f*sl, 0), true); r.top.applyForceToCenter(V((bx - v.x)*1.6*f*sl, 0), true) }
+  if (r.lip && r.lock <= 0 && r.touch >= .09) for (const b of [r.leg, r.top]) { const v = b.getLinearVelocity(), bx = r.base ? r.base.vx : 0; if ((v.x - bx)*r.dir > -.25) b.setLinearVelocity(V(bx + (Math.abs(v.x - bx) > .5 ? (v.x - bx)*.75 : floor(r.x, r.y, -r.dir*.1) && !floor(r.x, r.y, r.dir*.6) ? -r.dir*.25 : 0), v.y)) } if (on && r.lock <= 0) { const v = r.leg.getLinearVelocity(); const sl = r.ice > 0 || r.slip ? .12 : 1, bx = (r.base ? r.base.vx : 0), f = r.lip ? 6 : r.dir ? .4 : 1; r.leg.applyForceToCenter(V((bx - v.x)*2.4*f*sl, 0), true); r.top.applyForceToCenter(V((bx - v.x)*1.6*f*sl, 0), true) }
 }
 // Which way a contact pushes the racer: -1 is straight up, 0 is sideways.
 function lift(c, body) { const m = c.getWorldManifold(null); return m ? m.normal.y*(c.getFixtureA().getBody() === body ? -1 : 1) : 0 }
@@ -161,9 +161,9 @@ function shots() {
 }
 
 /* ---------- the getaway ----------
-   Its doors are open from the start. The first one in scores and sets it moving; it pulls away slowly, and everybody who still
-   gets on while it leaves scores as well. */
-const LEAVE = 3.6;
+   Its doors are open from the start. The first one in scores and sets it moving; it pulls straight off, and anybody quick enough to
+   catch it scores as well. */
+const LEAVE = 1.6, HASTE = 1.8;
 /* Each getaway: gate height, how it moves off (right, up) after t seconds, where counts as aboard, and where the two winners stand. */
 const box = (x, y, d, a, b, top, low) => x > a && x < b && y > -top - d.oy && y < -low - d.oy;
 const RIDES = {
@@ -182,7 +182,7 @@ const RIDES = {
   ufo:     { at: t => [.05*t*t, .04*t + .16*t*t], inside: (x, y, d) => Math.abs(x) < 1.15 && y < -.9 && y > -5.4 - d.oy, seat: (n, r) => { const up = Math.min(1, (S.clock - r.since)/1.3); return [Math.sin(S.clock*2 + n*3)*.25 + (.4 - n*.9), 1 + up*(1.9 - n*.7)] } },
   rocket:  { gate: 4.4, floor: .4, at: t => [0, .1*t + .2*t*t], inside: (x, y, d) => box(x, y, d, .5, 2.6, 4.2, .1), seat: n => [1.9 - n*.85, .75] }
 };
-const rideAt = t => RIDES[S.map.ride].at(t), inRide = (x, y, d = S.ride) => RIDES[S.map.ride].inside(x - S.map.goal - d.ox, y, d);
+const rideAt = t => RIDES[S.map.ride].at(t*HASTE), inRide = (x, y, d = S.ride) => RIDES[S.map.ride].inside(x - S.map.goal - d.ox, y, d);
 function board(r) { const d = S.ride; r.aboard = d.crew.push(r.i); if (r.aboard === 1) S.took = S.t; r.since = S.clock; r.trip = 0; r.gun = null; r.dir = 0; r.ch = 0; r.shield = 0; r.squash = 0; r.ice = 0; r.zip = null; S.tot[r.i][r.aboard > 1 ? 'second' : 'first']++; S.score[r.i]++; snd('win', -1); ev('win', r.x, r.y - 1) }
 function seat(r) { const m = S.map, d = S.ride, n = r.slot = (r.slot ?? r.aboard - 1) + ((r.aboard - 1)*(d.crew.length > 2 ? .6 : 1) - (r.slot ?? r.aboard - 1))*.08, sway = Math.sin(S.clock*4 + n*2), q = RIDES[m.ride].seat(n, r), x = m.goal + d.ox + q[0], y = -q[1] - d.oy, a = m.ride === 'chopper' ? sway*.08 : m.ride === 'ufo' ? sway*.35 : 0;
   for (const [b, h] of [[r.leg, -.42], [r.top, -1.12]]) { b.setTransform(V(x - Math.sin(a)*h, y + h), a); b.setLinearVelocity(V(0, 0)); b.setAngularVelocity(0) } r.face = 1; r.touch = 0; sync(r) }
@@ -207,7 +207,7 @@ function ride() {
 /* ---------- computer racers ---------- */
 const ahead = (s, t) => { if (!s.move) return s; const [x, y] = spot(s, S.clock0 + t); return { ...s, x, y } }; // where a moving thing will be t seconds from now
 function fly(x, y, d, k, base) {
-  let [vx, vy] = aim(d, k), h = 1/40, hitw = 0; const near = solids.filter(s => s.x < x + 22 && s.x + s.w > x - 22), wait = k*JUMP.full; for (let q = wait*JUMP.walk*.75; q > 0; q -= .1) { if (!floor(x, y, d) || solids.some(s => !s.one && x + d*.35 > s.x && x + d*.35 < s.x + s.w && y > s.y + .05 && y - 1.75 < s.y + s.h)) break; x += d*Math.min(q, .1) } if (base) { vx += base.vx; vy += Math.min(0, base.vy); x += base.vx*wait }
+  let [vx, vy] = aim(d, k), h = 1/40, hitw = 0; const near = solids.filter(s => s.x < x + 22 && s.x + s.w > x - 22), wait = k*JUMP.full; if (base) { vx += base.vx; vy += Math.min(0, base.vy); x += base.vx*wait }
   for (let i = 0; i < 170; i++) {
     const ox = x, oy = y; if (S.ride.left && inRide(x, y)) return { x: x + 20, y, hitw, s: { x: x - 9, w: 60 } }; vy += S.G*h; x += vx*h;
     if (vy > -3.5) for (const [x1, h1, x2, h2] of S.map.zips || []) { const q = (x - x1)/(x2 - x1); if (q > 0 && q < .8 && Math.abs(y - 1.95 + h1 + (h2 - h1)*q) < .3) return { x: x2, y: -h2 + 1.9, hitw, s: { x: x2 - 5, w: 10 } } }

@@ -14,14 +14,14 @@ python3 -m http.server
 
 You need to be online, because the physics library and the typeface load from the web.
 
-| | Lean and leap | Weapon |
+| | Lean and leap (a tap goes up, a long hold goes low and far) | Weapon |
 |---|---|---|
 | Player 1 | hold W or E, let go to leap | R |
 | Player 2 | hold I or O, let go to leap | P |
 
 A, D, S and the arrow keys work too. Esc pauses and M changes the sound.
 
-- **Race:** fourteen maps, first to 3. The ride sets off when the first crook gets on, and everyone aboard before it's gone scores. A tie is played on until somebody is ahead.
+- **Race:** fourteen maps, first to 3. The first crook aboard sets the ride moving straight away, and anyone quick enough to catch it scores too. A tie is played on until somebody is ahead.
 - **Duel:** ten arenas, first to 5. Knock the other player off.
 
 Both targets can be changed in Settings.
