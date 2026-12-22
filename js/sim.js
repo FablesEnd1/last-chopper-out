@@ -1,0 +1,236 @@
+/* Rules, physics and maps. Units are metres, y points down and the street is y = 0. Needs planck. */
+const Sim = (() => {
+const pl = planck, V = pl.Vec2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = (a = 1, b = 0) => b + Math.random()*(a - b), DT = 1/120, G = 21;
+const JUMP = { full: .42, v0: 5.4, v1: 12.6, a0: .42, a1: .74, walk: 3 };   // seconds to a full charge, speed and angle from a tap to a full hold, and how fast you shuffle along while you hold
+const GUNS = {
+  pistol: { name: 'Pistol', ammo: 6, wait: .28, dmg: 34, speed: 30, kick: 1.2, snd: 'pop' }, uzi: { name: 'Uzi', ammo: 22, wait: .075, dmg: 10, speed: 30, kick: .5, auto: 1, spread: .09, snd: 'pop' },
+  shotgun: { name: 'Shotgun', ammo: 3, wait: .7, dmg: 17, speed: 27, kick: 5, pellets: 6, spread: .2, life: .22, snd: 'shotgun' }, sniper: { name: 'Sniper', ammo: 2, wait: .9, dmg: 100, speed: 60, kick: 3.5, snd: 'shotgun' },
+  rocket: { name: 'Rocket launcher', ammo: 2, wait: .9, dmg: 0, speed: 15, kick: 3, boom: 1, snd: 'launch' },
+  blower: { name: 'Leaf blower', ammo: 26, wait: .075, auto: 1 },
+  freeze: { name: 'Freeze ray', ammo: 3, wait: .6, dmg: 5, speed: 20, kick: 1, snd: 'zap' }, swap: { name: 'Swap ray', ammo: 2, wait: .8, dmg: 0, speed: 22, kick: 1, life: 1, snd: 'zap' }, bat: { name: 'Bat', ammo: 5, wait: .42 }, glove: { name: 'Boxing glove', ammo: 4, wait: .5, dmg: 14, speed: 17, kick: 1.5, life: .2, snd: 'swish' }, hook: { name: 'Grapple hook', ammo: 4, wait: .6, dmg: 0, speed: 27, kick: 0, life: .34, snd: 'swish' }, banana: { name: 'Banana skins', ammo: 3, wait: .35 }, medkit: { name: 'First aid', ammo: 1, wait: .2 }, bomb: { name: 'Bomb', ammo: 2, wait: .5 }, shield: { name: 'Shield', ammo: 1, wait: .2 }, jetpack: { name: 'Jetpack', ammo: 1, wait: 0, auto: 1 }
+};
+const S = { phase: 'menu', t: 0, clock: 0, map: MAPS[0], n: 0, R: [], shots: [], guns: [], bits: [], score: [0, 0, 0, 0], tot: [], order: null, ride: { on: 0, t: 0 }, winner: -1, humans: 2, skill: 1, ev: [], need: 3, stats: { deaths: 0, falls: 0 } }, keys = {};
+/* Duels: the same weapon for both, no health, only knocks. Fall off and the other one scores. */
+const DUEL = ['pistol', 'shotgun', 'glove', 'bat', 'rocket', 'bomb', 'freeze', 'sniper', 'blower'];
+/* Optional twists: one per round when they are switched on in the menu. */
+const TWISTS = { low: 'Low gravity', heads: 'Big heads', ice: 'Slippery shoes', rockets: 'Rockets for all', brawl: 'Bat brawl', fast: 'Fast forward', peel: 'Banana rain', bombs: 'Bombs away', chairs: 'Musical chairs' };
+const HEAD = { r: .21, y: -.5, top: .71 }, BIG = { r: .33, y: -.68, top: 1.01 };
+let world, solids; const ev = (...a) => { if (S.ev.length < 300 || a[0] === 'done' || a[0] === 'round') S.ev.push(a) }, snd = (n, x, v = 1) => ev('snd', n, x, v);
+
+/* ---------- things that move, break or give way ---------- */
+function spot(s, t) { // where a moving thing is t seconds into the round
+  const [k, a, b, c] = s.move; if (k === 'wheel') { const q = (t/b + c)*Math.PI*2; return [s.x0 - Math.cos(q)*a, s.y0 - Math.sin(q)*a] } if (k === 'swing') { const q = Math.sin(t/c*Math.PI*2)*b; return [s.x0 + Math.sin(q)*a, s.y0 + Math.cos(q)*a] }
+  const u = .5 - .5*Math.cos((t + c)/b*Math.PI*2); return [s.x0 + k*u, s.y0 - a*u] }
+const drop = s => { if (s.gone) return; s.gone = 1; world.destroyBody(s.b); solids.splice(solids.indexOf(s), 1) };
+function shatter(s) { if (s.gone) return; drop(s); ev('smash', s.x, s.y, s.kind, [s.w, s.h]); if (s.kind === 'barrel' || s.kind === 'tankc') boom(s.x + s.w/2, s.y + s.h/2, s.by ?? -1); else snd(s.glass ? 'glass' : 'knock', s.x, 1) }
+function machines() {
+  for (const s of [...solids]) {
+    if (s.move) { const [nx, ny] = spot(s, S.clock0 + DT); s.wx = s.x; s.wy = s.y; s.vx = (nx - s.x)/DT; s.vy = (ny - s.y)/DT; s.b.setLinearVelocity(V(s.vx, s.vy)); s.x = nx; s.y = ny }
+    if (s.crumble && s.step > 0 && (s.step -= DT) <= 0) { drop(s); ev('smash', s.x, s.y, s.kind, [s.w, s.h]); snd('glass', s.x, .6); S.back.push({ t: 2.2, d: [s.x0, -s.y0, s.w, s.h, s.kind, { crumble: s.crumble }] }) }
+  }
+  for (const b of S.back) if ((b.t -= DT) <= 0 && !S.R.some(r => !(r.dead > 0) && !r.aboard && r.x > b.d[0] - .35 && r.x < b.d[0] + b.d[2] + .35 && r.y > -b.d[1] + .04 && r.y - 1.75 < b.d[3] - b.d[1])) { wall(b.d); b.done = 1; ev('puff', b.d[0] + b.d[2]/2, -b.d[1]) } S.back = S.back.filter(b => !b.done);
+}
+const gust = w => (S.clock0 % w[6]) < w[7]; // is this wind blowing now?
+/* Ziplines: grab one in the air, slide down it, hold a key and let go to leap off. */
+function grab(r) {
+  for (const [x1, h1, x2, h2] of S.map.zips || []) { const y = r.headY - .12, k = (r.x - x1)/(x2 - x1); if (k < 0 || k > .93) continue; const ly = -(h1 + (h2 - h1)*k); if (Math.abs(y - ly) < .3 && r.vy > -3.5 && !S.R.some(q => q !== r && q.zip && q.zip.x1 === x1 && Math.abs(q.x - r.x) < .7)) { r.zip = { x1, y1: -h1, x2, y2: -h2, k, v: Math.max(2.5, r.vx) }; r.dir = 0; r.ch = 0; r.face = 1; snd('zip', r.x, .8); return } } }
+function apart() { // two racers who are truly jammed inside each other for a moment slide apart; a normal landing or shove never gets this far
+  for (const a of S.R) for (const b of S.R) if (a.i < b.i) { const k = a.i*4 + b.i, off = a.dead > 0 || b.dead > 0 || a.aboard || b.aboard || a.ghost || b.ghost || a.zip && b.zip, dx = Math.abs(a.x - b.x), dy = Math.abs(a.y - b.y), was = a.sunk === b;
+    if (off || !(dx < (was ? .56 : .3) && dy < (was ? 1.7 : .9))) { S.jam[k] = 0; if (was) a.sunk = b.sunk = null; continue } S.jam[k] = (S.jam[k] || 0) + DT; if (S.jam[k] < .33) continue;
+    a.sunk = b; b.sunk = a; const d = (a.x - b.x || 1) > 0 ? 1 : -1, up = S.jam[k] > .9 && (a.y < b.y ? a : b); for (const [q, e] of [[a, d], [b, -d]]) if (!q.zip) for (const o of [q.leg, q.top]) { const v = o.getLinearVelocity(); o.setLinearVelocity(V(v.x*e < 3 ? v.x + e*50*DT : v.x, up === q ? Math.min(v.y, -3) : v.y)) } } }
+function slide(r) { const z = r.zip, L = Math.hypot(z.x2 - z.x1, z.y2 - z.y1); z.v = Math.min(11, z.v + 7*DT); for (const q of S.R) if (q !== r && q.zip && q.zip.x1 === z.x1 && q.zip.k > z.k && (q.zip.k - z.k)*L < .72) { q.zip.v = Math.max(q.zip.v, z.v*.95); z.v = Math.min(z.v, q.zip.v*.9) } /* riders on one line queue up, and the one behind shoves */ z.k += z.v*DT/L; const x = z.x1 + (z.x2 - z.x1)*z.k, y = z.y1 + (z.y2 - z.y1)*z.k, a = -.16 - z.v*.03, vx = z.v*(z.x2 - z.x1)/L, vy = z.v*(z.y2 - z.y1)/L;
+  for (const [b, h] of [[r.leg, 1.55], [r.top, .85]]) { b.setTransform(V(x - Math.sin(a)*h, y + Math.cos(a)*h), a); b.setLinearVelocity(V(vx, vy)); b.setAngularVelocity(0) } r.base = { vx: vx*.55, vy: 0 }; r.touch = .1; if (Math.random() < .25) ev('spark', x, y); if (z.k >= .97) { r.zip = null; r.zipT = .5; r.touch = 0; r.base = null } }
+
+/* ---------- racers: stiff legs, a torso with the head on it, and a hinge at the hip ---------- */
+function build(r, x, y) {
+  if (r.leg) { world.destroyBody(r.leg); world.destroyBody(r.top) } const o = { type: 'dynamic', bullet: true, linearDamping: .05, angularDamping: .6 }, u = { r }, f = { density: 1, friction: .25, restitution: .05, filterCategoryBits: 2 << r.i, filterMaskBits: 0xffff ^ (2 << r.i) };
+  r.leg = world.createBody({ ...o, position: V(x, y - .42) }); r.leg.setUserData(u); r.leg.createFixture(pl.Circle(V(0, .22), .2), { ...f, friction: .9 }); r.leg.createFixture(pl.Box(.18, .3, V(0, -.08)), f);
+  r.top = world.createBody({ ...o, position: V(x, y - 1.12) }); r.top.setUserData(u); r.top.createFixture(pl.Box(.2, .32, V(0, 0)), f); r.top.createFixture(pl.Circle(V(0, S.head.y), S.head.r), { ...f, density: S.head === BIG ? .25 : .5 });
+  // As wide as the drawing, and only felt by other racers: people bump shoulders where you see their shoulders, while ledges and gaps keep using the slimmer body above.
+  const wide = { density: 0, friction: 0, filterCategoryBits: 8, filterMaskBits: 8 }; r.leg.createFixture(pl.Box(.27, .34, V(0, 0)), wide); r.top.createFixture(pl.Box(.28, .32, V(0, 0)), wide); r.top.createFixture(pl.Box(S.head.r*1.3, S.head.r*.8, V(0, S.head.y)), wide);
+  r.hip = world.createJoint(pl.RevoluteJoint({ enableLimit: true, lowerAngle: -.5, upperAngle: .5 }, r.leg, r.top, V(x, y - .8)));
+  Object.assign(r, { dead: 0, hp: 100, ch: 0, dir: 0, touch: 0, air: 0, gun: null, ammo: 0, cool: 0, trip: 0, shield: 0, ice: 0, zip: null, zipT: 0, base: null, inv: 1, fuel: 0, fHeld: 0, kickA: 0, jet: 0, lock: 0, hops: 0, sunk: null }); const g = { rockets: 'rocket', brawl: 'bat' }[S.twist]; if (g && (g === 'bat' || !r.armed)) { r.armed = 1; r.gun = g; r.ammo = GUNS[g].ammo; r.fHeld = 1 } if (S.duel) { r.gun = S.arm; r.fHeld = 1 } sync(r);
+}
+function sync(r) { const a = r.leg.getWorldPoint(V(0, .42)), v = r.top.getLinearVelocity(); r.x = a.x; r.y = a.y; r.vx = v.x; r.vy = v.y; r.a = r.top.getAngle() }
+const racer = i => ({ i, kos: 0, hp: 100, face: 1, best: 0, bot: i >= S.humans, brain: { wait: rnd(.6), hold: 0, x: 0, stuck: 0 } });
+function wall([x, top, w, h, kind, o]) { const b = world.createBody({ type: o?.move ? 'kinematic' : 'static', position: V(x + w/2, -top + h/2) }); b.createFixture(pl.Box(w/2, h/2), { friction: .7, filterCategoryBits: 1 }); const s = { ...o, x, y: -top, w, h, kind, b, x0: x, y0: -top, vx: 0, vy: 0, wx: x, wy: -top }; if (s.move) { [s.x, s.y] = spot(s, S.clock0); s.wx = s.x; s.wy = s.y; b.setPosition(V(s.x + w/2, s.y + h/2)) } b.setUserData({ s }); solids.push(s); return s }
+function round() {
+  const m = S.map = S.duel ? ARENAS[(S.n + (S.from || 0)) % ARENAS.length] : MAPS[S.order ? S.order[S.n % S.order.length] : S.n % MAPS.length]; const pool = Object.keys(TWISTS).filter(k => k !== S.twist && !(S.duel && !['low', 'heads', 'ice', 'peel'].includes(k)) && !(k === 'low' && m.grav) && !(k === 'ice' && m.theme === 'jungle') && !(k === 'ice' && m.theme === 'snow')); S.twist = S.twists ? pool[Math.random()*pool.length | 0] : null; S.head = S.twist === 'heads' ? BIG : HEAD; S.traps = []; S.next = 2; S.free = []; world = new pl.World({ gravity: V(0, S.G = G*(S.twist === 'low' ? Math.min(.6, m.grav || 1) : m.grav || 1)) }); solids = S.solids = []; S.clock0 = 0; S.back = []; m.solids.forEach(wall); if (!S.duel) wall([m.len + 4.6, 20, 2, 34, 'edge']); if (!S.duel) { for (const [x, h, w, k] of RIDES[m.ride].bed || []) wall([m.goal + x, h, w, k, 'bed']); if (RIDES[m.ride].gate) wall([m.goal + (m.ride === 'rocket' ? 2.9 : 5.1), 14, .2, 14, 'bed']) }
+  world.on('pre-solve', c => { const a = c.getFixtureA().getBody().getUserData(), b = c.getFixtureB().getBody().getUserData(), s = a.s || b.s, r = a.r || b.r; if (a.r?.aboard || b.r?.aboard) return c.setEnabled(false); if (a.r && b.r) { if (a.r.ghost || b.r.ghost || a.r.dead > 0 || b.r.dead > 0 || a.r.zip && b.r.zip || a.r.sunk === b.r) return c.setEnabled(false); if (a.r.zip || b.r.zip) { const z = a.r.zip ? a.r : b.r, o = z === a.r ? b.r : a.r; if (!(S.clock - o.hitAt < .5 && o.last === z.i)) snd('bonk', o.x, .8); o.last = z.i; o.hitAt = S.clock } c.setFriction(0); c.setRestitution(.25); return } if (r && (r.zip || s?.gone)) return c.setEnabled(false); if (s && s.one && r && (r.foot > s.y + .12 + Math.max(0, s.vy*.05) || r.vy - s.vy < -.5)) return c.setEnabled(false); if (s?.glass && r && Math.abs(r.vx) > 2.6) { S.brk.push(s); return c.setEnabled(false) } if (r) { const body = a.r ? c.getFixtureA().getBody() : c.getFixtureB().getBody(), up = lift(c, body) < -.8 && (!s || r.foot < s.y + .16); c.setFriction(up && !(r.ice > 0) ? s?.ice || S.twist === 'ice' && s && !s.move && !s.belt ? .02 : .75 : 0); const go = up ? (s?.belt || 0) + (r.lock <= 0 && !r.lip && r.dir*JUMP.walk*(r.slip ? .5 : 1) || 0) : 0; if (go) c.setTangentSpeed((c.getFixtureA().getBody() === body ? 1 : -1)*go) } });
+  if (S.duel) { S.arm = DUEL.filter(k => k !== S.arm)[Math.random()*(DUEL.length - 1) | 0]; S.R = [0, 1].map(racer); S.R.forEach((r, i) => { const x = m.at[i]; r.face = i ? -1 : 1; build(r, x, Math.min(...solids.filter(s => x > s.x && x < s.x + s.w && !s.one).map(s => s.y)) - .02) }) } else {
+  S.R = [0, 1, 2, 3].filter(i => i < S.humans || S.skill > 0).map(racer); const order = S.R.map(r => r.i).sort((a, b) => ((a + S.n) % 4) - ((b + S.n) % 4)); for (const r of S.R) build(r, m.start + order.indexOf(r.i)*.75 - .6, -.02) }
+  S.guns = m.guns.map(([x, y, k]) => ({ x, y: -y - .75, k, t: 0 })); S.shots = []; S.brk = []; S.jam = {}; S.ride = { on: S.duel ? 0 : 2, t: 9, lt: 0, left: 0, near: 0, ox: 0, oy: 0, crew: [] }; S.winner = -1; S.phase = 'ready'; S.t = 0; ev('round');
+}
+
+/* ---------- jumping ---------- */
+const FEEL = { s0: .3, s1: .7, a: 16, ad: 2.4, g: 58, gd: 5.8, l: .015, m: 40 }; // spin at take-off, balance in the air (strength, damping), balance on the ground, lean while falling, most force
+function leap(r, d, h) { // the same hold always gives the same jump, whatever the body was doing a moment before
+  let [vx, vy] = aim(d, h); if (r.base) { vx += r.base.vx; vy += Math.min(0, r.base.vy) } if (r.zip) { r.zip = null; r.zipT = .45 } for (const b of [r.leg, r.top]) { b.setLinearVelocity(V(vx, vy)); b.setAngularVelocity(d*(FEEL.s0 + h*FEEL.s1)) } r.touch = 0; r.lock = .12; r.face = d; r.squash = -.13; r.fly = 1; r.carry = vx; r.carryT = .75; snd(h > .5 ? 'jump2' : 'jump', r.x, .5); ev('dust', r.x, r.y, 3 + Math.round(h*5)); S.tot[r.i].leap++;
+}
+function aim(d, h) { const k = 1 - (1 - h)**1.5, a = d*(JUMP.a0 + (JUMP.a1 - JUMP.a0)*k), v = JUMP.v0 + (JUMP.v1 - JUMP.v0)*k; return [Math.sin(a)*v, -Math.cos(a)*v] } // eased, so short holds already have some reach
+const norm = a => { while (a > Math.PI) a -= 2*Math.PI; while (a < -Math.PI) a += 2*Math.PI; return a };
+// Is there still floor just ahead? Holding a key walks you up to a ledge, never over it.
+const floor = (x, y, d) => solids.some(s => x + d*.45 > s.x && x + d*.45 < s.x + s.w && s.y > y - .3 && s.y < y + .35);
+function pose(r, live) { // muscles: they balance the body on the ground, and hold it loosely in the air
+  const on = r.touch > 0; r.lip = r.dir && on && !floor(r.x, r.y, r.dir); const tilt = r.lip ? 0 : r.dir*(.12 + .34*r.ch), want = r.dir ? tilt : on ? 0 : r.vy > 0 ? clamp(r.vx*FEEL.l, -.3, .3) : clamp(r.vx*.035, -.3, .3);
+  if (r.dead > 0 || r.trip > .15) return; for (const [b, k, d] of [[r.leg, on ? FEEL.g : FEEL.a, on ? FEEL.gd : FEEL.ad], [r.top, on ? FEEL.g : FEEL.a, on ? FEEL.gd : FEEL.ad]]) b.applyTorque(clamp((norm(want - b.getAngle())*k - b.getAngularVelocity()*d)*.55, -FEEL.m, FEEL.m), true);
+  if (r.lip && r.lock <= 0 && r.touch >= .09) for (const b of [r.leg, r.top]) { const v = b.getLinearVelocity(), bx = r.base ? r.base.vx : 0; if ((v.x - bx)*r.dir > -.25) b.setLinearVelocity(V(bx + (Math.abs(v.x - bx) > .5 ? (v.x - bx)*.75 : floor(r.x, r.y, -r.dir*.1) && !floor(r.x, r.y, r.dir*.6) ? -r.dir*.25 : 0), v.y)) } if (on && r.lock <= 0) { const v = r.leg.getLinearVelocity(); const sl = r.ice > 0 || r.slip ? .12 : 1, bx = (r.base ? r.base.vx : 0) + (r.lip ? 0 : r.dir*JUMP.walk), f = r.lip ? 6 : r.dir ? 3 : 1; r.leg.applyForceToCenter(V((bx - v.x)*2.4*f*sl, 0), true); r.top.applyForceToCenter(V((bx - v.x)*1.6*f*sl, 0), true) }
+}
+// Which way a contact pushes the racer: -1 is straight up, 0 is sideways.
+function lift(c, body) { const m = c.getWorldManifold(null); return m ? m.normal.y*(c.getFixtureA().getBody() === body ? -1 : 1) : 0 }
+// You can only jump when something is holding you up from below and your feet are at that height. Walls, pit sides and a chest on a ledge don't count.
+function touching(r) {
+  for (const b of [r.leg, r.top]) for (let e = b.getContactList(); e; e = e.next) { const c = e.contact; if (!c.isTouching() || !c.isEnabled()) continue; const u = e.other.getUserData(); if (u.s && u.s.one && r.foot > u.s.y + .12) continue; if (lift(c, b) > (u.r ? -.5 : -.75)) continue; if (u.s ? r.foot < u.s.y + .16 : u.r && u.r.touch > 0) {
+    const s = u.s; r.slip = s?.ice || S.twist === 'ice' && s && !s.move && !s.belt; r.base = s ? s.belt ? { vx: s.belt, vy: 0 } : s.move ? s : null : u.r.base; if (s?.crumble && !(s.step > 0)) { s.step = s.crumble; snd('knock', s.x, .4) } if (s?.bounce && r.lock <= 0 && r.air > .06) { r.lock = .14; s.boing = .3; r.hops = (r.hops || 0) + 1; const key = r.dir || (r.buf > 0 ? r.bd : 0), by = S.R.find(q => q !== r && !(q.dead > 0) && !q.aboard && Math.abs(q.x - r.x) < 1.3 && Math.abs(q.y - r.y) < 3), off = r.hops > 2 && by ? Math.sign(r.x - by.x || r.i - by.i) : 0; /* keys steer the bounce, and two who keep bouncing side by side are sent apart */ for (const b of [r.leg, r.top]) { const v = b.getLinearVelocity(); b.setLinearVelocity(V(off ? off*3.4 : key && v.x*key < 2.6 ? key*2.6 : Math.abs(v.x) < 1.8 ? 1.8*(r.dir || r.face) : v.x*1.05, -s.bounce)) } r.squash = -.2; r.air = .1; snd('boing', r.x, .8); ev('dust', r.x, r.y, 6); return false } r.hops = 0; return true } } return false }
+
+function tick() {
+  S.t += DT; S.clock += DT; const m = S.map; if (S.phase !== 'ready') S.clock0 += DT; for (const r of S.R) if (r.leg) r.headY = r.top.getWorldPoint(V(0, -S.head.top)).y; machines(); if (S.twist && S.phase === 'play') mayhem(); if (S.phase === 'ready' && S.t > 1.4) { S.phase = 'play'; S.t = 0; snd('go', -1) }
+  for (const r of S.R) {
+    if (r.aboard) continue; r.ice -= DT; r.trip -= DT; r.zipT -= DT; const live = S.phase === 'play' && r.dead <= 0 && !(r.ice > 0) && !(r.trip > 0); r.cool -= DT; r.inv -= DT; r.lock -= DT; r.shield -= DT; r.kickA *= Math.exp(-DT*10); r.swing = Math.max(0, (r.swing || 0) - DT*5); r.squash = (r.squash || 0)*Math.exp(-DT*11); r.jet = 0;
+    if (S.duel) { r.ammo = 9; if (!r.gun) r.gun = S.arm; if (r.dead > 0) { r.dead = 9; continue } }
+    if (r.dead > 0) { if ((r.dead -= DT) <= 0) { const tops = x => solids.filter(s => !s.one && !s.move && s.kind !== 'gate' && x > s.x && x < s.x + s.w && s.y > -2.7 && s.kind !== 'ceiling').map(s => s.y), sp0 = m.spawn.filter(x => x <= r.best + .5 && tops(x).length).pop() ?? m.spawn[0], home = Math.min(...tops(sp0), .6), free = x => !S.R.some(q => q !== r && !(q.dead > 0) && !q.aboard && Math.abs(q.x - x) < .75 && Math.abs(q.y - home) < 2), sp = [0, .8, -.8, 1.6, -1.6].map(d => sp0 + d).find(x => free(x) && Math.min(...tops(x), 9) === home && Math.min(...tops(x - .3), 9) === home && Math.min(...tops(x + .3), 9) === home) ?? sp0, y = home; build(r, sp, y - .1); r.buf = 0; r.mute = !r.bot && (keys[r.i + 'L'] || keys[r.i + 'R']) ? 1 : 0; /* a key still down from before the fall does nothing until it is let go */ r.inv = 1.6; r.ghost = 1; ev('puff', sp, y - 1) } continue }
+    if (r.ghost && !(r.inv > .8) && !S.R.some(q => q !== r && !(q.dead > 0) && !q.aboard && Math.abs(q.x - r.x) < .7 && Math.abs(q.y - r.y) < 2)) r.ghost = 0; if (r.ghost && !(r.inv > .9)) for (const q of S.R) if (q !== r && !(q.dead > 0) && !q.aboard && Math.abs(q.x - r.x) < .7 && Math.abs(q.y - r.y) < 2) { const d = (r.x - q.x || r.i - q.i) > 0 ? 1 : -1; for (const [w, e] of [[r, d], [q, -d]]) for (const b of [w.leg, w.top]) b.applyForceToCenter(V(e*9, 0), true) } /* still inside somebody: ease the two apart */ if (live && r.bot) think(r);
+    if (r.mute && !keys[r.i + 'L'] && !keys[r.i + 'R']) r.mute = 0; const L = live && !r.mute && keys[r.i + 'L'], Rr = live && !r.mute && keys[r.i + 'R'], d = Rr && !L ? 1 : L && !Rr ? -1 : 0; if (r.zip) slide(r); else { r.touch = r.lock <= 0 && touching(r) ? .1 : r.touch - DT; if (r.touch <= 0) { r.base = null; if (r.zipT <= 0 && live && m.zips) grab(r) } } r.air = r.touch > 0 ? 0 : r.air + DT;
+    if (d) { if (d !== r.dir) { r.dir = d; r.ch = 0 } r.face = d; r.ch = Math.min(1, r.ch + DT/JUMP.full); r.buf = 0 } else if (r.dir) { if (live) { r.buf = .22; r.bd = r.dir; r.bk = r.ch } r.dir = 0; r.ch = 0 }
+    if (r.buf > 0) { r.buf -= DT; if (r.touch > 0 && live) { leap(r, r.bd, r.bk); r.buf = 0 } }
+    // A jump keeps its push: if a wall holds you back on the way up, you still go over the top of it. A knock from somebody ends that.
+    if (r.carryT > 0) { r.carryT -= DT; const v = r.top.getLinearVelocity().x; if (r.touch > 0 && r.lock <= 0 || r.zip || r.ice > 0 || r.trip > 0 || v*Math.sign(r.carry) < -1.6) r.carryT = 0; else if (Math.abs(v) < Math.abs(r.carry)*.9) { const up = r.top.getLinearVelocity().y; for (const b of [r.leg, r.top]) { const q = b.getLinearVelocity(), room = solids.find(s => !s.one && !s.glass && r.foot > s.y + .02 && r.foot < s.y + .24 && up < 1.5 && r.x + Math.sign(r.carry)*.34 > s.x && r.x + Math.sign(r.carry)*.34 < s.x + s.w && !(r.x > s.x && r.x < s.x + s.w)); b.setLinearVelocity(V(q.x + Math.sign(r.carry)*34*DT, room && r.vy < 1.5 ? Math.min(q.y, -2.2) : q.y)) } } }
+    for (const w of m.winds || []) if (gust(w) && r.x > w[0] && r.x < w[1] && r.y < -w[2] + .2 && r.y > -w[3]) for (const b of [r.leg, r.top]) { const v = b.getLinearVelocity(); b.setLinearVelocity(V(Math.min(9, v.x + w[4]*DT), Math.max(w[5] ? -11.5 : -99, v.y - w[5]*DT))) }
+    if (!r.zip) pose(r, live); if (live) fire(r, keys[r.i + 'F']);
+  }
+  for (const r of S.R) if (r.leg) { r.foot = r.leg.getWorldPoint(V(0, .42)).y; r.headY = r.top.getWorldPoint(V(0, -S.head.top)).y; const a = r.leg.getPosition(), b = r.top.getPosition(); r.was = [a.x, a.y, r.leg.getAngle(), b.x, b.y, r.top.getAngle()] } try { world.step(DT, 8, 4) } catch { return round() } /* never seen in a real race, but a broken step would freeze the match: start the round again */ for (const s of S.brk) shatter(s); S.brk.length = 0;
+  for (const r of S.R) { if (r.aboard) continue; const vy = r.vy, was = r.air; sync(r); if (r.dead > 0) continue; r.best = Math.max(r.best, r.x);
+    const still = r.touch <= 0 && !r.zip && Math.hypot(r.vx, r.vy) < .4; r.hang = still ? (r.hang || 0) + DT : 0; if (r.hang > .25) { const q = r.leg.getWorldCenter(), s = solids.find(s => !s.one && q.x > s.x - .5 && q.x < s.x + s.w + .5 && r.y > s.y + .16 && r.y - 1.9 < s.y), way = s ? (q.x < s.x + s.w/2 ? -1 : 1) : -r.face; for (const b of [r.leg, r.top]) b.setLinearVelocity(V(way*1.4, 1)); r.hang = 0 } // never balance on an edge you can't jump from
+    if (was > .15 && vy > 4 && r.vy < 1.5) { snd('land', r.x, Math.min(.7, vy/14)); ev('dust', r.x, r.y, 5); r.squash = Math.min(.2, vy/50) }
+    if (r.y > (m.water ? .7 - m.water : 3.4)) { S.stats.falls++; if (m.water) ev('splash', r.x, -m.water); kill(r, S.clock - (r.hitAt ?? -9) < (S.duel ? 4 : 1.8) ? r.last : -1, 1); continue }
+    for (const g of S.guns) if (g.t <= 0 && !r.gun && S.phase === 'play' && Math.abs(g.x - r.x) < .55 && Math.abs(g.y - (r.y - .9)) < 1.05) { g.t = 9; if (g.k === 'medkit' && r.hp >= 100 && r.bot) { g.t = 0; continue } r.gun = g.k; r.ammo = GUNS[g.k].ammo; r.fuel = 1.7; r.cool = .15; r.fHeld = 1; snd('get', r.x, .7); ev('word', r.x, r.y - 2.85, GUNS[g.k].name) } }
+  apart(); for (const g of S.guns) g.t -= DT; shots(); traps(); ride();
+}
+
+// the twists that happen during a round
+function mayhem() {
+  if (!['peel', 'bombs', 'chairs'].includes(S.twist) || S.ride.left) return; S.next = (S.next ?? 2) - DT; if (S.next > 0) return;
+  const up = S.R.filter(r => !(r.dead > 0) && !r.aboard), any = up[Math.random()*up.length | 0]; if (!any) return; const x = any.x + rnd(6, -3);
+  if (S.twist === 'peel') { S.next = .9; S.traps.push({ x, y: any.y - 6.5, vx: 0, vy: 0, i: -1, safe: 0, t: 14 }) }
+  else if (S.twist === 'bombs') { S.next = 1.7; S.shots.push({ k: 'bomb', i: -1, x, y: any.y - 6.5, vx: rnd(2, -1), vy: 0, t: 2.3 }) }
+  else { S.next = 6; const two = up.sort(() => Math.random() - .5).slice(0, 2); if (two.length > 1) { swap(...two); for (const r of two) ev('word', r.x, r.y - 2.85, 'Swap!') } }
+}
+
+/* ---------- weapons ---------- */
+const hand = r => { const p = r.top.getWorldPoint(V(r.face*.62, -.14)); return [p.x, p.y, (r.face > 0 ? 0 : Math.PI) + r.a] };
+function fire(r, f) {
+  const g = r.gun && GUNS[r.gun], tap = f && !r.fHeld; r.fHeld = f ? r.fHeld || 1 : 0; if (!g || r.cool > 0 || !(g.auto ? f : tap)) return; const [x, y, a] = hand(r);
+  if (r.gun === 'jetpack') { for (const b of [r.leg, r.top]) { const v = b.getLinearVelocity(); b.setLinearVelocity(V(v.x + (r.face*5.5 - v.x)*DT*3, Math.max(-6, v.y - 62*DT))) } r.fuel -= DT; r.jet = 1; ev('jet', r.x - r.face*.3, r.y - .9); if (r.fuel <= 0) r.gun = null; return }
+  r.cool = g.wait; if (r.gun === 'shield') { r.shield = 6; r.gun = null; snd('zap', r.x); return }
+  if (r.gun === 'medkit') { if (r.hp >= 100) return; r.hp = 100; r.gun = null; snd('heal', r.x); ev('heal', r.x, r.y - 1); return }
+  if (r.gun === 'blower') { // a cone of air: shoves racers, and turns bombs, rockets and banana skins round
+    const f = r.face, near = (X, Y) => { const d = (X - r.x)*f; return d > 0 && d < 6 && Math.abs(Y - r.y + 1) < .8 + d*.25 ? 1 - d/8 : 0 }; ev('wind', x, y, f); if (r.ammo % 3 === 0) snd('swish', r.x, .5);
+    for (const q of S.R) if (q !== r && !(q.dead > 0) && !q.aboard && !(q.shield > 0)) { const k = near(q.x, q.y - 1); if (!k) continue; q.last = r.i; q.hitAt = S.clock; q.zip = null; for (const [b, p] of [[q.top, 1], [q.leg, .75]]) { const v = b.getLinearVelocity(); b.setLinearVelocity(V(v.x*f > 6.5 ? v.x : v.x + f*k*p*1.7, q.touch > 0 ? -2.1*k : v.y - k*.45)) } if (q.touch > 0) { q.touch = 0; q.base = null } }
+    for (const s of S.shots) if (s.i !== r.i && ['bomb', 'rocket'].includes(s.k) && near(s.x, s.y)) { s.vx = f*Math.max(9, Math.abs(s.vx)); s.i = r.i } for (const b of S.traps) if (near(b.x, b.y)) { b.on = null; b.vx = f*7; b.vy = -1.5 }
+    const v = r.top.getLinearVelocity(); if (r.touch <= 0) r.top.setLinearVelocity(V(v.x - f*.35, v.y)); if (--r.ammo <= 0) r.gun = null; return }
+  if (r.gun === 'bat') { r.swing = 1; snd('swish', r.x, .8); for (const q of S.R) if (q !== r && !(q.dead > 0) && !q.aboard && (q.x - r.x)*r.face > -.3 && (q.x - r.x)*r.face < 1.75 && Math.abs(q.y - r.y) < 1.4) { hurt(q, r.i, 30, r.face*11, -6.5); snd('bonk', q.x) } for (const s of [...solids]) if (s.hp && s.x + s.w > Math.min(r.x, r.x + r.face*1.6) && s.x < Math.max(r.x, r.x + r.face*1.6) && s.y < r.y + .1 && s.y + s.h > r.y - 1.8) { s.by = r.i; shatter(s) } if (--r.ammo <= 0) r.gun = null; return }
+  if (r.gun === 'banana') S.traps.push({ x: r.x - r.face*.5, y: r.y - .5, vx: r.vx*.3 - r.face*1.6, vy: -2, i: r.i, safe: .8, t: 25 }), snd('get', r.x, .5);
+  else if (r.gun === 'bomb') S.shots.push({ k: 'bomb', i: r.i, x, y: y - .1, vx: r.vx*.6 + Math.cos(a - r.face*.55)*8.5, vy: Math.sin(a - r.face*.55)*8.5, t: 1.5 });
+  else { for (let n = g.pellets || 1; n--;) { const b = a + (Math.random() - .5)*2*(g.spread || 0); S.shots.push({ k: r.gun, i: r.i, x: x - Math.cos(a)*.35, y: y - Math.sin(a)*.35, vx: Math.cos(b)*g.speed, vy: Math.sin(b)*g.speed, t: g.life || 1.3, dmg: g.dmg }) } const kv = V(-Math.cos(a)*g.kick, -Math.sin(a)*g.kick*.7); r.top.setLinearVelocity(V.add(r.top.getLinearVelocity(), kv)); r.leg.setLinearVelocity(V.add(r.leg.getLinearVelocity(), V.mul(kv, .5))); r.kickA = .7; snd(g.snd, x, .8); ev('flash', x + Math.cos(a)*.5, y + Math.sin(a)*.5, a); if (g.dmg && !['freeze', 'glove'].includes(r.gun)) ev('shell', x, y, r.face) }
+  if (--r.ammo <= 0) r.gun = null;
+}
+function hurt(r, by, dmg, vx, vy) {
+  if (r.dead > 0 || r.aboard) return; if (r.shield > 0 || r.inv > 0) { snd('clank', r.x, .5); ev('spark', r.x, r.y - 1); return }
+  if (S.duel) { const n = Math.abs(vx); vx = Math.sign(vx)*(n < .1 ? 0 : Math.min(8.5, n*1.1 + .6)); vy = Math.max(-6, vy*1.1); dmg = 0; r.hitAt = S.clock }
+  for (const [b, k] of [[r.top, 1], [r.leg, .5]]) { const v = V.add(b.getLinearVelocity(), V(vx*k, vy*k)); if (S.duel) { v.x = Math.max(-8.5, Math.min(8.5, v.x)); v.y = Math.max(-7.5, v.y) } b.setLinearVelocity(v) } r.zip = null; r.zipT = .6; r.top.setAngularVelocity(r.top.getAngularVelocity() + Math.sign(vx)*5); r.hp -= dmg; r.last = by; r.hitAt = S.clock; if (dmg) ev('dmg', r.x, r.y - 1.7, Math.min(100, Math.round(dmg)), by); if (r.ice > 0) { r.ice = 0; ev('smash', r.x - .4, r.y - 1.8, 'icebr', [.8, 1.8]) } r.hurtT = .15; ev('hit', r.x, r.y - 1.1, Math.sign(vx)); snd('hit1', r.x, .8); r.lock = .1; if (r.hp <= 0) kill(r, by);
+}
+function kill(r, by, fell) { if (r.dead > 0) return; if (by >= 0 && by !== r.i && S.R[by]) { S.R[by].kos++; S.tot[by].ko++ } S.tot[r.i][fell ? 'fall' : 'out']++; ev('feed', by, r.i, fell ? 'fall' : 'ko'); r.zip = null; r.ice = 0; r.dead = fell ? .9 : 1.5; r.gun = null; r.dir = 0; r.ch = 0; S.stats.deaths++; snd(fell ? 'knock' : 'hit2', r.x); if (fell && by >= 0 && by !== r.i && !S.duel) ev('word', r.x, -.8, 'Shoved off!'); if (!fell) { r.hip.setLimits(-1.5, 1.5); ev('ko', r.x, r.y - 1) } }
+function boom(x, y, by) { snd('boom', x); ev('boom', x, y); for (const r of S.R) { const dx = r.x - x, dy = r.y - .9 - y, d = Math.hypot(dx, dy); if (d < 2.7) { const k = 1 - d/3.4; hurt(r, by, d < 1.5 ? 100 : 60*k + 10, (dx/(d || 1))*13*k, -8*k - 2) } } for (const s of [...solids]) if (s.hp && !s.gone) { const dx = Math.max(s.x - x, 0, x - s.x - s.w), dy = Math.max(s.y - y, 0, y - s.y - s.h); if (Math.hypot(dx, dy) < 1.9) { s.by = by; shatter(s) } } }
+// the hook pulls you to a wall, or pulls a racer to you
+function hooked(me, s, r) {
+  if (!me || me.dead > 0 || me.aboard) return; const pull = (q, x, y, k) => { const dx = x - q.x, dy = y - (q.y - 1), d = Math.hypot(dx, dy) || 1; q.zip = null; q.touch = 0; q.lock = .12; q.buf = 0; for (const b of [q.leg, q.top]) b.setLinearVelocity(V(dx/d*k, Math.min(dy/d*k, 0) - 4.5)) };
+  if (r) { hurt(r, me.i, 6, 0, 0); if (!(r.dead > 0) && !(r.shield > 0)) pull(r, me.x, me.y - 1, 9) } else pull(me, s.x, s.y, 10.5); snd('clank', s.x, .7); ev('spark', s.x, s.y);
+}
+function swap(a, b) { const at = q => [q.leg, q.top].map(o => [o.getPosition().clone(), o.getAngle(), o.getLinearVelocity().clone()]), A = at(a), B = at(b), put = (q, p) => [q.leg, q.top].forEach((o, n) => { o.setTransform(p[n][0], p[n][1]); o.setLinearVelocity(p[n][2]) }); a.zip = b.zip = null; a.base = b.base = null; put(a, B); put(b, A); sync(a); sync(b); for (const q of [a, b]) { q.touch = 0; q.best = Math.max(q === a ? a.best : 0, q.x); q.was = null; ev('warp', q.x, q.y - 1) } snd('warp', a.x) }
+function traps() { // banana skins lie where they land, and whoever steps on one goes over
+  for (const b of S.traps) { b.t -= DT; b.safe -= DT; if (b.on?.gone) b.on = null; if (b.on) { b.x = b.on.x + b.dx; b.y = b.on.y } else { b.vy += S.G*DT; const y = b.y + b.vy*DT; b.x += b.vx*DT; const s = b.vy > 0 && solids.find(s => b.x > s.x && b.x < s.x + s.w && b.y <= s.y + .02 && y >= s.y); if (s) { b.on = s; b.y = s.y; b.dx = b.x - s.x } else b.y = y; if (y > 5) b.t = 0 }
+    if (b.on) for (const r of S.R) if (!(r.dead > 0) && !r.aboard && !(r.trip > 0) && !(b.safe > 0 && r.i === b.i) && r.touch > 0 && Math.abs(r.x - b.x) < .38 && Math.abs(r.y - b.y) < .25) { b.t = 0; const d = Math.sign(r.vx) || r.face; hurt(r, b.i, 8, 0, 0); if (r.dead > 0) break; r.trip = .9; r.touch = 0; r.lock = .3; r.dir = 0; r.ch = 0; r.buf = 0; r.leg.setLinearVelocity(V(d*6.5, -4)); r.top.setLinearVelocity(V(d*1.5, -4)); r.top.setAngularVelocity(-d*7); r.leg.setAngularVelocity(-d*7); snd('boing', r.x, .9); ev('word', r.x, r.y - 2.85, 'Slip!'); break } }
+  S.traps = S.traps.filter(b => b.t > 0);
+}
+function shots() {
+  for (const s of S.shots) { s.t -= DT; if (s.k === 'bomb') { s.vy += G*DT; const nx = s.x + s.vx*DT, ny = s.y + s.vy*DT; for (const b of [...solids]) { if (nx > b.x - .14 && nx < b.x + b.w + .14 && ny > b.y - .14 && ny < b.y + b.h + .14) { if (s.y <= b.y - .13) { s.vy *= -.4; s.vx *= .75; s.y = b.y - .15 } else if (!b.one) s.vx *= -.5 } } s.x += s.vx*DT; s.y += s.vy*DT; if (S.duel && s.t < 1.4 && S.R.some(r => r.i !== s.i && !(r.dead > 0) && Math.abs(r.x - s.x) < .5 && Math.abs(r.y - .9 - s.y) < 1.1)) s.t = 0; if (s.t <= 0) boom(s.x, s.y, s.i); continue }
+    const n = Math.ceil(Math.hypot(s.vx, s.vy)*DT/.15); for (let j = 0; j < n && s.t > 0; j++) { s.x += s.vx*DT/n; s.y += s.vy*DT/n; for (const b of solids) if (!b.one && s.x > b.x && s.x < b.x + b.w && s.y > b.y && s.y < b.y + b.h) { s.t = 0; ev('spark', s.x, s.y); if (s.k === 'hook') hooked(S.R[s.i], s); if (b.hp && s.k !== 'rocket' && s.dmg) { b.hp -= s.dmg; b.by = s.i; if (b.hp <= 0) shatter(b) } break }
+      for (const r of S.R) if (r.i !== s.i && !(r.dead > 0) && !r.aboard) { const p = r.top.getLocalPoint(V(s.x, s.y)), q = r.leg.getLocalPoint(V(s.x, s.y)); if (Math.abs(p.x) < .27 && p.y > -S.head.top - .03 && p.y < .36 || Math.abs(q.x) < .24 && q.y > -.4 && q.y < .44) { s.t = 0; const me = S.R[s.i]; if (s.k === 'hook') hooked(me, s, r); else if (s.k === 'swap') { if (!(me.dead > 0) && !me.aboard && !(r.shield > 0)) swap(me, r) } else if (s.k === 'freeze') { if (!(r.shield > 0 || r.inv > 0)) { hurt(r, s.i, s.dmg, Math.sign(s.vx)*1.5, -.5); if (!(r.dead > 0)) { r.ice = 2.2; r.dir = 0; r.ch = 0; r.buf = 0; snd('freeze', r.x); ev('chill', r.x, r.y - 1) } } } else if (s.k !== 'rocket') hurt(r, s.i, s.dmg, Math.sign(s.vx)*(s.k === 'glove' ? 15 : s.k === 'sniper' ? 9 : s.k === 'uzi' ? 1.3 : 3.2), s.k === 'glove' ? -5 : -1.6), s.k === 'glove' && snd('bonk', r.x) } }
+      if (s.t <= 0 && s.k === 'rocket') boom(s.x, s.y, s.i) } if (s.k === 'rocket') ev('trail', s.x, s.y) }
+  S.shots = S.shots.filter(s => s.t > 0);
+}
+
+/* ---------- the getaway ----------
+   Its doors are open from the start. The first one in scores and sets it moving; it pulls away slowly, and everybody who still
+   gets on while it leaves scores as well. */
+const LEAVE = 3.6;
+/* Each getaway: gate height, how it moves off (right, up) after t seconds, where counts as aboard, and where the two winners stand. */
+const box = (x, y, d, a, b, top, low) => x > a && x < b && y > -top - d.oy && y < -low - d.oy;
+const RIDES = {
+  truck:   { gate: 3.4, bed: [[.3, .6, 4.6, .6], [4.6, 3.4, .3, 3.4]], at: t => [.2*t + .42*t*t, 0], inside: (x, y, d) => box(x, y, d, .6, 4.4, 3.2, d.left ? .2 : -.3), seat: n => [2.9 - n*1.1, .62] },
+  loco:    { gate: 5, at: t => [.12*t + .34*t*t, 0], inside: (x, y, d) => box(x, y, d, .6, 4.4, 3.2, -.3), seat: n => [2.3 - n*.95, .02] },
+  chopper: { hang: 1, at: t => [.22*t*t, .08*t + .24*t*t], inside: (x, y, d) => Math.abs(x) < .6 && y < -.7 && y - 1.7 < -.15 - d.oy, seat: n => [n > .3 ? .12 : 0, 1.3 - n*1.75] },
+  boat:    { gate: 3.4, bed: [[.2, -.35, 4.8, .5], [4.8, 3, .2, 3.4]], at: t => [.2*t + .42*t*t, 0], inside: (x, y, d) => box(x, y, d, .5, 4.6, 3, -.9), seat: n => [2.5 - n*1, -.35] },
+  plane:   { gate: 3.4, at: t => [.15*t + .36*t*t, 0], inside: (x, y, d) => box(x, y, d, .9, 5, 3.4, -.3), seat: n => [3.4 - n*1.1, .5] },
+  balloon: { at: t => [.08*t*t, .06*t + .11*t*t], inside: (x, y, d) => box(x, y, d, -1, 1, 3, .75), seat: n => [.35 - n*.7, 1.1], floor: .8 },
+  coaster: { gate: 3.4, bed: [[.3, .65, 4.2, .65], [4.5, 2.6, .3, 2.6]], at: t => { const x = .2*t + .4*t*t; return [x, Math.max(0, x - 2.2)*.35] }, inside: (x, y, d) => box(x, y, d, .5, 4.4, 3.2, d.left ? .1 : -.3), seat: n => [2.8 - n*1.4, .66] },
+  elephant: { gate: 3.4, bed: [[.3, .6, 4.6, .6], [4.6, 3.4, .3, 3.4]], at: t => [.25*t + .36*t*t, 0], inside: (x, y, d) => box(x, y, d, .6, 4.4, 3.2, d.left ? .2 : -.3), seat: n => [2.9 - n*1.3, .62] },
+  drill:    { gate: 3.4, bed: [[.3, .65, 4.6, .65], [4.8, 3.4, .3, 3.4]], at: t => [.15*t + .4*t*t, 0], inside: (x, y, d) => box(x, y, d, .6, 4.6, 3.2, d.left ? .2 : -.3), seat: n => [2.9 - n*1.3, .66] },
+  whale:   { gate: 3.4, bed: [[.2, -.35, 4.8, .5], [4.8, 3, .2, 3.4]], at: t => [.2*t + .42*t*t, 0], inside: (x, y, d) => box(x, y, d, .5, 4.6, 3, -.9), seat: n => [2.7 - n*1.1, -.35] },
+  coach:   { gate: 3.4, bed: [[.3, .6, 4.6, .6], [4.6, 3.4, .3, 3.4]], at: t => [.25*t + .38*t*t, Math.max(0, t - 1.2)**2*.12], inside: (x, y, d) => box(x, y, d, .6, 4.4, 3.2, d.left ? .2 : -.3), seat: n => [2.9 - n*1.3, .62] },
+  dragon:  { gate: 3.4, bed: [[.3, .65, 4.2, .65], [4.5, 2.2, .3, 2.2]], at: t => [.1*t + .16*t*t, .05*t + .15*t*t], inside: (x, y, d) => box(x, y, d, .5, 4.4, 3, d.left ? .1 : -.3), seat: n => [2.9 - n*1.4, .66] },
+  ufo:     { at: t => [.05*t*t, .04*t + .16*t*t], inside: (x, y, d) => Math.abs(x) < 1.15 && y < -.9 && y > -5.4 - d.oy, seat: (n, r) => { const up = Math.min(1, (S.clock - r.since)/1.3); return [Math.sin(S.clock*2 + n*3)*.25 + (.4 - n*.9), 1 + up*(1.9 - n*.7)] } },
+  rocket:  { gate: 4.4, floor: .4, at: t => [0, .1*t + .2*t*t], inside: (x, y, d) => box(x, y, d, .5, 2.6, 4.2, .1), seat: n => [1.9 - n*.85, .75] }
+};
+const rideAt = t => RIDES[S.map.ride].at(t), inRide = (x, y, d = S.ride) => RIDES[S.map.ride].inside(x - S.map.goal - d.ox, y, d);
+function board(r) { const d = S.ride; r.aboard = d.crew.push(r.i); if (r.aboard === 1) S.took = S.t; r.since = S.clock; r.trip = 0; r.gun = null; r.dir = 0; r.ch = 0; r.shield = 0; r.squash = 0; r.ice = 0; r.zip = null; S.tot[r.i][r.aboard > 1 ? 'second' : 'first']++; S.score[r.i]++; snd('win', -1); ev('win', r.x, r.y - 1) }
+function seat(r) { const m = S.map, d = S.ride, n = r.slot = (r.slot ?? r.aboard - 1) + ((r.aboard - 1)*(d.crew.length > 2 ? .6 : 1) - (r.slot ?? r.aboard - 1))*.08, sway = Math.sin(S.clock*4 + n*2), q = RIDES[m.ride].seat(n, r), x = m.goal + d.ox + q[0], y = -q[1] - d.oy, a = m.ride === 'chopper' ? sway*.08 : m.ride === 'ufo' ? sway*.35 : 0;
+  for (const [b, h] of [[r.leg, -.42], [r.top, -1.12]]) { b.setTransform(V(x - Math.sin(a)*h, y + h), a); b.setLinearVelocity(V(0, 0)); b.setAngularVelocity(0) } r.face = 1; r.touch = 0; sync(r) }
+function fallen() { // a short wait first, in case both go over together
+  if (S.phase === 'play' && S.t > 30 && S.arm !== 'rocket') { S.arm = 'rocket'; for (const r of S.R) { r.gun = S.arm; r.cool = .6; ev('word', r.x, r.y - 2.85, 'Rockets!') } snd('alarm', -1, .5) } // nobody down yet: time to finish it
+  if (S.phase !== 'play' || !S.R.some(r => r.dead > 0)) { S.fell = 0; return } if ((S.fell += DT) < .2) return;
+  const w = S.R.find(r => !(r.dead > 0)); S.winner = w ? w.i : -1; if (w) { S.score[w.i]++; S.tot[w.i].first++; snd('win', -1); ev('win', w.x, w.y - 1) } S.phase = 'over'; S.t = .4;
+}
+/* A match is only won by being ahead: level at the top means another round. */
+function leader() { const top = Math.max(...S.score), at = S.R.filter(r => S.score[r.i] === top); return top >= S.need && at.length === 1 ? at[0] : null }
+function ride() {
+  if (S.duel) fallen(); const m = S.map, d = S.ride; if (!S.duel && !d.near && S.phase === 'play' && S.R.some(r => !(r.dead > 0) && r.x > m.goal - 9)) { d.near = 1; snd({ chopper: 'heli', elephant: 'trumpet', dragon: 'roar', whale: 'whale', coach: 'neigh' }[m.ride] || 'alarm', m.goal, .7) }
+  if (d.on === 2) { d.t += DT; if (d.left) { d.lt += DT; [d.ox, d.oy] = rideAt(d.lt) } }
+  if (d.on === 2 && S.phase === 'play') {
+    for (const r of S.R) if (!(r.dead > 0) && !r.aboard && S.phase === 'play' && inRide(r.x, r.y)) { board(r); if (d.crew.length === 1) { S.winner = r.i; d.left = 1; d.lt = 0; for (const s of solids.filter(s => s.kind === 'bed' || s.kind === 'hide')) { world.destroyBody(s.b); solids.splice(solids.indexOf(s), 1) } } if (d.crew.length === S.R.length) { S.phase = 'over'; S.t = 0 } }
+    if (d.left && d.lt > LEAVE) { S.phase = 'over'; S.t = .6 } }
+  for (const r of S.R) if (r.aboard) seat(r);
+  if (S.phase === 'over') for (let i = 0; i < S.humans; i++) { const f = keys[i + 'F']; if (!f) S.free[i] = S.t > .9; else if (S.free[i]) S.t = 4 } // tap your weapon key to get on with it
+  if (S.phase === 'over' && S.t > (S.duel ? 2.2 : 3)) { const champ = leader(); if (champ) { S.winner = champ.i; S.phase = 'done'; snd('match', -1); ev('done') } else { S.n++; round() } }
+}
+
+/* ---------- computer racers ---------- */
+const ahead = (s, t) => { if (!s.move) return s; const [x, y] = spot(s, S.clock0 + t); return { ...s, x, y } }; // where a moving thing will be t seconds from now
+function fly(x, y, d, k, base) {
+  let [vx, vy] = aim(d, k), h = 1/40, hitw = 0; const near = solids.filter(s => s.x < x + 22 && s.x + s.w > x - 22), wait = k*JUMP.full; for (let q = wait*JUMP.walk*.75; q > 0; q -= .1) { if (!floor(x, y, d) || solids.some(s => !s.one && x + d*.35 > s.x && x + d*.35 < s.x + s.w && y > s.y + .05 && y - 1.75 < s.y + s.h)) break; x += d*Math.min(q, .1) } if (base) { vx += base.vx; vy += Math.min(0, base.vy); x += base.vx*wait }
+  for (let i = 0; i < 170; i++) {
+    const ox = x, oy = y; if (S.ride.left && inRide(x, y)) return { x: x + 20, y, hitw, s: { x: x - 9, w: 60 } }; vy += S.G*h; x += vx*h;
+    if (vy > -3.5) for (const [x1, h1, x2, h2] of S.map.zips || []) { const q = (x - x1)/(x2 - x1); if (q > 0 && q < .8 && Math.abs(y - 1.95 + h1 + (h2 - h1)*q) < .3) return { x: x2, y: -h2 + 1.9, hitw, s: { x: x2 - 5, w: 10 } } }
+    for (const q of near) { if (q.one || q.glass) continue; const s = ahead(q, wait + i*h); if (x + .22 > s.x && x - .22 < s.x + s.w && y > s.y + .03 && y - 1.75 < s.y + s.h) { x = ox; hitw = 1; break } }
+    y += vy*h;
+    for (const q of near) { const s = ahead(q, wait + i*h); if (x + .2 > s.x && x - .2 < s.x + s.w) { if (vy > 0 && oy <= s.y + .08 && y >= s.y) return { x, y: s.y, hitw, s }; if (!s.one && vy < 0 && y - 1.75 < s.y + s.h && y > s.y + s.h) { y = oy; vy = 0 } } }
+    if (y > 4) return null } return null;
+}
+function think(r) {
+  const b = r.brain, K = r.i, hard = S.skill > 1, easy = S.skill < 1, set = (n, v) => keys[K + n] = v; if (b.hold > 0) { if ((b.hold -= DT) <= 0) { set('L', 0); set('R', 0); b.wait = hard ? rnd(.12, .02) : easy ? rnd(1.3, .5) : rnd(.55, .15) } }
+  set('F', 0); if (r.gun) { b.aim = (b.aim || 0) - DT; if (b.aim <= 0) { b.aim = rnd(.25, .08); const [hx, hy, a] = hand(r); b.shoot = r.gun === 'banana' ? S.R.some(q => q !== r && (r.x - q.x)*r.face > .5 && Math.abs(r.x - q.x) < 6) && r.touch > 0 : r.gun === 'shield' || r.gun === 'medkit' ? r.hp < 90 || Math.random() < .1 : r.gun === 'bat' ? S.R.some(q => q !== r && !(q.dead > 0) && (q.x - r.x)*r.face > 0 && (q.x - r.x)*r.face < 1.6 && Math.abs(q.y - r.y) < 1.2) : r.gun === 'jetpack' ? r.x < S.map.goal - 5 && Math.random() < .75 : S.R.some(q => { if (q === r || q.dead > 0) return 0; const dx = q.x - hx, dy = q.y - 1 - hy, dist = Math.hypot(dx, dy); if (r.gun === 'swap' && q.x < r.x) return 0; return dist < (r.gun === 'shotgun' ? 5 : r.gun === 'glove' ? 3 : r.gun === 'blower' ? 5 : 11) && Math.abs(norm(Math.atan2(dy, dx) - a)) < (['bomb', 'glove', 'blower'].includes(r.gun) ? .6 : hard ? .16 : easy ? .12 : .24) }) } if (b.shoot) { set('F', GUNS[r.gun].auto ? 1 : S.clock*8 % 1 < .5 ? 1 : 0) } }
+  if (b.wait > .12 && r.touch > 0 && solids.some(s => s.step > 0 && r.x > s.x - .2 && r.x < s.x + s.w + .2 && Math.abs(s.y - r.y) < .15)) b.wait = .12; // it's giving way: go
+  if (S.duel) { // keep a sensible distance, face the other one, stay off the edges
+    if (b.hold > 0 || r.touch <= 0 || Math.abs(r.a) > .6 || (b.wait -= DT) > 0) return; const [e0, e1] = S.map.duel, q = S.R[1 - r.i], to = Math.sign(q.x - r.x) || 1, want = Math.max(e0 + 2, Math.min(e1 - 2, q.x - to*(['bat', 'glove'].includes(r.gun) ? 1 : 4.5))); let best = null;
+    for (const d of [1, -1]) for (let k = 0; k <= .8; k += .1) { const f = fly(r.x, r.y, d, k, r.base); if (!f || f.x < e0 + .9 || f.x > e1 - .9) continue; const v = -Math.abs(f.x - want) + (d === to ? 2.4 : 0) + rnd(1.5); if (!best || v > best.v) best = { v, d, k } }
+    const c = best || { d: r.x < (e0 + e1)/2 ? 1 : -1, k: .2 }; b.hold = Math.max(.03, (c.k + rnd(1, -1)*(hard ? .03 : easy ? .16 : .09))*JUMP.full); set(c.d > 0 ? 'R' : 'L', 1); return
+  }
+  if (b.hold > 0 || r.touch <= 0 || Math.abs(r.a) > .6 || (b.wait -= DT) > 0) return;
+  const m = S.map;
+  if (Math.abs(r.x - b.x) < .5) b.stuck++; else b.stuck = 0; b.x = r.x; let best = null;
+  for (const d of [1, -1]) for (let k = 0; k <= 1; k += .1) { const f = fly(r.x, r.y, d, k, r.base); if (!f) continue; if (f.s.kind === 'ceiling') continue; const edge = Math.min(f.x - f.s.x, f.s.x + f.s.w - f.x); let v = f.x - f.y*.35 - (edge < .2 ? .8 : 0) - k*.2 + rnd(.5); if (['chopper', 'balloon', 'ufo'].includes(m.ride) && r.x > m.goal - 3) v = f.x > r.x + 15 ? 20 : -Math.abs(f.x - m.goal - S.ride.ox)*2 + k*1.4; else if (!r.gun) for (const g of S.guns) if (g.t <= 0 && Math.abs(g.x - f.x) < .6 && Math.abs(g.y + .75 - f.y) < .6) v += 1; if (b.stuck > 2) v = f.x*.25 + rnd(5); if (!best || v > best.v) best = { v, d, k, f: [f.x, f.y, f.s.kind] } }
+  const c = best || { d: 1, k: 1 }; b.want = best && best.f; b.hold = Math.max(.03, (c.k + rnd(1, -1)*(hard ? .03 : easy ? .16 : .09))*JUMP.full); set(c.d > 0 ? 'R' : 'L', 1); if (b.stuck > 4) b.stuck = 0;
+}
+function start(humans, skill, score, n) { S.tot = [0, 1, 2, 3].map(() => ({ ko: 0, out: 0, fall: 0, first: 0, second: 0, leap: 0 })); S.humans = humans; S.skill = skill; S.score = score || [0, 0, 0, 0]; S.n = n || 0; for (const k in keys) keys[k] = 0; round() }
+return { S, keys, TWISTS, fly, spot, ground: (x, y) => { let t = 99; for (const s of solids) if (x > s.x && x < s.x + s.w && s.y >= y - .1 && s.y < t) t = s.y; return t }, MAPS, GUNS, RIDES, gust, DT, LEAVE, leader, JUMP, FEEL, aim, start, round, tick, hand, kill };
+})();

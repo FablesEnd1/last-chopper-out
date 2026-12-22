@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Last chopper out: getaway edition</title>
+<meta name="claude:search" content="A pixel art getaway race for one or two players on one keyboard, in split screen with computer racers. Pick two crooks from a police line-up, then hold to lean and let go to leap across fourteen hand-made maps, from city street, train and harbour to jungle temple, castle, moon base and haunted manor. Guns, freeze and swap rays, boxing glove, grapple hook, jetpack. Everyone who gets aboard before the ride is gone scores. A duel mode: ten arenas, knock the other player off. A homage to Getaway Shootout with original art and maps.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Silkscreen:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#23132b;--paper:#fff3d9;--red:#ee4444;--blue:#2f7fe0;--gut:clamp(16px,5vw,76px)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%}body{margin:0;overflow:hidden;background:#23132b;color:var(--paper);font:400 24px/1.15 "Jersey 10",Silkscreen,ui-monospace,monospace;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{image-rendering:pixelated;display:block}#c{position:fixed;inset:0;width:100%;height:100%}h1,h2,p,ul{margin:0;padding:0;font-weight:400}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;min-height:44px;cursor:pointer;text-align:left}button:focus{outline:none}
+#menu,.screen{position:fixed;inset:0}.screen{overflow:hidden auto;touch-action:pan-y}
+
+/* lists of choices: plain lettering, and a torn strip of red behind the one you are on */
+.list{display:grid;justify-items:start;gap:2px}
+.list button{position:relative;z-index:0;padding:2px 26px 4px 14px;margin-left:-14px;font-size:clamp(38px,6.6vh,54px);line-height:1;text-shadow:0 3px 0 var(--ink);transition:transform .09s}
+.list button::before{content:"";position:absolute;z-index:-1;inset:3px 0 1px;background:var(--red);clip-path:polygon(0 0,100% 0,100% 25%,calc(100% - 6px) 25%,calc(100% - 6px) 50%,calc(100% - 12px) 50%,calc(100% - 12px) 75%,calc(100% - 18px) 75%,calc(100% - 18px) 100%,0 100%);transform:scaleX(0);transform-origin:0 0;transition:transform .12s}
+.list button:focus{transform:translateX(12px)}.list button:focus::before{transform:none}
+.list small{display:block;font-size:22px;color:#ffe0c0}
+.keys{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:22px;align-items:center;text-shadow:0 2px 0 var(--ink)}.keys span{display:flex;gap:5px;align-items:center}
+kbd{display:inline-block;min-width:27px;padding:0 6px 1px;font:inherit;font-size:22px;line-height:25px;text-align:center;color:var(--ink);background:var(--paper);box-shadow:inset 0 -4px 0 #d3b992;text-shadow:none}
+.touch .keys{visibility:hidden}.back{font-size:26px;padding:0 10px 0 0;text-shadow:0 2px 0 var(--ink)}.back::before{content:"";display:inline-block;width:12px;height:18px;margin-right:10px;background:currentColor;clip-path:polygon(66% 0,100% 0,100% 100%,66% 100%,66% 83%,33% 83%,33% 66%,0 66%,0 33%,33% 33%,33% 16%,66% 16%)}.back:focus-visible,.back:hover{color:#ff9d86}
+
+#title{display:grid;align-content:space-between;gap:18px;padding:clamp(20px,6vh,64px) var(--gut) clamp(16px,4vh,36px)}
+#logo{height:clamp(150px,39vh,400px);max-width:100%;object-fit:contain;object-position:0 0}
+#settings{display:grid;align-content:center;gap:22px;padding:24px var(--gut);background:linear-gradient(90deg,#2b1233e0,#2b123366)}#settings h2,#paused h2{font-size:clamp(52px,10vh,84px);line-height:.9;text-shadow:0 4px 0 var(--ink)}
+#settings .list button{font-size:clamp(30px,5.2vh,40px);display:grid;grid-template-columns:minmax(0,7.4em) auto;gap:14px;padding-right:34px}#settings b{font-weight:400;color:#ffd79a}#settings button:focus b{color:#fff}
+
+/* the line-up */
+#lineup{display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#b9a98c;color:var(--ink)}
+#lineup header{display:flex;align-items:center;gap:8px 26px;flex-wrap:wrap;padding:14px var(--gut);background:#23132b;color:var(--paper)}#lineup .back{margin-right:auto}#wall h2{position:absolute;z-index:1;left:var(--gut);top:clamp(8px,2.4vh,20px);font-size:clamp(44px,12vh,104px);line-height:.9;color:#5d4a40}
+#lineup .back{text-shadow:none}.plain{font-size:26px;padding:0 14px;box-shadow:inset 0 0 0 3px currentColor}.plain:hover,.plain:focus-visible{background:var(--paper);color:var(--ink)}#lnext{background:var(--red);box-shadow:none;color:#fff;padding:0 20px}#lnext:hover,#lnext:focus-visible{background:#ff6a55;color:#fff}
+#wall{display:flex;align-items:flex-end;min-height:0;position:relative;background:linear-gradient(#a08f76,#d8c9a8 55%,#cbbb99)}
+.half{--u:3px;flex:1;display:flex;height:100%;align-items:flex-end;padding-bottom:calc(var(--u)*7);background:linear-gradient(0deg,#6d5b52 0,#6d5b52 calc(var(--u)*11),#4b3b3c calc(var(--u)*11),#4b3b3c calc(var(--u)*12),#0000 0),repeating-linear-gradient(0deg,#0000 0,#0000 calc(var(--u)*11 - 2px),#7d6a5a calc(var(--u)*11 - 2px),#7d6a5a calc(var(--u)*11))}
+#half0{justify-content:flex-end}.crook{position:relative;min-height:0;padding:0;width:calc(var(--u)*21);flex:none}.crook canvas{width:calc(var(--u)*20);height:calc(var(--u)*46);margin:auto;filter:brightness(.8) saturate(.75)}
+.crook i{position:absolute;left:50%;top:calc(var(--u)*-13);translate:-50%;font-style:normal;font-size:max(24px,calc(var(--u)*10));line-height:1;padding:0 7px 2px;color:#fff;z-index:2}.crook i:empty{display:none}
+.crook:hover canvas{filter:none}.crook.p0 canvas,.crook.p1 canvas{filter:none;position:relative;top:calc(var(--u)*4)}.crook.p0,.crook.p1{--k:var(--red)}.crook.p1{--k:var(--blue)}.crook.p0 i,.crook.p1 i{background:var(--k)}
+.crook.p0::before,.crook.p1::before{content:"";position:absolute;left:50%;bottom:calc(var(--u)*-6);width:calc(var(--u)*34);height:calc(var(--u)*62);translate:-50%;background:linear-gradient(#0000,var(--k));opacity:.55;clip-path:polygon(32% 0,68% 0,100% 100%,0 100%)}.crook.ok canvas{animation:hop .3s}@keyframes hop{50%{transform:translateY(-14px)}}
+.scale{position:absolute;right:8px;bottom:calc(var(--u,3px)*11);font-size:22px;color:#5d4a40}
+#cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));color:#fff}.card{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto;align-items:center;gap:6px 14px;padding:14px var(--gut) 0;background:var(--red)}#card1{background:var(--blue);padding-left:22px}#card0{padding-right:22px}
+.card h3{margin:0;font-weight:400;font-size:clamp(34px,6vh,50px);line-height:1}.card canvas{width:96px;height:184px;grid-row:1/3}.card .keys{grid-column:2/-1;align-self:start;text-shadow:none;gap:4px 18px}.arrow{width:44px;font-size:40px;text-align:center;line-height:1}.arrow:hover,.arrow:focus-visible{color:var(--ink)}.ready{padding:0 14px;background:#0003;font-size:28px}.ready:hover,.ready:focus-visible{background:#0006}.card.ok .ready{background:#fff;color:var(--ink)}.card.out>*{visibility:hidden}.card.out{background:#6f6a78!important}
+
+/* maps */
+#maps{display:grid;grid-template-rows:1fr auto;background:linear-gradient(#2b123388,#0000 30%,#0000 48%,#2b1233 76%)}#mtop{padding:clamp(16px,4vh,36px) var(--gut);display:grid;align-content:start;gap:18px}
+#mname{font-size:clamp(52px,11vh,96px);line-height:.88;text-shadow:0 4px 0 var(--ink),3px 0 0 var(--ink),-3px 0 0 var(--ink),0 -3px 0 var(--ink)}#minfo{font-size:28px;margin-top:8px;text-shadow:0 2px 0 var(--ink),2px 0 0 var(--ink),-2px 0 0 var(--ink),0 -2px 0 var(--ink)}
+.mrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px}#rules{font-size:24px;text-shadow:0 2px 0 var(--ink)}#rules u{margin-left:12px;text-underline-offset:4px;color:#ffd79a}#rules:focus-visible,#rules:hover{color:#ff9d86}
+#tiles{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:12px;padding:0 var(--gut) clamp(14px,3vh,28px)}.tile{font-size:22px;line-height:1;text-align:center;min-height:0;color:#e6cfc8;padding-bottom:3px}.tile canvas{width:100%;margin-bottom:6px;filter:brightness(.7)}.tile.sel{color:#fff}.tile.sel canvas{filter:none;box-shadow:0 0 0 4px var(--red);}
+
+#paused{display:grid;align-content:center;gap:20px;padding:24px var(--gut);background:linear-gradient(90deg,#2b1233f0 0,#2b1233c0 36%,#2b123322 80%)}#pscore{display:flex;flex-wrap:wrap;gap:8px 18px}#pscore span{display:flex;align-items:center;gap:8px;font-size:40px;color:var(--k);text-shadow:0 3px 0 var(--ink)}#pscore canvas{width:48px;height:54px}#pscore b{font-weight:400}
+
+/* the front page */
+#results{display:grid;justify-items:center;align-content:center;gap:20px;padding:20px 16px;background:#2b1233b0}
+#page{width:min(100%,980px);padding:clamp(14px,2.6vh,26px) clamp(16px,3vw,34px) clamp(16px,3vh,28px);background:#f4e8cd;color:var(--ink);box-shadow:10px 10px 0 #23132b88;rotate:-1.2deg;animation:spin .55s cubic-bezier(.2,.8,.3,1)}@keyframes spin{from{transform:rotate(-540deg) scale(.1)}}
+#mast{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:24px;padding-bottom:6px;border-bottom:4px double var(--ink)}#mast b{font-weight:400;font-size:clamp(28px,4.4vh,38px)}
+#head{font-size:clamp(42px,9.4vh,84px);line-height:.86;margin:14px 0 14px;text-wrap:balance}#story{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(16px,3vw,30px)}
+#photo{width:100%;max-height:38vh;object-fit:cover;border:4px solid var(--ink)}#cap{font-size:22px;margin-top:4px;color:#5b4650}#lead{font-size:25px;margin-bottom:12px}
+#rank{list-style:none}#rank li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;column-gap:12px;align-items:center;padding:6px 0;border-top:2px solid #23132b44}#rank canvas{width:40px;height:45px;grid-row:1/3}#rank b,#rank strong{font-weight:400;font-size:30px;line-height:1;color:var(--k)}#rank strong{font-size:42px;grid-row:1/3;grid-column:3}#rank span{font-size:20px;line-height:1.05;color:#5b4650;grid-column:2}
+#results .list{grid-auto-flow:column;gap:28px}#results .list button{font-size:36px}
+
+#pb{position:fixed;right:10px;bottom:10px;width:44px;height:44px;display:none;opacity:.6}.on #pb{display:block}#pb::before{content:"";display:block;width:20px;height:22px;margin:auto;background:linear-gradient(90deg,#fff 7px,#0000 7px 13px,#fff 13px);filter:drop-shadow(0 2px 0 #23132b)}#pb:hover,#pb:focus-visible{opacity:1}
+#touch{position:fixed;inset:auto 0 0;display:none;justify-content:space-between;padding:12px 8px}#touch span{display:flex;gap:4px}#touch button{width:58px;height:56px;font-size:24px;text-align:center;background:var(--red);box-shadow:inset 0 -5px 0 #0003}#touch span+span button{background:var(--blue)}
+.touch.on #touch{display:flex}.touch #pb{bottom:92px;opacity:.9}
+@media(max-width:899px){#wall{flex-direction:column}#wall h2{position:static;flex:none;align-self:flex-start;font-size:40px;padding:8px var(--gut) 0}.half{height:auto!important;min-height:0}.card,#card0,#card1{padding:10px 14px 0;column-gap:6px}.card canvas{width:72px;height:138px}.card h3{font-size:32px}.arrow{width:32px}.card .keys{font-size:20px}.half{width:100%;justify-content:center!important;height:50%}.scale{display:none}#tiles{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.tile{font-size:20px}.keys{gap:4px 14px}}
+@media(max-width:640px){#cards{grid-template-columns:1fr}.card,#card1,#card0{padding:8px 16px}.card canvas{width:48px;height:92px;margin-bottom:-8px}.arrow{width:44px}.card{grid-template-rows:auto}.card canvas{grid-row:1}#story{grid-template-columns:1fr}#photo{max-height:22vh}#head{font-size:44px}#results .list{grid-auto-flow:row;gap:0}#results .list button{font-size:32px}#tiles{max-height:44vh;overflow:auto;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:max-content}#lineup header{padding:8px 12px;gap:8px 10px}#lineup .plain{font-size:23px;padding:0 10px}#logo{height:auto;width:min(78vw,300px)}#settings .list button{grid-template-columns:minmax(0,6.6em) auto;font-size:26px}#mname{font-size:52px}.card .keys{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="c" role="img" aria-label="Pixel art crooks racing to a getaway"></canvas>
+<div id="touch"><span><button data-k="0L">Left</button><button data-k="0R">Right</button><button data-k="0F">Use</button></span><span><button data-k="1L">Left</button><button data-k="1R">Right</button><button data-k="1F">Use</button></span></div>
+<button id="pb" aria-label="Pause"></button>
+<main id="menu">
+<section class="screen" id="title"><h1><canvas id="logo" role="img" aria-label="Last chopper out"></canvas></h1>
+<div class="list"><button id="race">Race</button><button id="duel">Duel</button><button id="set">Settings</button></div>
+<p class="keys"><span><kbd>W</kbd><kbd>E</kbd> or <kbd>I</kbd><kbd>O</kbd> move</span><span><kbd>R</kbd> or <kbd>P</kbd> choose</span></p></section>
+<section class="screen" id="settings" hidden><h2>Settings</h2>
+<div class="list"><button id="bots" data-first>Computer racers <b></b></button><button id="need">Win a race at <b></b></button><button id="needd">Win a duel at <b></b></button><button id="tw">Surprise rules <b></b></button><button id="mb">Sound <b></b></button></div><button class="back">Back</button></section>
+<section class="screen" id="lineup" hidden><header><button class="back">Back</button><button class="plain" id="join">Play alone</button><button class="plain" id="lnext">Next</button></header>
+<div id="wall"><h2>Pick your crook</h2><div class="half" id="half0"></div><div class="half" id="half1"></div></div>
+<div id="cards"><div class="card" id="card0"><canvas id="big0" width="24" height="46"></canvas><button class="arrow" data-pick="0,-1" aria-label="Previous crook, player 1">&lt;</button><h3 id="n0"></h3><button class="arrow" data-pick="0,1" aria-label="Next crook, player 1">&gt;</button><button class="ready" id="ok0">Ready?</button><p class="keys"><span><kbd>W</kbd><kbd>E</kbd> hold to lean, let go to leap</span><span><kbd>R</kbd> weapon, ready</span><span>or <kbd>A</kbd><kbd>D</kbd><kbd>S</kbd></span></p></div>
+<div class="card" id="card1"><canvas id="big1" width="24" height="46"></canvas><button class="arrow" data-pick="1,-1" aria-label="Previous crook, player 2">&lt;</button><h3 id="n1"></h3><button class="arrow" data-pick="1,1" aria-label="Next crook, player 2">&gt;</button><button class="ready" id="ok1">Ready?</button><p class="keys"><span><kbd>I</kbd><kbd>O</kbd> hold to lean, let go to leap</span><span><kbd>P</kbd> weapon, ready</span><span>or <kbd>&larr;</kbd><kbd>&rarr;</kbd><kbd>&darr;</kbd></span></p></div></div></section>
+<section class="screen" id="maps" hidden><div id="mtop"><div><button class="back">Back</button><h2 id="mname"></h2><p id="minfo"></p></div><div class="mrow"><button class="plain" id="mgo" style="background:var(--red);box-shadow:none;padding:0 20px">Start</button><button id="rules"><span></span><u>Change</u></button></div></div><div id="tiles"></div></section>
+<section class="screen" id="paused" hidden><div><h2>Paused</h2><p id="pinfo"></p></div><div id="pscore"></div><div class="list"><button id="res" data-first>Resume</button><button id="pset">Settings</button><button id="quit">Quit</button></div></section>
+<section class="screen" id="results" hidden><article id="page"><div id="mast"><b>The Daily Getaway</b><span>Late edition</span></div><h2 id="head"></h2><div id="story"><div><canvas id="photo"></canvas><p id="cap"></p></div><div><p id="lead"></p><ul id="rank"></ul></div></div></article>
+<div class="list"><button id="again" data-first>Again</button><button id="change">Change crooks</button><button id="main">Main menu</button></div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/planck@1.5.0/dist/planck.min.js"></script>
+<script src="js/maps.js"></script>
+<script src="js/acts.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/art.js"></script>
+<script src="js/scenery.js"></script>
+<script src="js/scenery2.js"></script>
+<script src="js/scenery3.js"></script>
+<script src="js/scenery4.js"></script>
+<script src="js/scenery5.js"></script>
+<script src="js/light.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/critters.js"></script>
+<script src="js/view.js"></script>
+<script src="js/replay.js"></script>
+<script src="js/title.js"></script>
+<script src="js/ui.js"></script>
+</body></html>
