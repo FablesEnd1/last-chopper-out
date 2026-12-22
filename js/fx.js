@@ -41,7 +41,7 @@ function moveBits(dt) {
 }
 function ambient(dt) { // steam, smoke, gusts and engine fumes that make the place feel lived in
   const m = S.map, l = Art.LIFE[m.theme], d = S.ride, gx = m.goal + d.ox, puffs = (x, h, rate, f) => { if (Math.random() < dt*rate) f(x, -h) };
-  for (const [x, h] of slidAll(m, 'steam', l.steam)) puffs(x, h, 9, (x, y) => bits.length < 300 && bit(x + R(-.12, .12), y, R(-.1, .25), R(-1.1, -.6), '#ffffff66', R(2, 4), R(.6, 1.3), -.4));
+  for (const [x, h] of along(m, 'steam', l.steam)) puffs(x, h, 9, (x, y) => bits.length < 300 && bit(x + R(-.12, .12), y, R(-.1, .25), R(-1.1, -.6), '#ffffff66', R(2, 4), R(.6, 1.3), -.4));
   if (m.ride === 'loco') puffs(gx + 9.5, 5.05, 26, (x, y) => bit(x, y, R(-7, -4), R(-1.6, -.6), ['#e8e8ee', '#c9c9d2', '#a9a9b4'][Math.random()*3 | 0], R(3, 7), R(.8, 1.7), -.5));
   if (m.ride === 'truck' && d.left) puffs(gx + 5.2, .3, 22, (x, y) => bit(x, y, R(-2, -.5), R(-.7, 0), '#8a8a9288', R(3, 5), .8, -.5));
   if (m.ride === 'boat' && d.on) puffs(gx + .2, m.water + .1, d.left ? 60 : 20, (x, y) => bit(x, y, R(-3, 0), R(-3, -1), '#e8f6ff', R(2, 4), .6, 9));

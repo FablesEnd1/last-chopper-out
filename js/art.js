@@ -84,17 +84,19 @@ const plant = (p, x, y) => { p(x, y - 7, 9, 7, '#a8603c'); p(x, y - 7, 9, 2, '#c
 const cone = (p, x, y) => { p(x, y - 2, 9, 2, '#bd6413'); p(x + 2, y - 7, 5, 5, '#f08a24'); p(x + 3, y - 11, 3, 4, '#f08a24'); p(x + 2, y - 6, 5, 2, '#fff') };
 
 const BACK = {}, EXTRA = {}, live = o => o && (o.move || o.hp || o.crumble || o.glass); // live things are drawn by themselves, not baked into the map
-function level(m) {
-  if (m.cut === undefined) return paintLevel(m); // the old picture, cut open, with the new stretch set in
-  const a = paintLevel(m.base), at = Math.round((m.cut - X0)*T), n = m.size*T, own = m.solids.filter(s => s[0] >= m.cut - .05 && s[0] < m.cut + m.size - .05).map(s => [s[0] - m.cut, ...s.slice(1)]);
-  const b = paintLevel({ name: m.name, theme: m.theme, len: m.size, solids: own, act: 1 }), [c, g] = cv(a.width + n, a.height);
-  g.drawImage(a, 0, 0, at, a.height, 0, 0, at, a.height); g.drawImage(a, at, 0, a.width - at, a.height, at + n, 0, a.width - at, a.height);
-  // Things that reach over the cut stay whole: "left" metres belong to the part before it, "right" metres to the part after it.
-  const air = Math.round((Y0 - .75)*T), L = Math.round((m.keep?.[0] || 0)*T), R = Math.round((m.keep?.[1] || 0)*T); if (L) { g.clearRect(at + n, 0, L, air); g.drawImage(a, at, 0, L, air, at, 0, L, air) } if (R) { const low = m.theme === 'manor' ? air : Y0*T; g.clearRect(at - R, 0, R, low); g.drawImage(a, at - R, 0, R, low, at + n - R, 0, R, low) }
-  g.drawImage(b, -X0*T - 60, 0, n + 90, a.height, at - 60, 0, n + 90, a.height); return c }
+const level = m => paintLevel(m);
 function paintLevel(m) { // back layer, then the solid layer with shadows, all baked into one picture
   const W = Math.ceil((m.len - X0 + 14)*T), [c, g, p] = cv(W, 16*T), X = x => Math.round((x - X0)*T), Y = h => Math.round((Y0 - h)*T); seed = m.len*77 + 5; const px = (x, h, w, d, k) => p(X(x), Y(h), w, d, k);
-  if (m.act) { PAINT.stage?.(m, p, g, X, Y, px) } else if (m.theme === 'street') {
+  if (m.look) { const old = whole(m.theme); for (const [a, b, to, down = 0, from = Y0] of m.look) { const t = Y(from); g.drawImage(old, X(a), t, X(b) - X(a), old.height - t, X(to), t + Math.round(down*T), X(b) - X(a), old.height - t) } PAINT.stage?.(m, p, g, X, Y, px) } else backdrop(m, p, g, X, Y, px);
+  for (const [x, h, w, d, k, o] of m.solids) if (!live(o) && !['road', 'one', 'hide', 'coachroof', 'roof', 'wing', 'solar', 'pier', 'ice', 'ceiling', 'awning'].includes(k) && d < 5) { p(X(x) + w*T, Y(h) + 4, 4, d*T - 4, '#00000030') } // shadows on whatever is behind
+  PAINT.supports?.(m, p, X, Y);
+  for (const [x, h, w, d, k, o] of m.solids) if (!live(o)) PAINT[k]?.(p, X(x), Y(h), w*T, d*T, m.theme, o, g); if (m.look) { marks(m, p, g, X, Y, px); PAINT.finish?.(m, p, g, X, Y, px) } else { extras(m, p, g, X, Y, px); EXTRA[m.theme]?.(p, g, X, Y, px, m) } return c;
+}
+/* The full painted backdrop of a theme, from which a race picks its few pieces. Duels stand in front of the whole thing. */
+const wholes = {}; function whole(theme) { if (wholes[theme]) return wholes[theme]; const [c, g, p] = cv(100*T, 16*T), X = x => Math.round((x - X0)*T), Y = h => Math.round((Y0 - h)*T), px = (x, h, w, d, k) => p(X(x), Y(h), w, d, k); seed = 77; const m = { theme, len: 90, solids: [] }; Art.plain = true; // leaves out what only makes sense on the old spot: bunting, props under platforms, hills that would be cut
+  backdrop(m, p, g, X, Y, px); if (theme !== 'jungle') EXTRA[theme]?.(p, g, X, Y, px, m); Art.plain = false; return wholes[theme] = c }
+function backdrop(m, p, g, X, Y, px) {
+  if (m.theme === 'street') {
     front(p, g, 21.4, 5.2, 7.4, { shop: 'LAUNDRY', col: '#5f8fa8' }); front(p, g, 26.6, 6.2, 5.6, { shop: 'PAWN', col: '#8a5a70', shut: 1, brick: ['#97a08f', '#828b7b', '#a5ae9c'] }); front(p, g, 47.2, 9, 6.4, { shop: 'CARGO & CO', col: '#6b7a5a', shut: 1, brick: ['#b0988a', '#9a8376', '#bda698'] }); front(p, g, 59.4, 6, 7.6, { shop: 'DINER', col: '#a85a50', brick: ['#9a93a5', '#857e90', '#a8a1b2'] }); front(p, g, 65.4, 9, 5.2, { shop: 'GARAGE', col: '#5a6f8a', shut: 1 });
     // alley: wall, chain-link fence, posters, rubbish
     px(0, 2.6, 13.4*T, 52, '#8c8791'); for (let j = 0; j < 52; j += 10) for (let i = j % 20 ? 0 : 12; i < 13.4*T; i += 24) { p(X(0) + i, Y(2.6) + j, 23, 9, rn() < .2 ? '#9a95a0' : '#938e99') } px(0, 2.7, 13.4*T, 3, '#c9c4cc'); for (const [x, k, t] of [[1, '#e2b32c', 'GIG'], [3.9, '#d0705c', 'LOST'], [4.75, '#e8e2d4', 'CAT'], [11.3, '#5f8fc0', 'VOTE']]) { px(x, 1.9, 16, 21, k); p(X(x) + 2, Y(1.9) + 9, 12, 8, '#ffffff88'); words(g, t, X(x) + 1, Y(1.9) + 7, O, 14, 8) } for (let i = 0; i < 3; i++) { px(6.7 + i*.7, 2.1 - i % 2*.2, 13, 13, ['#4fb0a0', '#d86aa0', '#e2b32c'][i]); p(X(6.7 + i*.7) + 4, Y(2.1 - i % 2*.2) + 4, 5, 5, '#8c8791') }
@@ -123,9 +125,17 @@ function paintLevel(m) { // back layer, then the solid layer with shadows, all b
     for (const x of [37.8, 38.4, 39]) px(x, .95, 2, 19, '#8b93a3'); px(37.7, .95, 1.4*T, 2, '#c9ced6'); const a = X(39.1), w = 11.2*T; p(a, Y(2.8), w, 56, '#d9c9a0'); p(a, Y(2.8), w, 5, '#a8976e'); for (let i = 0; i < w; i += 26) p(a + i, Y(2.8) + 5, 1, 38, '#c5b48a'); for (let i = 1; i < 6; i++) { const x = X(38.3 + i*2); p(x, Y(2.25), 28, 22, '#6d4a3a'); p(x + 2, Y(2.25) + 2, 24, 18, '#8fd8ee'); p(x + 2, Y(2.25) + 2, 24, 3, '#5a9ab8'); if (i % 2) bust(g, i === 3 ? 'gent' : 'lady', x + 6, Y(2.25) + 4, i === 5 ? 1 : 0); p(x + 2, Y(2.25) + 2, 5, 18, '#b8504c'); p(x + 21, Y(2.25) + 2, 5, 18, '#b8504c'); p(x - 1, Y(2.25) + 22, 30, 3, '#8a5e42'); p(x + 32, Y(2.4), 3, 4, '#e2b32c'); p(x + 31, Y(2.4) + 4, 5, 3, '#fff2b8') } p(a, Y(1), w, 20, '#3a7a58'); p(a, Y(1), w, 2, '#8a5e42'); for (let i = 8; i < w - 13; i += 20) { p(a + i, Y(1) + 5, 13, 11, '#2f6a4a'); p(a + i, Y(1) + 5, 13, 1, '#245438') } p(a, Y(2.55), w, 1, '#8b93a3'); for (let i = 6; i < w; i += 14) p(a + i, Y(2.55) + 1, 2, 3, '#e8dcc0');
     for (const x of [-.8, 11, 25.4, 35.9, 52, 57.9]) { px(x, .95, 2, 19, '#8b93a3') } for (const [x, w] of [[-.8, 11.9], [25.4, 10.6], [52, 6]]) px(x, .95, w*T, 1, '#8b93a3'); bag(p, X(2.7), Y(0)); px(9.6, .5, 14, 10, '#8a6a52'); px(9.6, .5, 14, 2, '#b08a66');
   }
-  for (const [x, h, w, d, k, o] of m.solids) if (!live(o) && !['road', 'one', 'hide', 'coachroof', 'roof', 'wing', 'solar', 'pier', 'ice', 'ceiling', 'awning'].includes(k) && d < 5) { p(X(x) + w*T, Y(h) + 4, 4, d*T - 4, '#00000030') } // shadows on whatever is behind
-  PAINT.supports?.(m, p, X, Y);
-  for (const [x, h, w, d, k, o] of m.solids) if (!live(o)) PAINT[k]?.(p, X(x), Y(h), w*T, d*T, m.theme, o, g); if (!m.act) { extras(m, p, g, X, Y, px); EXTRA[m.theme]?.(p, g, X, Y, px, m) } else PAINT.finish?.(m, p, g, X, Y, px); return c;
+}
+function marks(m, p, g, X, Y, px) { // lettering and paint that belongs to the solid things, wherever they stand
+  for (const [x, h, w, d, k] of m.solids) {
+    if (k === 'road') for (let i = 6; i < w - 4; i += 17) { px(x + i, -.42, 18, 3, '#33353e'); for (let j = 1; j < 18; j += 3) p(X(x + i) + j, Y(-.42), 1, 3, '#6b6e78') }
+    if (k === 'cabin') { px(x + .3, h + .2, 22, 4, '#f2f2ee'); words(g, 'TAXI', X(x + .3) + 3, Y(h + .2) + 4, O, 16, 6) }
+    if (k === 'dumpster') { px(x + .7, h - .35, 18, 9, '#e8dcc0'); words(g, 'BINS', X(x + .7) + 1, Y(h - .35) + 7, '#2c6530', 16, 8) }
+    if (m.theme === 'roofs' && d > 5) { p(X(x + w) - 7, Y(h) + 9, 3, 200, '#8b7a6a'); for (let j = 24; j < 200; j += 40) p(X(x + w) - 8, Y(h) + j, 5, 2, '#5f5348') }
+    if (k === 'boxcar') { words(g, x < 40 ? 'WESTLINE' : 'PRAIRIE', X(x + 1.3), Y(h - .75), '#f0d9b0', 60, 16); for (const e of [x + .05, x + w - .35]) for (let j = 0; j < 6; j++) px(e, h - .3 - j*.3, 6, 1, '#d8b48a') }
+    if (k === 'tank') words(g, 'MILK', X(x + w/2 - 1), Y(h - .9), '#e6f3f8', 40, 16);
+    if (k === 'coach') { words(g, 'EXPRESS', X(x + 4.7), Y(-.22), '#e2c878', 60, 8); px(x, -.42, w*T, 1, '#e2c878') } }
+  if (m.theme === 'roofs') { const a = m.goal - 2.4; px(a, .6, 96, 3, '#f2c230'); px(a + 1.4, .6, 40, 3, '#fff'); px(a + 1.9, .6, 20, 3, '#d0453a'); for (let i = 0; i < 6; i++) px(a + i*.94, .66, 2, 2, '#fff2b8') }
 }
 function extras(m, p, g, X, Y, px) { // small things on top of the solid parts
   if (m.theme === 'street') { for (const x of [7, 24, 45, 56]) { px(x, -.42, 18, 3, '#33353e'); for (let i = 1; i < 18; i += 3) p(X(x) + i, Y(-.42), 1, 3, '#6b6e78') } for (const x of [3, 19.6, 30.6, 48]) { px(x, -.95, 24, 4, '#3f414b'); p(X(x) + 2, Y(-.95) + 1, 20, 1, '#5d606b') } for (let i = 0; i < 6; i++) px(38 + i*.6, -.7, 7, 34, '#d5d5d8'); for (let i = 0; i < 9; i++) { let x = X(3 + i*6.3), y = Y(-.5) + (i*13) % 24; for (let j = 0; j < 7; j++) { p(x, y, 3, 1, '#3a3c45'); x += 2; y += (i + j) % 3 - 1 } } px(9.1, .8, 18, 9, '#e8dcc0'); words(g, 'BINS', X(9.1) + 1, Y(.8) + 7, '#2c6530', 16, 8); px(26, 1.55, 22, 4, '#f2f2ee'); words(g, 'TAXI', X(26) + 3, Y(1.55) + 4, O, 16, 6); words(g, 'FLOWERS', X(51.35), Y(1.32) + 0, '#c23b32', 26, 8); for (let i = 0; i < 5; i++) px(51.95 + i*.3, .82, 3, 3, ['#ffd23e', '#ffb0c8', '#fff'][i % 3]) }

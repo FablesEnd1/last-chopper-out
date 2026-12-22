@@ -54,7 +54,7 @@ function drawTitle(t) { // sunset over the roofs: one crook already on the ladde
 }
 
 function thumb(m, cv2, zoom = 1.6) { // a small picture of a map, cut from the real thing
-  const x = cv2.getContext('2d'), w = cv2.width, h = cv2.height, at = { street: 13, roofs: 20, train: 37, dock: 24, airport: 21, snow: 21, moon: 21, fair: 5.4, desert: 19, jungle: 20, castle: 20, lava: 19.6, cove: 22, manor: 19.6 }[m.theme]; x.imageSmoothingEnabled = false;
+  const x = cv2.getContext('2d'), w = cv2.width, h = cv2.height, at = MAPS.find(q => q.name === m.name).snap; x.imageSmoothingEnabled = false;
   x.drawImage(Light.sky(m.theme), 300, 0, 180, 120, 0, 0, w, h); for (const n of [0, 1]) x.drawImage(Art.skyline(m.theme, n), 0, 10, w*2, 140, 0, h*.1, w*1.25, h*.75);
   x.drawImage(levelOf(m.duel ? MAPS.find(q => q.name === m.name) : m), (at - Art.X0)*T, (Art.Y0 - 6.2)*T, w*zoom, h*zoom, 0, 0, w, h);
   const a = Light.MOOD[m.theme].amb; if (a !== '#fff') { x.globalCompositeOperation = 'multiply'; x.fillStyle = a; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'source-over' }

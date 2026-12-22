@@ -12,7 +12,7 @@ const Critters = (() => {
   };
   const AT = { street: ['pigeon', 14.6, 15.2, 22.3, 22.9, 35.9, 46.4, 47, 62], roofs: ['pigeon', 11.9, 12.5, 19.6, 27.8, 28.4, 44.6, 45.1, 52, 63.4], train: ['crow', 16.2, 16.9, 35.6, 41, 47.4, 48], dock: ['gull', 12, 12.7, 28.9, 34.6, 50, 50.6, 53.9], airport: ['pigeon', 17, 30.4, 31, 45.6, 46.2, 55.6], snow: ['penguin', 12.2, 28.4, 37.8, 46.4, 47.2, 56.2], moon: ['alien', 11.8, 31.6, 43.2, 54.8, 65.4, 74.8], fair: ['pigeon', 13.9, 14.5, 25.6, 35, 54.4, 55], desert: ['vulture', 11.5, 30.3, 47.6, 53.2, 63.8], jungle: ['monkey', 6.7, 30.2, 46.2, 54, 62], castle: ['dove', 10.7, 19.8, 30.2, 45.6, 46.1, 53.4, 60], cove: ['parrot', 9.9, 10.5, 22, 30.4, 39.4, 47.8, 56.6], manor: ['bat', 11, 15, 25.8, 29, 38.8, 49, 58.8], lava: ['bat', 11.5, 19, 31, 49.6, 54.2, 63] };
   let flock = [], race = null;
-  const reset = () => { race = S.R; const [kind, ...xs] = AT[S.map.theme]; flock = xs.map((x, i) => { x = slid(S.map, x); const y = Sim.ground(x, -20); return { k: KIND[kind], x, y, y0: y, vx: 0, vy: 0, d: i % 2 ? 1 : -1, t: Math.random()*3, away: 0 } }).filter(c => c.y < 3) };
+  const reset = () => { race = S.R; const [kind, ...old] = AT[S.map.theme], xs = S.map.quiet && !S.map.duel ? S.map.quiet : old; flock = xs.map((x, i) => { const y = Sim.ground(x, -20); return { k: KIND[kind], x, y, y0: y, vx: 0, vy: 0, d: i % 2 ? 1 : -1, t: Math.random()*3, away: 0 } }).filter(c => c.y < 3) };
   const move = dt => {
     if (race !== S.R) reset(); for (const c of flock) {
       c.t -= dt; if (c.away) { c.x += c.vx*dt; c.y += c.vy*dt; c.vy += (-2.2 - c.vy)*dt; continue }

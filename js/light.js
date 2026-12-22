@@ -43,7 +43,7 @@ const buffers = [Art.cv(1, 1), Art.cv(1, 1)];
 /* Multiplies the light over the pane, then adds a little of it back so bright things bloom. */
 function shine(g, i, theme, list, x0, y0, vw, vh, z, flash) {
   const mood = MOOD[theme], T = Art.T, [c, q] = buffers[i], w = Math.ceil(vw/z/2) + 1, h = Math.ceil(vh/z/2) + 1; if (c.width !== w || c.height !== h) { c.width = w; c.height = h }
-  const put = (t, [x, H, r, k, cone], a) => { t.globalAlpha = Math.min(1, a); return [glow(k, cone), x, H, r, cone] }, all = [...slidAll(S.map.theme === theme ? S.map : {}, 'lamps', LAMPS[theme]).map(l => [...l.slice(0, 4), l[4] || 0, 1]), ...list], see = all.filter(l => l[0] + l[2] > x0 && l[0] - l[2] < x0 + vw/z/T && -l[1] + l[2]*2 > y0 && -l[1] - l[2] < y0 + vh/z/T), dark = mood.amb !== '#fff';
+  const put = (t, [x, H, r, k, cone], a) => { t.globalAlpha = Math.min(1, a); return [glow(k, cone), x, H, r, cone] }, all = [...along(S.map.theme === theme ? S.map : {}, 'lamps', LAMPS[theme]).map(l => [...l.slice(0, 4), l[4] || 0, 1]), ...list], see = all.filter(l => l[0] + l[2] > x0 && l[0] - l[2] < x0 + vw/z/T && -l[1] + l[2]*2 > y0 && -l[1] - l[2] < y0 + vh/z/T), dark = mood.amb !== '#fff';
   if (dark) { q.globalCompositeOperation = 'source-over'; q.globalAlpha = 1; q.fillStyle = mood.amb; q.fillRect(0, 0, w, h); if (flash > 0) { q.globalAlpha = flash; q.fillStyle = '#fff'; q.fillRect(0, 0, w, h) } q.globalCompositeOperation = 'lighter';
     for (const l of see) { put(q, l, .8*l[5]); const s = T/2, r = l[2], cy = (-l[1] - y0)*s, cx = (l[0] - x0)*s; q.drawImage(glow(l[3], l[4]), cx - r*s, l[4] ? cy : cy - r*s, r*2*s, l[4] ? r*s*1.1 : r*2*s) }
     q.globalAlpha = 1; g.globalCompositeOperation = 'multiply'; g.drawImage(c, 0, 0, w*2*z, h*2*z) }

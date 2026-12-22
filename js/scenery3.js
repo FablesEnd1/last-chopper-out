@@ -23,6 +23,7 @@ PAINT.head = (p, x, y, w, h) => { p(x, y, w, h, '#4d5744'); p(x + 1, y + 1, w - 
 const trunk = (p, x, y, w, h) => { p(x, y, w, h, '#5a4030'); p(x, y, w*.3, h, '#7d5a40'); p(x + w - 5, y, 5, h, '#3f2c22'); each(6, h, 17, j => p(x + w*.35, y + j + j*3 % 7, 3, 8, '#46322a')); each(0, 7, 1, i => p(x - i, y + h - 14 + i*2, w + i*2, 2, '#5a4030')) };
 const leaves = (p, cx, cy, r, a = '#3f8a48', b = '#57a850', c = '#86cc62') => { for (const [dx, dy, s] of [[-.8, .1, .62], [.8, .12, .6], [-.35, -.3, .66], [.4, -.28, .62], [0, .1, .8]]) oval(p, cx + dx*r, cy + dy*r, r*s, r*s*.62, a); for (const [dx, dy, s] of [[-.8, 0, .46], [.75, 0, .44], [-.3, -.4, .5], [.4, -.38, .44]]) oval(p, cx + dx*r, cy + dy*r, r*s, r*s*.5, b); for (let i = 0; i < r*.9; i++) p(cx - r + rn()*r*2, cy - r*.6 + rn()*r*.8, 4, 2, i % 3 ? c : a) };
 const fern = (p, x, y, s = 1) => { for (const [dx, h] of [[-9, 8], [-5, 13], [0, 16], [5, 13], [9, 8]]) for (let i = 0; i < h*s; i++) { const t = i/(h*s); p(x + dx*s*t*1.4, y - i + t*t*4, 3, 2, i % 3 ? '#4a9a48' : '#8fd05c') } };
+Art.trees = (p, X, Y, at) => at.forEach((x, n) => { trunk(p, X(x) - 15, Y(8), n % 2 ? 26 : 30, 9*T + (n === 1 ? 160 : 0)); leaves(p, X(x), Y(7.7), n % 2 ? 52 : 62) });
 BACK.jungle = (p, g, X, Y, px) => {
   // the temple itself, in steps, with a door and a carved face
   for (const [x, h, w, c] of [[19.4, 5.2, 11.4, 1], [20.8, 7, 8.6, 0], [22.3, 8.6, 5.6, 1]]) { stone(p, X(x), Y(h), w*T, h*T, c ? '#76846e' : '#6e7c68', '#5a6654', '#92a086', 24, 12); p(X(x), Y(h), w*T, 3, '#a8b698'); each(0, w*T, 26, i => p(X(x) + i, Y(h), 11, 4 + i % 5, '#5fa044')) }
@@ -64,7 +65,7 @@ BACK.castle = (p, g, X, Y, px) => {
   for (const [x, h] of [[3.4, 2.5], [7.2, 2.5], [43.6, 2.1], [46.6, 3.9]]) slit(px, x, h);
   drape(p, X(5.2), Y(3.1), 18, 34, '#c23b4a', '#8f2834'); drape(p, X(44.8), Y(4.3), 18, 40, '#4a5ac0', '#34408f'); drape(p, X(20.2), Y(3.3), 16, 22, '#4a5ac0', '#34408f'); drape(p, X(54.2), Y(2.7), 16, 26, '#c23b4a', '#8f2834');
   for (const [x, h, k] of [[1, 10.2, '#c23b4a'], [10.7, 10.6, '#c23b4a'], [24.4, 11.8, '#4a5ac0'], [29.7, 8.8, '#ffcf3f'], [41.2, 10.8, '#4a5ac0'], [49, 11.4, '#4a5ac0'], [57.2, 4.9, '#ffcf3f']]) flag(p, X(x), Y(h), k, '#fff');
-  for (const x of [3, 8.4, 42.6, 49.6, 53.6]) torch(px, x, x > 41 && x < 51 ? 2.5 : 2.1); for (const [x, h] of [[9.1, 2.8], [11.7, 2.8], [44.1, 2.9], [47.7, 2.9]]) { px(x, h, 3, h*T, '#6d4224'); px(x, h, 1, h*T, '#a5703c') }
+  for (const x of [3, 8.4, 42.6, 49.6, 53.6]) torch(px, x, x > 41 && x < 51 ? 2.5 : 2.1); if (!Art.plain) for (const [x, h] of [[9.1, 2.8], [11.7, 2.8], [44.1, 2.9], [47.7, 2.9]]) { px(x, h, 3, h*T, '#6d4224'); px(x, h, 1, h*T, '#a5703c') }
   // the chandelier's beam between the towers, the training dummy, the kitchen fire, the royal notice board
   px(31, 6.3, 9.2*T, 7, '#5d3c1e'); px(31, 6.3, 9.2*T, 2, '#a5703c'); px(35.95, 6, 8, 5, '#6d7484');
   px(2.2 - .5, 1.5, 3, 30, '#8a5630'); px(1.4, 1.2, 15, 3, '#8a5630'); px(1.55, 1.75, 9, 9, '#ecc060'); px(1.5, 1.3, 11, 14, '#c4923a'); px(1.65, 1.15, 5, 5, '#d0453a');
