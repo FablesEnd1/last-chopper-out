@@ -11,13 +11,13 @@
    posts:  where a harbour lamp stands; trees: where a jungle tree stands
    look:   [from, to, new place] pieces of the theme's painted backdrop, each set down with plenty of space round it; then, if needed, how far to lower it and the height to take it from */
 const MAPS = [
-  // A cab, then the fish market (in through the front or up the bin and over), and the brick wall at the end of the block.
-  { name: 'Downtown', ramps: [[62.4, 0, 66, 1.6], [83, 1.6, 86.6, 0]], ride: 'truck', shout: 'Get to the truck!', len: 100.5, goal: 94, theme: 'street', snap: 28,
-    solids: [[-3, 12, 3, 24, 'cream'], [0, 0, 50, 12, 'road'], [52.4, 0, 13.6, 12, 'road'], [66, 1.6, 17, 13.6, 'road'], [83, 0, 31.4, 12, 'road'], [17, .75, 3.9, .75, 'car'], [17.8, 1.35, 2, .6, 'cabin'],
-      [26.2, 1.3, 2.2, 1.3, 'dumpster'], [31, 4.2, 11, 1.4, 'mass'], [35.2, .85, 2.3, .85, 'counter'], [72.4, 3.2, 4.6, 1.6, 'mass']],
-    rooms: [[31, 42, 0, 2.8, 'FISH MARKET', ['shelf', 'cook', 'lamp', 'shelf']]],
-    look: [[36.42, 37.35, 9], [36.42, 37.35, 23.6], [36.42, 37.35, 45], [33, 35.4, 50], [36.42, 37.35, 62], [36.42, 37.35, 88.6]],
-    guns: [[10, 0, 'pistol'], [18.8, 1.35, 'shotgun'], [39.6, 0, 'uzi'], [36.5, 4.2, 'rocket'], [47, 0, 'bat'], [60, 0, 'shield'], [74.7, 3.2, 'sniper'], [87.6, 0, 'blower']] },
+  // Past the shops, up the escalator into the toy shop, out over the building site on the crane, then the last block.
+  { name: 'Downtown', ramps: [[22, 0, 28.6, 4.2, 1.5], [50.4, 4.2, 55.2, 7.2]], ride: 'truck', shout: 'Get to the truck!', len: 100.5, goal: 94, theme: 'street', snap: 34,
+    solids: [[-3, 12, 3, 24, 'cream'], [0, 0, 40, 12, 'road'], [10.4, .75, 3.9, .75, 'car'], [11.2, 1.35, 2, .6, 'cabin'], [28.6, 4.2, 30, 16.2, 'store'],
+      [36, 5.2, 1.3, 1, 'block'], [37.3, 6.3, 1.4, 2.1, 'block'], [38.7, 5.2, 1.3, 1, 'block'], [55.2, 7.2, 8.8, 19.2, 'deck2'], [65, 7, 3, .3, 'girder', { one: 1, move: [1.2, .9, 5, 0] }],
+      [66, 0, 48.4, 12, 'road'], [70, 4.8, 6, .25, 'planks', { one: 1 }], [70, 7.7, 6, .25, 'planks', { one: 1 }], [80.4, 1.3, 4.2, 1.3, 'sitehut']],
+    look: [[36.42, 37.35, 9.4], [36.42, 37.35, 91.6]],
+    guns: [[7.4, 0, 'pistol'], [12.2, 1.35, 'bat'], [19.6, 0, 'uzi'], [32.6, 4.2, 'shotgun'], [38, 6.3, 'rocket'], [45.4, 4.2, 'medkit'], [59, 7.2, 'blower'], [73, 7.7, 'sniper'], [73, 4.8, 'shield'], [72, 0, 'hook'], [82.4, 1.3, 'freeze'], [88, 0, 'bomb']] },
 
   // Four wide roofs with alleys between them; one has a stair hut and a cable, one a winter garden.
   { name: 'Rooftops', ride: 'chopper', shout: 'Get to the chopper!', len: 100.4, goal: 95, theme: 'roofs', snap: 27,
@@ -34,13 +34,14 @@ const MAPS = [
     look: [[37.6, 50.35, 60.3]],
     guns: [[8, 0, 'pistol'], [22.4, 1.3, 'bomb'], [37.4, 0, 'hook'], [52.2, 1.5, 'rocket'], [66.4, 0, 'shotgun'], [68, 3.1, 'jetpack'], [81, 1.3, 'freeze'], [91.4, 0, 'shield']] },
 
-  // An empty quay, a barge that rides the swell, and a two-floor warehouse.
-  { name: 'Harbour storm', ride: 'boat', shout: 'Get to the boat!', len: 102.6, goal: 96, theme: 'dock', water: -1.5, snap: 27,
-    solids: [[-3, 7.8, 3, 9, 'contwall'], [0, 0, 26, .7, 'pier'], [14.4, 1.2, 4.6, 1.2, 'cont', { c: 0 }], [27.1, -.2, 6.7, .9, 'barge', { move: [0, .3, 4.4, 0] }],
-      [34.8, 0, 61.1, .7, 'pier'], [48, 6.6, 11, 1, 'mass'], [49.6, 2.9, 4.4, .2, 'loft', { one: 1 }], [55.1, 3.6, 3.2, .2, 'loft', { one: 1 }], [73, 1.2, 4.6, 1.2, 'cont', { c: 0 }], [73, 2.4, 4.6, 1.2, 'cont', { c: 1 }]],
-    rooms: [[48, 59, 0, 5.6, 'WAREHOUSE 9', ['window', 'crates', 'lamp', 'crates', 'window']]],
-    look: [[7.6, 22.05, 20.6], [53.2, 58.9, 89.8]], posts: [7, 41, 66, 82],
-    guns: [[8, 0, 'hook'], [16.8, 1.2, 'pistol'], [30.4, -.2, 'bat'], [40, 0, 'uzi'], [51.8, 2.9, 'swap'], [56.6, 3.6, 'bomb'], [57.4, 0, 'medkit'], [67, 0, 'freeze'], [75.4, 2.4, 'rocket'], [87, 0, 'shield']] },
+  // Up the gangway onto the cargo ship, over its containers, through the bridge, off the bow by the crane, and along the far quay.
+  { name: 'Harbour storm', ramps: [[14.6, 0, 20.6, 3.6, 0, 'gang'], [53, 3.6, 56, 4.8, 0, 'gang']], ride: 'boat', shout: 'Get to the boat!', len: 102.6, goal: 96, theme: 'dock', water: -1.5, snap: 24,
+    solids: [[-3, 7.8, 3, 9, 'contwall'], [0, 0, 20.6, .7, 'pier'], [7.6, 1.2, 4.6, 1.2, 'cont', { c: 0 }], [20.6, 3.6, 36, 6.4, 'hull'],
+      [27, 4.8, 4.6, 1.2, 'cont', { c: 1 }], [31.6, 4.8, 4.6, 1.2, 'cont', { c: 2 }], [29.3, 6, 4.6, 1.2, 'cont', { c: 0 }], [42, 8.2, 9.4, 1, 'mass'], [40, 5.7, 2, .2, 'loft', { one: 1 }],
+      [56, 4.8, 1.4, 1.2, 'bow'], [58.4, 4.2, 3, .3, 'girder', { one: 1, move: [1.6, 1.2, 5.4, 0] }], [63, 0, 32.9, .7, 'pier'], [70, 1.2, 4.6, 1.2, 'cont', { c: 0 }], [74.6, 1.2, 4.6, 1.2, 'cont', { c: 2 }], [74.6, 2.4, 4.6, 1.2, 'cont', { c: 1 }], [82.6, 4.4, 7, 1, 'mass']],
+    rooms: [[42, 51.4, 3.6, 7.2, 'BRIDGE', ['screen', 'window', 'lamp', 'window', 'screen']], [82.6, 89.6, 0, 3.4, 'CUSTOMS', ['window', 'crates', 'window']]],
+    look: [], posts: [3.4, 66, 80.6, 91],
+    guns: [[5.6, 0, 'pistol'], [9.9, 1.2, 'hook'], [24, 3.6, 'uzi'], [31.6, 6, 'rocket'], [38, 3.6, 'freeze'], [46.6, 3.6, 'medkit'], [46.6, 8.2, 'jetpack'], [68, 0, 'bat'], [76.9, 2.4, 'swap'], [86, 0, 'shotgun'], [86, 4.4, 'bomb'], [92.6, 0, 'shield']] },
 
   // From the kerb through the big hall, up the escalator to the food court, up again to the roof terrace, over by the billboard and down to the plane.
   { name: 'Airport', ride: 'plane', shout: 'Get to the plane!', len: 104.4, goal: 97, theme: 'airport', snap: 11,
@@ -62,13 +63,12 @@ const MAPS = [
     look: [[2.3, 5.2, 4.4], [62.95, 66, 18.6, .6], [26.9, 45, 36.9], [46, 48.9, 85], [56.2, 62.6, 97.4]],
     guns: [[9, 0, 'pistol'], [23, 0, 'shotgun'], [37.4, .6, 'freeze'], [45, 0, 'uzi'], [58, .6, 'bomb'], [73.2, 3, 'shield'], [70.8, 7.1, 'jetpack'], [84, .6, 'rocket'], [94, .6, 'bat']] },
 
-  // Low gravity and a lot of bare moon: a lander, one wide crater, the greenhouse and the airlock.
-  { name: 'Moon base', ride: 'rocket', shout: 'Get to the rocket!', len: 118, goal: 110, theme: 'moon', grav: .52, snap: 78,
-    solids: [[-3, 9, 3, 21, 'moonwall'], [0, 0, 36, 12, 'moon'], [22, 1.6, 2.8, 1.6, 'lander'], [42, 0, 28, 12, 'moon'], [54, 1.9, 4.6, 1.9, 'dome'],
-      [70, .4, 60, 12.4, 'moon'], [81, 4.9, 6.4, 1.4, 'mass'], [83.2, 1.2, 1.4, .8, 'tankc', { hp: 20 }]],
-    rooms: [[81, 87.4, .4, 3.5, 'AIRLOCK', ['screen', 'window', 'screen']]],
-    look: [[3.2, 5.1, 7], [20.7, 22.4, 44], [53.2, 55.6, 65], [75.6, 78.4, 105.6]],
-    guns: [[12, 0, 'pistol'], [23.4, 1.6, 'freeze'], [32, 0, 'hook'], [48, 0, 'blower'], [56.3, 1.9, 'uzi'], [74, .4, 'bomb'], [85.8, .4, 'medkit'], [84.2, 4.9, 'rocket'], [95, .4, 'swap'], [102, .4, 'shotgun']] },
+  // Low gravity: up the crater rim, over the drop, through the base and out of its garden deck.
+  { name: 'Moon base', ramps: [[13, 0, 19.4, 3], [57.4, 3, 63.8, 6.8, 1.7]], ride: 'rocket', shout: 'Get to the rocket!', len: 118, goal: 110, theme: 'moon', grav: .52, snap: 45,
+    solids: [[-3, 9, 3, 21, 'moonwall'], [0, 0, 37.4, 12, 'moon'], [19.4, 3, 18, 15, 'moon'], [38.7, 2.7, 2.6, .3, 'hover', { one: 1, move: [0, .5, 4, 0] }], [42.6, 3, 24, 15, 'station'], [48.6, 4, 1.4, 1, 'crateM'], [50, 5.4, 1.4, 2.4, 'crateM'], [51.4, 4, 1.4, 1, 'crateM'],
+      [63.8, 6.8, 16.6, 18.8, 'station'], [82.6, 4.4, 5, .25, 'panelM', { one: 1 }], [80.4, .4, 50, 12.4, 'moon'], [90.4, 1.6, 2.8, 1.2, 'lander'], [102, 1.2, 1.4, .8, 'tankc', { hp: 20 }]],
+    look: [],
+    guns: [[9, 0, 'pistol'], [25, 3, 'freeze'], [32, 3, 'hook'], [46, 3, 'uzi'], [50.7, 5.4, 'rocket'], [55, 3, 'medkit'], [68, 6.8, 'blower'], [76, 6.8, 'shotgun'], [85, 4.4, 'jetpack'], [85, .4, 'bomb'], [97, .4, 'swap'], [105.6, .4, 'bat']] },
 
   // A big wheel over the first drop, the fun house, and the swinging ship over the second.
   { name: 'Carnival', ride: 'coaster', shout: 'Get on the coaster!', len: 105.6, goal: 98, theme: 'fair', snap: 2, wheel: [31.4, 2.4], ship: [73.2, 5.2],

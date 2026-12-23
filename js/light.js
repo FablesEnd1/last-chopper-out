@@ -4,7 +4,7 @@ const MOOD = {
   street:  { amb: '#fff', rays: '#fff2c0', haze: '#d8f2fa', disc: ['#fff9d8', .8, .2, 13] },
   roofs:   { amb: '#e6c0c8', rays: '#ffb070', haze: '#ffc48a', disc: ['#fff0b8', .64, .47, 26], low: '#5d3a48' },
   train:   { amb: '#fff', rays: '#fff2c0', haze: '#e4f6f4', disc: ['#fff9d8', .2, .2, 12] },
-  dock:    { amb: '#99a8cc', haze: '#7f90ae', rain: 1, low: '#2b3a58' },
+  dock:    { amb: '#c2cdec', haze: '#7f90ae', rain: 1, low: '#2b3a58' },
   airport: { amb: '#fff', haze: '#d8f6fc', low: '#46b2dc' },
   snow:    { amb: '#9fb0e6', haze: '#8aa4d8', stars: 1, aurora: 1, snow: 1, low: '#3a4a7a' },
   fair:    { amb: '#cdaed6', haze: '#f0909c', stars: .5, low: '#4a2a56' },
@@ -14,7 +14,7 @@ const MOOD = {
   cove:    { amb: '#fff', rays: '#fffbd0', haze: '#d0f8f0', disc: ['#fffbe0', .3, .2, 14], low: '#2a8a9a' },
   manor:   { amb: '#aca0d2', haze: '#8a6ab0', stars: .7, disc: ['#fff4cc', .74, .26, 25], low: '#2c2044' },
   castle:  { amb: '#fff', rays: '#ffe0c0', haze: '#ffd8d0', disc: ['#fff6e0', .22, .4, 17], low: '#6f9468' },
-  moon:    { amb: '#b4b9dc', haze: '#23264a', stars: 2, earth: 1, low: '#4a4c68' }
+  moon:    { amb: '#dcdff6', haze: '#23264a', stars: 2, earth: 1, low: '#4a4c68' }
 };
 /* [x, height, reach in metres, colour, cone?] */
 const LAMPS = {

@@ -58,10 +58,12 @@ function shop(p, g, x, y, w, name, k, wall, kind) { // a counter with somebody b
   px(81.3, 3.2, 8*T, 64, '#ffffff30'); for (const x of [81.4, 85, 88.9]) { px(x, 3.3, 8, 66, '#c3c5ca'); px(x, 3.3, 2, 66, '#f1f2f4'); px(x + .3, 3.3, 2, 66, '#9ca0a8') } px(82.2, 1, 2.4*T, 6, '#3c3f47'); px(82.2, 1, 2.4*T, 1, '#8f949f'); for (const x of [82.4, 84.2]) px(x, .7, 3, 14, '#6d7484'); px(86, 1.8, 40, 20, '#23252b'); px(86.1, 1.7, 36, 16, '#2f6fb8'); words(g, 'BAGS', X(86.2), Y(1.05), '#fff', 34, 8);
   px(91, 3, 2, 60, '#6d7484'); each(0, 5, 1, i => px(91.1 + i*.25, 2.95 - i*.02, 5, 9 - i, i % 2 ? '#fff' : '#e8703a'));
 };
+/* The ship's name goes on after its side is painted. */
 /* Escalators: glass sides with a black hand rail, in front of the wall and behind the racers. */
-const last = PAINT.finish; PAINT.finish = (m, p, g, X, Y, px) => { last?.(m, p, g, X, Y, px); for (const [x, h, x2, h2, v] of m.ramps || []) { const a = X(x), n = X(x2) - a, y = i => Math.round(Y(h) - (Y(h) - Y(h2))*Math.max(0, Math.min(1, i/n)));
+const last = PAINT.finish; PAINT.finish = (m, p, g, X, Y, px) => { last?.(m, p, g, X, Y, px); if (m.theme === 'dock') words(g, 'NORTHERN GULL', X(23), Y(.95), '#e8f0f8', 150, 16); for (const [x, h, x2, h2, v, kind] of m.ramps || []) { const a = X(x), n = X(x2) - a, y = i => Math.round(Y(h) - (Y(h) - Y(h2))*Math.max(0, Math.min(1, i/n)));
   const lo = Math.max(Y(h), Y(h2));
+  if (kind === 'gang') { for (let i = 0; i < n; i++) { const t = y(i); p(a + i, t, 1, lo - t, '#33425a'); p(a + i, t, 1, 4, i % 9 ? '#c48d54' : '#8a5e36'); p(a + i, t, 1, 1, '#eac08a'); p(a + i, t + 4, 1, 2, O); if ((i + t) % 12 < 2 && t + 8 < lo) p(a + i, t + 8, 1, lo - t - 8, '#4c6080'); p(a + i, t - 15, 1, 2, '#e6eef6'); if (i % 24 < 2) p(a + i, t - 14, 1, 14, '#b4c2d4') } continue }
   if (!v) { for (let i = 0; i < n; i++) { const t = y(i), H = lo - t + 10; if (t < lo) g.drawImage(g.canvas, a + i, lo, 1, H, a + i, t, 1, H) } continue } // a plain slope is the ground itself, pushed up
-  for (let i = 0; i < n; i++) { p(a + i, y(i), 1, Y(h) - y(i) + 7, '#dedfe2'); p(a + i, y(i), 1, 5, '#c3c5ca') }
+  for (let i = 0; i < n; i++) { p(a + i, y(i), 1, Y(h) - y(i) + 7, { street: '#d9b890', moon: '#d3d8ec' }[m.theme] || '#dedfe2'); p(a + i, y(i), 1, 5, '#c3c5ca') }
   for (let i = -12; i < n + 16; i++) { const t = y(i) - 17; p(a + i, t, 1, 17, '#cfe8ee9c'); p(a + i, t, 1, 3, '#23252b'); p(a + i, t + 3, 1, 1, '#ffffff'); if (i % 26 === 0) p(a + i, t + 4, 1, 13, '#8fb4be') } for (const [i, d] of [[-13, 0], [n + 15, 0]]) { p(a + i, y(i) - 15, 2, 15, '#23252b') } } };
 })();
