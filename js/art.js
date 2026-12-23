@@ -128,7 +128,7 @@ function backdrop(m, p, g, X, Y, px) {
 }
 function marks(m, p, g, X, Y, px) { // lettering and paint that belongs to the solid things, wherever they stand
   for (const [x, h, w, d, k] of m.solids) {
-    if (k === 'road' && h > .5) for (const e of [0, w*T - 4]) { p(X(x) + e, Y(h) + 3, 4, h*T - 3, '#8f9098'); p(X(x) + e + (e ? 3 : 0), Y(h) + 3, 1, h*T - 3, '#c7c9d2') }
+    if (k === 'road' && h > .5 && !m.ramps) for (const e of [0, w*T - 4]) { p(X(x) + e, Y(h) + 3, 4, h*T - 3, '#8f9098'); p(X(x) + e + (e ? 3 : 0), Y(h) + 3, 1, h*T - 3, '#c7c9d2') }
     if (k === 'road') for (let i = 6; i < w - 4; i += 17) { px(x + i, -.42, 18, 3, '#33353e'); for (let j = 1; j < 18; j += 3) p(X(x + i) + j, Y(-.42), 1, 3, '#6b6e78') }
     if (k === 'cabin') { px(x + .3, h + .2, 22, 4, '#f2f2ee'); words(g, 'TAXI', X(x + .3) + 3, Y(h + .2) + 4, O, 16, 6) }
     if (k === 'dumpster') { px(x + .7, h - .35, 18, 9, '#e8dcc0'); words(g, 'BINS', X(x + .7) + 1, Y(h - .35) + 7, '#2c6530', 16, 8) }

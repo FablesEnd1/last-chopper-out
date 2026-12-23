@@ -5,7 +5,7 @@ const MOOD = {
   roofs:   { amb: '#e6c0c8', rays: '#ffb070', haze: '#ffc48a', disc: ['#fff0b8', .64, .47, 26], low: '#5d3a48' },
   train:   { amb: '#fff', rays: '#fff2c0', haze: '#e4f6f4', disc: ['#fff9d8', .2, .2, 12] },
   dock:    { amb: '#99a8cc', haze: '#7f90ae', rain: 1, low: '#2b3a58' },
-  airport: { amb: '#a3abd8', haze: '#5a568e', stars: 1, disc: ['#f4f0d8', .82, .2, 12], low: '#22264e' },
+  airport: { amb: '#fff', haze: '#d8f6fc', low: '#46b2dc' },
   snow:    { amb: '#9fb0e6', haze: '#8aa4d8', stars: 1, aurora: 1, snow: 1, low: '#3a4a7a' },
   fair:    { amb: '#cdaed6', haze: '#f0909c', stars: .5, low: '#4a2a56' },
   desert:  { amb: '#fff', rays: '#fff0b0', haze: '#ffdca0', disc: ['#fffbe0', .3, .24, 15], low: '#b8683c' },
@@ -22,7 +22,7 @@ const LAMPS = {
   roofs: [[22.7, 2, 2.6, '#ffcf8a'], [41.5, 5.6, 4, '#ffe9a0'], [58.6, .8, 3.4, '#ffd98a'], [3.2, 2.5, 2.6, '#ffc070'], [17, 1.8, 2.4, '#ffc070']],
   train: [[60.8, 1.4, 3.4, '#ff9a3e']],
   dock: [[3.6, 4.5, 5, '#ffd890', 1], [22.9, 4.5, 5, '#ffd890', 1], [43.6, 4.5, 5, '#ffd890', 1], [54, 4.5, 5, '#ffd890', 1], [23.9, 1, 2.8, '#ffb050'], [45.3, 1, 2.8, '#ffb050'], [54.9, 1, 2.6, '#ffb050'], [32.6, 8, 3, '#ffe3a0'], [38.5, 1, 3, '#ffe3a0'], [15, 1, 3, '#ffd890'], [20.4, 5, 3, '#a89060'], [59.4, .6, 3, '#8fffb0']],
-  airport: [[3.4, 5.7, 5.4, '#dfe9ff', 1], [9, 5.7, 5.4, '#dfe9ff', 1], [14.6, 5.7, 5.4, '#dfe9ff', 1], [3, 4.6, 3, '#ffcf6a'], [20.9, 6.4, 7, '#fff0c0', 1], [30, 3.4, 4.6, '#ffd890'], [41.1, 6.4, 7, '#fff0c0', 1], [49.5, 6.4, 7, '#fff0c0', 1], [53.6, 2, 4, '#8fb4ff'], [35, 1, 3, '#ffd890'], [60.8, 2, 4, '#ffcf6a'], [48, 8.4, 3, '#8fe0ff']],
+  airport: [],
   snow: [[9.7, 1.1, 3.2, '#ffb850'], [51, 2.2, 4, '#ffb850'], [58.9, .8, 3.4, '#ff8a6a'], [3.6, 1.2, 2.4, '#ffd8a0'], [33.6, 1.2, 2.4, '#ffd8a0'], [19, 1, 3, '#8fd8ff'], [41, 1, 3, '#8fd8ff']],
   fair: [[5, 5, 2.6, '#ffe27a'], [12.7, 5, 2.6, '#ffe27a'], [25.3, 5, 2.6, '#ffe27a'], [45.7, 5, 2.6, '#ffe27a'], [52.1, 5, 2.6, '#ffe27a'], [58.1, 5, 2.6, '#ffe27a'], [9.7, 1.8, 3.4, '#ffb0d0'], [27.7, 1, 2.6, '#ffe9a0'], [35, 4.9, 3, '#ffcf3f'], [48.9, .9, 2.6, '#ffe3a0'], [53.6, 1.8, 3, '#8fd8ff'], [41.6, 5.6, 3.4, '#ffcf3f'], [20, 2.4, 4, '#ff9ac0'], [61, .6, 4, '#ff8a8a'], [2.4, 1.4, 3, '#ffb0a0'], [30.9, .5, 2, '#8ad0ff']],
   desert: [[47.2, 1.8, 2.4, '#ffcf6a'], [20.6, 1.2, 2, '#ffd98a']],
@@ -56,7 +56,7 @@ const skies = {}; function sky(theme) {
   for (let y = 0; y < 200; y++) { const f = y/200*N, n = Math.floor(f), r = f - n; g.fillStyle = col(n/(N - 1)); g.fillRect(0, y, 480, 1); if (r > .55 && n < N - 1) { g.fillStyle = col((n + 1)/(N - 1)); for (let x = (y % 2)*2 + (r > .8 ? 0 : (y >> 1) % 2); x < 480; x += r > .8 ? 2 : 4) g.fillRect(x, y, 1, 1) } }
   if (m.stars) for (let i = 0; i < 150*m.stars; i++) { const x = Art.rn()*480, y = Art.rn()*Art.rn()*170; p(x, y, 1, 1, ['#ffffff', '#c9d8ff', '#ffe9c0'][i % 3]); if (i % 17 === 0) { p(x - 1, y, 3, 1, '#ffffff'); p(x, y - 1, 1, 3, '#ffffff') } }
   if (m.stars > 1) for (let i = 0; i < 500; i++) { const t = Art.rn(), x = t*480, y = 90 - t*70 + (Art.rn() + Art.rn() - 1)*34; p(x, y, 1, 1, Art.rn() < .5 ? '#5a5f96' : '#7a74a8') }
-  if (m.disc) { const [k, fx, fy, r] = m.disc, x = 480*fx, y = 200*fy; g.globalAlpha = .16; for (const e of [2.6, 1.9, 1.4]) { g.fillStyle = k; for (let j = -r*e; j < r*e; j++) { const w = Math.sqrt((r*e)**2 - j*j); g.fillRect(Math.round(x - w), Math.round(y + j), Math.round(w*2), 1) } } g.globalAlpha = 1; for (let j = -r; j < r; j++) { const w = Math.sqrt(r*r - j*j); p(x - w, y + j, w*2, 1, k) } if (theme === 'airport') { p(x - 5, y - 4, 4, 3, '#d8d0b0'); p(x + 2, y + 2, 5, 3, '#d8d0b0'); p(x - 3, y + 5, 3, 2, '#d8d0b0') } }
+  if (m.disc) { const [k, fx, fy, r] = m.disc, x = 480*fx, y = 200*fy; g.globalAlpha = .16; for (const e of [2.6, 1.9, 1.4]) { g.fillStyle = k; for (let j = -r*e; j < r*e; j++) { const w = Math.sqrt((r*e)**2 - j*j); g.fillRect(Math.round(x - w), Math.round(y + j), Math.round(w*2), 1) } } g.globalAlpha = 1; for (let j = -r; j < r; j++) { const w = Math.sqrt(r*r - j*j); p(x - w, y + j, w*2, 1, k) } }
   if (m.earth) { const x = 356, y = 52, r = 26; for (let j = -r; j < r; j++) { const w = Math.sqrt(r*r - j*j); p(x - w, y + j, w*2, 1, '#3f8fd8'); p(x - w, y + j, w*.5, 1, '#6ab4f0') } for (const [a, b, w, h] of [[-12, -16, 14, 6], [-16, -10, 20, 8], [-10, -2, 10, 9], [4, 4, 12, 9], [8, -12, 9, 7]]) p(x + a, y + b, w, h, '#4fae62'); for (const [a, b, w] of [[-20, -6, 16], [-4, 1, 20], [-16, 13, 18], [2, -19, 12]]) p(x + a, y + b, w, 2, '#ffffff'); for (let j = -r; j < r; j++) { const w = Math.sqrt(r*r - j*j); p(x + w*.35, y + j, w*.65, 1, '#0a0e2699') } }
   return skies[theme] = c;
 }

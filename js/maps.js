@@ -6,17 +6,18 @@
            or move: ['wheel', radius, seconds, place on the wheel 0-1] or ['swing', rope length, how far in radians, seconds]
    zips:   [x1, height1, x2, height2] a cable you grab in the air and slide down
    winds:  [left, right, bottom, top, push x, push up, seconds per cycle, seconds on]  A geyser only lifts racers who are still above the ledges, never someone who has already fallen in.
+   ramps:  [left, height there, right, height there, speed] a slope you can walk up, carrying you along if it has a speed (an escalator)
    rooms:  [left, right, floor, ceiling, sign, things on the back wall]
    posts:  where a harbour lamp stands; trees: where a jungle tree stands
    look:   [from, to, new place] pieces of the theme's painted backdrop, each set down with plenty of space round it; then, if needed, how far to lower it and the height to take it from */
 const MAPS = [
   // A cab, then the fish market (in through the front or up the bin and over), and the brick wall at the end of the block.
-  { name: 'Downtown', ride: 'truck', shout: 'Get to the truck!', len: 100.5, goal: 94, theme: 'street', snap: 28,
+  { name: 'Downtown', ramps: [[62.4, 0, 66, 1.6], [83, 1.6, 86.6, 0]], ride: 'truck', shout: 'Get to the truck!', len: 100.5, goal: 94, theme: 'street', snap: 28,
     solids: [[-3, 12, 3, 24, 'cream'], [0, 0, 50, 12, 'road'], [52.4, 0, 13.6, 12, 'road'], [66, 1.6, 17, 13.6, 'road'], [83, 0, 31.4, 12, 'road'], [17, .75, 3.9, .75, 'car'], [17.8, 1.35, 2, .6, 'cabin'],
-      [26.2, 1.3, 2.2, 1.3, 'dumpster'], [31, 4.2, 11, 1.4, 'mass'], [35.2, .85, 2.3, .85, 'counter'], [72.4, 3.7, 4.6, 2.1, 'mass']],
+      [26.2, 1.3, 2.2, 1.3, 'dumpster'], [31, 4.2, 11, 1.4, 'mass'], [35.2, .85, 2.3, .85, 'counter'], [72.4, 3.2, 4.6, 1.6, 'mass']],
     rooms: [[31, 42, 0, 2.8, 'FISH MARKET', ['shelf', 'cook', 'lamp', 'shelf']]],
     look: [[36.42, 37.35, 9], [36.42, 37.35, 23.6], [36.42, 37.35, 45], [33, 35.4, 50], [36.42, 37.35, 62], [36.42, 37.35, 88.6]],
-    guns: [[10, 0, 'pistol'], [18.8, 1.35, 'shotgun'], [39.6, 0, 'uzi'], [36.5, 4.2, 'rocket'], [47, 0, 'bat'], [60, 0, 'shield'], [74.7, 3.7, 'sniper'], [87.6, 0, 'blower']] },
+    guns: [[10, 0, 'pistol'], [18.8, 1.35, 'shotgun'], [39.6, 0, 'uzi'], [36.5, 4.2, 'rocket'], [47, 0, 'bat'], [60, 0, 'shield'], [74.7, 3.2, 'sniper'], [87.6, 0, 'blower']] },
 
   // Four wide roofs with alleys between them; one has a stair hut and a cable, one a winter garden.
   { name: 'Rooftops', ride: 'chopper', shout: 'Get to the chopper!', len: 100.4, goal: 95, theme: 'roofs', snap: 27,
@@ -41,21 +42,22 @@ const MAPS = [
     look: [[7.6, 22.05, 20.6], [53.2, 58.9, 89.8]], posts: [7, 41, 66, 82],
     guns: [[8, 0, 'hook'], [16.8, 1.2, 'pistol'], [30.4, -.2, 'bat'], [40, 0, 'uzi'], [51.8, 2.9, 'swap'], [56.6, 3.6, 'bomb'], [57.4, 0, 'medkit'], [67, 0, 'freeze'], [75.4, 2.4, 'rocket'], [87, 0, 'shield']] },
 
-  // Down the hall on the moving walkway, out through the glass, over the runway and through baggage reclaim.
-  { name: 'Night flight', ride: 'plane', shout: 'Get to the plane!', len: 104.4, goal: 97, theme: 'airport', snap: 20,
-    solids: [[-3, 9, 3, 21, 'tilewall'], [0, 1.2, 30, 13, 'tile'], [9, 1.55, 11, .35, 'walkway', { belt: 3.2 }], [0, 6.4, 30, .6, 'ceiling'], [29.8, 5.8, .2, 4.6, 'glass', { glass: 1, hp: 10 }],
-      [30, 0, 16, 12, 'apron'], [46.8, -.8, 2.4, .24, 'lift', { one: 1, move: [0, 2.6, 5, 0] }], [50, 0, 64, 12, 'apron'],
-      [57.4, 1.7, 1.6, 1.7, 'mass'], [61.6, 4.2, 11, 1.2, 'mass'], [64, .6, 6.2, .6, 'belt', { belt: 2.4 }], [79, .75, 2.4, .75, 'tug', { move: [4.4, 0, 7, 0] }], [80.7, 1.2, .55, .45, 'tugcab', { move: [4.4, 0, 7, 0] }]],
-    rooms: [[61.6, 72.6, 0, 3, 'BAGGAGE', ['screen', 'window', 'lamp', 'screen']]],
-    look: [[0, 19.9, 0], [12.8, 13.95, 5.1, 0, 3.95], [10, 19.8, 19.9], [22.3, 41.1, 30.6], [20.2, 21.7, 55], [20.2, 21.7, 76], [46.6, 57.6, 86]],
-    guns: [[7, 1.2, 'pistol'], [24.6, 1.2, 'shotgun'], [38, 0, 'uzi'], [47.8, 2.7, 'swap'], [55, 0, 'bat'], [71.4, 0, 'medkit'], [67, 4.2, 'rocket'], [76, 0, 'jetpack'], [90, 0, 'freeze']] },
+  // From the kerb through the big hall, up the escalator to the food court, up again to the roof terrace, over by the billboard and down to the plane.
+  { name: 'Airport', ride: 'plane', shout: 'Get to the plane!', len: 104.4, goal: 97, theme: 'airport', snap: 11,
+    ramps: [[26, 0, 32.6, 4.2, 1.5], [56, 4.2, 60.7, 7.2, 1.5]],
+    solids: [[-3, 5, 3, 17, 'plaster'], [0, 0, 40, 12, 'hall'], [16, .4, 5, .4, 'fount'], [17.8, 1.6, 1.4, 1.2, 'fount'],
+      [32.6, 4.2, 32, 16.2, 'hall'], [43.4, 4.6, 6.2, .4, 'fount'], [45, 5.4, 3, .8, 'fount'], [46, 6.8, 1, 1.4, 'fount'],
+      [60.7, 7.2, 8.3, 19.2, 'terrace'], [71.4, 5.2, 5.2, .2, 'gantry', { one: 1 }], [71.7, 8, 4.6, .2, 'boardtop', { one: 1 }],
+      [71, 0, 43.4, 12, 'tarmac'], [77.9, 1.1, 1.5, 1.1, 'bags'], [81, 4.4, 8.6, 1.2, 'roofw'], [84.4, 5.3, 1.7, .9, 'ac']],
+    look: [],
+    guns: [[6, 0, 'pistol'], [13, 0, 'bat'], [23.4, 0, 'uzi'], [37, 4.2, 'shotgun'], [46.5, 6.8, 'rocket'], [52.6, 4.2, 'medkit'], [64, 7.2, 'blower'], [74, 8, 'sniper'], [74, 5.2, 'freeze'], [75, 0, 'hook'], [87.6, 4.4, 'jetpack'], [92, 0, 'shield']] },
 
   // Open snow and a frozen pond, the chairlift over two crevasses, then the lodge on the hill.
-  { name: 'Ski lift', ride: 'balloon', shout: 'Get to the balloon!', len: 109, goal: 102, theme: 'snow', snap: 65,
+  { name: 'Ski lift', ramps: [[59.4, .6, 64.6, 3], [77, 3, 82.2, .6]], ride: 'balloon', shout: 'Get to the balloon!', len: 109, goal: 102, theme: 'snow', snap: 65,
     solids: [[-3, 6, 3, 18, 'cliff'], [0, 0, 26, 12, 'snow'], [15, .55, 1.9, .55, 'drift', { bounce: 9 }], [26, .6, 14, 12.6, 'snow'], [29, .62, 7.4, .2, 'ice', { ice: 1 }],
       [38.6, 2.2, 1.7, .16, 'chair', { one: 1, move: [13, 1.6, 11, 0] }], [38.6, 2.2, 1.7, .16, 'chair', { one: 1, move: [13, 1.6, 11, 5.5] }],
-      [42.2, 0, 7, 12, 'snow'], [50.2, .3, 3.2, .35, 'icebr', { crumble: 2.2 }], [54.6, .6, 7.4, 13, 'snow'], [62, 1.8, 2.6, 14, 'snow'], [64.6, 3, 12.4, 15, 'snow'],
-      [67, 7.1, 7.4, 1.1, 'mass'], [65.8, 5, 1.2, .2, 'loft', { one: 1 }], [77, 1.6, 2.8, 14, 'snow'], [79.8, .6, 30, 13, 'snow'], [108.6, 7, 14, 20, 'cliff']],
+      [42.2, 0, 7, 12, 'snow'], [50.2, .3, 3.2, .35, 'icebr', { crumble: 2.2 }], [54.6, .6, 10, 13, 'snow'], [64.6, 3, 12.4, 15, 'snow'],
+      [67, 7.1, 7.4, 1.1, 'mass'], [65.8, 5, 1.2, .2, 'loft', { one: 1 }], [77, .6, 32.8, 13, 'snow'], [108.6, 7, 14, 20, 'cliff']],
     rooms: [[67, 74.4, 3, 6, 'LODGE', ['window', 'fire', 'window']]],
     look: [[2.3, 5.2, 4.4], [62.95, 66, 18.6, .6], [26.9, 45, 36.9], [46, 48.9, 85], [56.2, 62.6, 97.4]],
     guns: [[9, 0, 'pistol'], [23, 0, 'shotgun'], [37.4, .6, 'freeze'], [45, 0, 'uzi'], [58, .6, 'bomb'], [73.2, 3, 'shield'], [70.8, 7.1, 'jetpack'], [84, .6, 'rocket'], [94, .6, 'bat']] },
@@ -79,7 +81,7 @@ const MAPS = [
     guns: [[8, 0, 'pistol'], [21, 0, 'banana'], [42, 0, 'uzi'], [56.6, 0, 'shield'], [54.4, 3.2, 'jetpack'], [65, 0, 'bat'], [80, 0, 'freeze'], [90, 0, 'glove']] },
 
   // A wagon, a mine cart over the canyon, then through the mine or over the mesa.
-  { name: 'Desert town', ride: 'ufo', shout: 'Jump in the beam!', len: 105, goal: 98, theme: 'desert', snap: 20,
+  { name: 'Desert town', ramps: [[88.4, 1.5, 92, 0]], ride: 'ufo', shout: 'Jump in the beam!', len: 105, goal: 98, theme: 'desert', snap: 20,
     solids: [[-3, 7, 3, 20, 'mesa'], [0, 0, 36, 12, 'sand'], [15.6, 1.05, 2.5, 1.05, 'wagon'], [36.4, .3, 3.6, .7, 'minecart', { move: [1.8, 0, 3.8, 0] }],
       [42.2, .3, 13.8, 12.3, 'sand'], [56, 0, 21.4, 12, 'sand'], [77.4, 1.5, 11, 13.5, 'sand'], [88.4, 0, 27.6, 12, 'sand'], [57.6, 1.8, 2.6, 1.8, 'rockd'], [63, 4.4, 12.4, 1.5, 'mass'], [105.4, 7, 14, 20, 'mesa']],
     rooms: [[63, 75.4, 0, 2.9, 'MINE', ['beam', 'lamp', 'beam', 'lamp', 'beam']]],
@@ -95,12 +97,12 @@ const MAPS = [
     guns: [[9, 0, 'pistol'], [21, 0, 'hook'], [34, 0, 'uzi'], [54.6, 0, 'shield'], [54.8, 5.8, 'sniper'], [66, 0, 'banana'], [80, 0, 'jetpack'], [90, 0, 'bat']] },
 
   // Over the moat on the moving bridge, through the great hall, over the outer wall.
-  { name: 'Castle', ride: 'dragon', shout: 'Get to the dragon!', len: 106.4, goal: 98, theme: 'castle', snap: 45,
+  { name: 'Castle', ramps: [[58.6, 0, 62, 1.5], [80, 1.5, 83.4, 0]], ride: 'dragon', shout: 'Get to the dragon!', len: 106.4, goal: 98, theme: 'castle', snap: 45,
     solids: [[-3, 7.6, 3, 20, 'keep'], [0, 0, 26, 12, 'cobble'], [15.4, 1.2, 2.2, 1.2, 'hayc'], [27.4, -.1, 3.4, .4, 'draw', { move: [1.8, 0, 5, 0] }], [33, 0, 29, 12, 'cobble'], [62, 1.5, 18, 13.5, 'cobble'], [80, 0, 35, 12, 'cobble'],
-      [46, 6.8, 11.4, 1.2, 'mass'], [47.4, 2.8, 3.6, .2, 'loft', { one: 1 }], [52.2, 3.4, 4, .2, 'loft', { one: 1 }], [69.6, 3.6, 3.4, 2.1, 'rampart']],
+      [46, 6.8, 11.4, 1.2, 'mass'], [47.4, 2.8, 3.6, .2, 'loft', { one: 1 }], [52.2, 3.4, 4, .2, 'loft', { one: 1 }], [69.6, 3.1, 3.4, 1.6, 'rampart']],
     rooms: [[46, 57.4, 0, 5.6, '', ['fire', 'banner', 'window', 'banner', 'fire']]],
     look: [[0, 12.05, 1], [52.8, 58.3, 92.2], [59, 78, 98.4]],
-    guns: [[8, 0, 'pistol'], [22, 0, 'hook'], [39, 0, 'shotgun'], [49, 2.8, 'bomb'], [54.4, 3.4, 'rocket'], [55.6, 0, 'medkit'], [65.6, 1.5, 'uzi'], [71.3, 3.6, 'glove'], [86, 0, 'freeze']] },
+    guns: [[8, 0, 'pistol'], [22, 0, 'hook'], [39, 0, 'shotgun'], [49, 2.8, 'bomb'], [54.4, 3.4, 'rocket'], [55.6, 0, 'medkit'], [65.6, 1.5, 'uzi'], [71.3, 3.1, 'glove'], [86, 0, 'freeze']] },
 
   // Two geysers over the lava, the laboratory, and one last crack in the floor.
   { name: 'Volcano lair', ride: 'drill', shout: 'Get to the drill!', len: 106, goal: 98, theme: 'lava', water: -1.5, snap: 47,
