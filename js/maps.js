@@ -12,11 +12,11 @@
 const MAPS = [
   // A cab, then the fish market (in through the front or up the bin and over), and the brick wall at the end of the block.
   { name: 'Downtown', ride: 'truck', shout: 'Get to the truck!', len: 100.5, goal: 94, theme: 'street', snap: 28,
-    solids: [[-3, 12, 3, 24, 'cream'], [0, 0, 50, 12, 'road'], [52.4, 0, 62, 12, 'road'], [17, .75, 3.9, .75, 'car'], [17.8, 1.35, 2, .6, 'cabin'],
-      [26.2, 1.3, 2.2, 1.3, 'dumpster'], [31, 4.2, 11, 1.4, 'mass'], [35.2, .85, 2.3, .85, 'counter'], [68, 2.5, 5, 2.5, 'mass']],
+    solids: [[-3, 12, 3, 24, 'cream'], [0, 0, 50, 12, 'road'], [52.4, 0, 13.6, 12, 'road'], [66, 1.6, 17, 13.6, 'road'], [83, 0, 31.4, 12, 'road'], [17, .75, 3.9, .75, 'car'], [17.8, 1.35, 2, .6, 'cabin'],
+      [26.2, 1.3, 2.2, 1.3, 'dumpster'], [31, 4.2, 11, 1.4, 'mass'], [35.2, .85, 2.3, .85, 'counter'], [72.4, 3.7, 4.6, 2.1, 'mass']],
     rooms: [[31, 42, 0, 2.8, 'FISH MARKET', ['shelf', 'cook', 'lamp', 'shelf']]],
-    look: [[36.42, 37.35, 9], [36.42, 37.35, 23.6], [36.42, 37.35, 45], [33, 35.4, 50], [36.42, 37.35, 62], [36.42, 37.35, 84]],
-    guns: [[10, 0, 'pistol'], [18.8, 1.35, 'shotgun'], [39.6, 0, 'uzi'], [36.5, 4.2, 'rocket'], [47, 0, 'bat'], [60, 0, 'shield'], [70.5, 2.5, 'sniper'], [82, 0, 'blower']] },
+    look: [[36.42, 37.35, 9], [36.42, 37.35, 23.6], [36.42, 37.35, 45], [33, 35.4, 50], [36.42, 37.35, 62], [36.42, 37.35, 88.6]],
+    guns: [[10, 0, 'pistol'], [18.8, 1.35, 'shotgun'], [39.6, 0, 'uzi'], [36.5, 4.2, 'rocket'], [47, 0, 'bat'], [60, 0, 'shield'], [74.7, 3.7, 'sniper'], [87.6, 0, 'blower']] },
 
   // Four wide roofs with alleys between them; one has a stair hut and a cable, one a winter garden.
   { name: 'Rooftops', ride: 'chopper', shout: 'Get to the chopper!', len: 100.4, goal: 95, theme: 'roofs', snap: 27,
@@ -81,26 +81,26 @@ const MAPS = [
   // A wagon, a mine cart over the canyon, then through the mine or over the mesa.
   { name: 'Desert town', ride: 'ufo', shout: 'Jump in the beam!', len: 105, goal: 98, theme: 'desert', snap: 20,
     solids: [[-3, 7, 3, 20, 'mesa'], [0, 0, 36, 12, 'sand'], [15.6, 1.05, 2.5, 1.05, 'wagon'], [36.4, .3, 3.6, .7, 'minecart', { move: [1.8, 0, 3.8, 0] }],
-      [42.2, .3, 13.8, 12.3, 'sand'], [56, 0, 60, 12, 'sand'], [57.6, 1.8, 2.6, 1.8, 'rockd'], [63, 4.4, 12.4, 1.5, 'mass'], [105.4, 7, 14, 20, 'mesa']],
+      [42.2, .3, 13.8, 12.3, 'sand'], [56, 0, 21.4, 12, 'sand'], [77.4, 1.5, 11, 13.5, 'sand'], [88.4, 0, 27.6, 12, 'sand'], [57.6, 1.8, 2.6, 1.8, 'rockd'], [63, 4.4, 12.4, 1.5, 'mass'], [105.4, 7, 14, 20, 'mesa']],
     rooms: [[63, 75.4, 0, 2.9, 'MINE', ['beam', 'lamp', 'beam', 'lamp', 'beam']]],
-    look: [[.6, 1.75, 5], [3.8, 5, 11], [19.4, 31.25, 22], [31, 38, 36, 0, .2], [3.8, 5, 50], [10, 11.1, 82], [52.8, 57.6, 88.4], [57.6, 63.3, 96.6]],
-    guns: [[9, 0, 'pistol'], [16.8, 1.05, 'banana'], [31, 0, 'glove'], [48.6, .3, 'shotgun'], [69, 0, 'medkit'], [69.4, 4.4, 'rocket'], [80, 0, 'uzi'], [86, 0, 'swap']] },
+    look: [[.6, 1.75, 5], [3.8, 5, 11], [19.4, 31.25, 22], [31, 38, 36, 0, .2], [3.8, 5, 50], [10, 11.1, 82], [52.8, 57.6, 90], [57.6, 63.3, 97.2]],
+    guns: [[9, 0, 'pistol'], [16.8, 1.05, 'banana'], [31, 0, 'glove'], [48.6, .3, 'shotgun'], [69, 0, 'medkit'], [69.4, 4.4, 'rocket'], [80.4, 1.5, 'uzi'], [86, 1.5, 'swap']] },
 
   // A vine over the river, the step temple with a passage under it, and one more stream.
   { name: 'Jungle temple', ride: 'elephant', shout: 'Get to the elephant!', len: 106, goal: 98, theme: 'jungle', snap: 47,
     solids: [[-3, 7, 3, 20, 'templew'], [0, 0, 24, 12, 'jung'], [13.6, 1.3, 2.3, 1.3, 'idol'], [25.75, 5.6, 2.4, .45, 'vine', { move: ['swing', 5.4, .33, 4.4] }], [29.9, 0, 43, 12, 'jung'],
       [43.7, 1.6, 2.4, 1.6, 'ruin'], [48.8, 4.4, 12, 1.5, 'mass'], [51, 5.8, 7.6, 1.4, 'mass'], [75.4, 0, 40, 12, 'jung']],
     rooms: [[48.8, 60.8, 0, 2.9, '', ['fire', 'carving', 'fire', 'carving', 'fire']]], trees: [6, 26.6, 40, 67, 88],
-    look: [[55.8, 58.4, 94.4], [60, 78, 99]],
+    look: [[55.8, 58.4, 94.4, 0, 4], [58.9, 78, 97.9]],
     guns: [[9, 0, 'pistol'], [21, 0, 'hook'], [34, 0, 'uzi'], [54.6, 0, 'shield'], [54.8, 5.8, 'sniper'], [66, 0, 'banana'], [80, 0, 'jetpack'], [90, 0, 'bat']] },
 
   // Over the moat on the moving bridge, through the great hall, over the outer wall.
   { name: 'Castle', ride: 'dragon', shout: 'Get to the dragon!', len: 106.4, goal: 98, theme: 'castle', snap: 45,
-    solids: [[-3, 7.6, 3, 20, 'keep'], [0, 0, 26, 12, 'cobble'], [15.4, 1.2, 2.2, 1.2, 'hayc'], [27.4, -.1, 3.4, .4, 'draw', { move: [1.8, 0, 5, 0] }], [33, 0, 82, 12, 'cobble'],
-      [46, 6.8, 11.4, 1.2, 'mass'], [47.4, 2.8, 3.6, .2, 'loft', { one: 1 }], [52.2, 3.4, 4, .2, 'loft', { one: 1 }], [73, 2.5, 3.4, 2.5, 'rampart']],
+    solids: [[-3, 7.6, 3, 20, 'keep'], [0, 0, 26, 12, 'cobble'], [15.4, 1.2, 2.2, 1.2, 'hayc'], [27.4, -.1, 3.4, .4, 'draw', { move: [1.8, 0, 5, 0] }], [33, 0, 29, 12, 'cobble'], [62, 1.5, 18, 13.5, 'cobble'], [80, 0, 35, 12, 'cobble'],
+      [46, 6.8, 11.4, 1.2, 'mass'], [47.4, 2.8, 3.6, .2, 'loft', { one: 1 }], [52.2, 3.4, 4, .2, 'loft', { one: 1 }], [69.6, 3.6, 3.4, 2.1, 'rampart']],
     rooms: [[46, 57.4, 0, 5.6, '', ['fire', 'banner', 'window', 'banner', 'fire']]],
     look: [[0, 12.05, 1], [52.8, 58.3, 92.2], [59, 78, 98.4]],
-    guns: [[8, 0, 'pistol'], [22, 0, 'hook'], [39, 0, 'shotgun'], [49, 2.8, 'bomb'], [54.4, 3.4, 'rocket'], [55.6, 0, 'medkit'], [66, 0, 'uzi'], [74.7, 2.5, 'glove'], [86, 0, 'freeze']] },
+    guns: [[8, 0, 'pistol'], [22, 0, 'hook'], [39, 0, 'shotgun'], [49, 2.8, 'bomb'], [54.4, 3.4, 'rocket'], [55.6, 0, 'medkit'], [65.6, 1.5, 'uzi'], [71.3, 3.6, 'glove'], [86, 0, 'freeze']] },
 
   // Two geysers over the lava, the laboratory, and one last crack in the floor.
   { name: 'Volcano lair', ride: 'drill', shout: 'Get to the drill!', len: 106, goal: 98, theme: 'lava', water: -1.5, snap: 47,

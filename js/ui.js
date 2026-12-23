@@ -10,7 +10,7 @@ document.body.classList.toggle('touch', touch);
 const size = n => Math.max(1, Math.round(n*(innerWidth > innerHeight ? Math.min(innerWidth/1280, innerHeight/720) : Math.min(innerWidth/620, innerHeight/900))));
 const show1 = (v, s) => { const c = document.createElement('canvas'); c.width = v.width; c.height = v.height; c.getContext('2d').drawImage(v, 0, 0); c.style.width = v.width*s + 'px'; c.style.height = v.height*s + 'px'; c.setAttribute('aria-hidden', 'true'); return c };
 const ptr = show1(Art.GUN.pistol[1], 1); ptr.id = 'ptr';
-const aimAt = b => { const s = size(5), im = Art.GUN.pistol[1]; ptr.style.width = im.width*s + 'px'; ptr.style.height = im.height*s + 'px'; if (b && b.tagName === 'BUTTON' && !b.matches('.x,.arrow,#pb,#touch button')) b.append(ptr); else ptr.remove() };
+const aimAt = b => { const s = size(5), im = Art.GUN.pistol[1]; ptr.style.width = im.width*s + 'px'; ptr.style.height = im.height*s + 'px'; if (b && b.tagName === 'BUTTON' && !b.matches('.x,.arrow,#pb,#touch button,#how button')) b.append(ptr); else ptr.remove() };
 function paint(el) {
   const d = el.dataset, t = d.t || ''; let s = size(d.v !== undefined && innerWidth < innerHeight ? 3 : +d.s || 3); const v = d.b ? Type.button(t, d.b, { w: 44 }) : Type.word(t, d.c || 'white', +d.e || 1), val = d.v ? Type.word(d.v, 'yellow', 1) : null; while (s > 1 && (v.width + (val ? val.width + 6 : 0))*s > innerWidth*.96) s--;
   el.replaceChildren(...(t ? [show1(v, s)] : []), ...(val ? [show1(val, s)] : [])); const full = t + (d.v ? ': ' + d.v : ''); if (el.tagName === 'BUTTON') { if (t.length > 1) el.setAttribute('aria-label', full) } else { el.setAttribute('role', el.tagName === 'H2' ? 'heading' : 'text'); el.setAttribute('aria-label', full) } if (document.activeElement === el) aimAt(el);
@@ -21,7 +21,7 @@ function fixed() { // the pieces that are not words: the way back, the big play 
   const px = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f((x, y, a, b, k) => { const q = c.getContext('2d'); q.fillStyle = k; q.fillRect(x, y, a, b) }); return c };
   for (const b of document.querySelectorAll('.x')) { b.setAttribute('aria-label', 'Back'); b.replaceChildren(show1(Type.button('x', 'red', { w: 21 }), size(3))) }
   const tri = px(30, 40, p => { for (const [e, k] of [[3, '#fff'], [2, Type.INK], [0, '#5be04a']]) for (let j = -e; j < 32 + e; j++) { const w = 24 - Math.abs(j - 15.5)*1.5; if (w + e*1.6 > 0) p(4 - e, 4 + j, Math.round(Math.max(1, w + e*2.4)), 1, k === '#5be04a' && j > 19 ? '#37a838' : k) } }); $('play').replaceChildren(show1(tri, size(3.4))); if (document.activeElement === $('play')) aimAt($('play'));
-  const s = Math.max(1, Math.round(Math.min(innerWidth/420, 2))); $('pb').replaceChildren(show1(px(14, 16, p => { for (const x of [0, 8]) { p(x, 0, 6, 16, Type.INK); p(x + 1, 1, 4, 14, '#fff') } }), s));
+  const s = Math.max(1, Math.round(Math.min(innerWidth/420, innerHeight/235, 3))); $('pb').replaceChildren(show1(px(14, 16, p => { for (const x of [0, 8]) { p(x, 0, 6, 16, Type.INK); p(x + 1, 1, 4, 14, '#fff') } }), s));
   for (const p of [0, 1]) { const v = Type.keys([[p ? 'IO' : 'WE', 'Lean and leap'], [p ? 'P' : 'R', 'Weapon']], p ? 'blue' : 'red'); $('k' + p).replaceChildren(show1(v, Math.min(size(2), Math.max(1, Math.floor(innerWidth*(players > 1 ? .48 : .96)/v.width))))); $('k' + p).setAttribute('aria-label', p ? 'I and O lean and leap, P weapon' : 'W and E lean and leap, R weapon'); $('k' + p).setAttribute('role', 'text') }
 }
 addEventListener('resize', () => { letters(); if (S.mode && screen === 'results') stand() }); addEventListener('focusin', e => aimAt(e.target)); addEventListener('focusout', () => ptr.remove());
@@ -52,7 +52,7 @@ const ROWS = {
 function rows() { for (const id in ROWS) { $(id).dataset.v = ROWS[id][0](); paint($(id)) } }
 for (const id in ROWS) $(id).onclick = () => { ROWS[id][1](); rows(); keep(); blip() };
 const keep = () => Save.put({ duel, trial, pick, skill, place, needs, players, twists: S.twists });
-const back = () => { blip('swish', .5); if (screen === 'settings') show(from, from === 'title' ? 'set' : 'pset'); else if (screen === 'modes') home(); else if (screen === 'maps') modes(); else if (screen === 'lineup') duel ? modes() : maps(); else if (screen === 'paused') pause(); else if (screen === 'results' && quiet < performance.now()) home() };
+const back = () => { blip('swish', .5); if (screen === 'settings') show(from, from === 'title' ? 'set' : 'pset'); else if (screen === 'modes' || screen === 'how') home(); else if (screen === 'maps') modes(); else if (screen === 'lineup') duel ? modes() : maps(); else if (screen === 'paused') pause(); else if (screen === 'results' && quiet < performance.now()) home() };
 for (const b of document.querySelectorAll('.x')) b.onclick = back;
 function home() { S.mode = 0; paused = false; music(); show('title') }
 
@@ -83,8 +83,20 @@ go('go', () => begin(players));
 function begin(h, score, n) {
   if (!score) next = Save.d.at ?? next; /* carry on after the last map seen, even after quitting or closing the page */
   S.mode = h; paused = false; S.duel = duel; S.trial = trial; S.need = trial ? 1 : needs[duel ? 1 : 0]; S.from = n ? S.from : Math.random()*ARENAS.length | 0; keep(); show(''); hold = slow = 0;
-  S.order = place < 0 ? MAPS.map((_, i) => (i + next) % MAPS.length) : [place]; Sim.start(h, trial ? 0 : h === 1 && !skill || duel && !skill ? 1 : skill, score, n); music();
+  S.order = place < 0 ? MAPS.map((_, i) => (i + next) % MAPS.length) : [place]; Sim.start(h, trial ? 0 : h === 1 && !skill || duel && !skill ? 1 : skill, score, n); music(); const id = trial ? 't' : h + (duel ? 'd' : 'r'); if (!score && !touch && !met[id] && !window.noCard) { met[id] = 1; how() }
 }
+/* ---------- the card before the first race: what the keys do and how to win ---------- */
+const met = {}; let set2 = [0, 0];
+function how() { // the race waits behind it until everybody has pressed their weapon key
+  paused = true; set2 = [0, 0]; const n = S.humans, pic = (p, k) => { const v = document.createElement('canvas'); v.width = 56; v.height = 54; const x = v.getContext('2d'); x.imageSmoothingEnabled = false; x.translate(28, k === 1 ? 26 : 50); if (k < 2) x.rotate(k ? .75 : .5); drawCrook(x, pick[p], -10, k === 1 ? 24 : 0, 1, k === 2 ? { pose: 'aim', gun: 'pistol' } : { kick: k ? .3 : 0 }); if (k === 1) { x.fillStyle = '#fff'; for (const [a, b, h] of [[-9, 27, 7], [-2, 29, 9], [5, 27, 7]]) x.fillRect(a, b, 2, h) } return v };
+  $('hows').replaceChildren(...[...Array(n).keys()].map(p => { const box = document.createElement('div'), col = p ? 'blue' : 'red', s = size(n > 1 ? 2 : 3), key = t => show1(Type.button(t, col, { w: t.length > 1 ? 40 : 18 }), s), K = p ? ['I', 'O', 'P'] : ['W', 'E', 'R'], cell = (...a) => { const e = document.createElement('span'); e.append(...a); return e };
+    const b = document.createElement('button'); b.id = 'rd' + p; b.onclick = () => set(p); box.append(...[0, 1, 2].map(k => show1(pic(p, k), size(n > 1 ? 2 : 3))), cell(key(K[0]), key(K[1])), cell(key(K[0]), key(K[1])), cell(key(K[2])), ...['Hold to lean', 'Let go to leap', 'Tap for weapon'].map(t => show1(Type.word(t, 'white', 1), size(2))), b); return box }));
+  const need = S.need, lines = trial ? ['Get to the ' + RIDES[S.map.ride].replace('!', '') + ' as fast as you can'] : duel ? ['Knock the other one off', 'First to ' + need + ' wins'] : ['Get to the getaway to score', 'First to ' + need + (need > 1 ? ' getaways' : ' getaway') + ' wins. No winning on a tie'];
+  $('goal').replaceChildren(...lines.map((t, i) => { const v = Type.word(t, i ? 'white' : 'yellow', 1); return show1(v, Math.max(1, Math.min(size(3), Math.floor(innerWidth*.96/v.width)))) })); $('how').setAttribute('aria-label', 'Hold a lean key to lean, let go to leap, tap the weapon key to shoot. ' + lines.join('. ')); sets(); show('how');
+}
+function sets() { for (let p = 0; p < S.humans; p++) { const b = $('rd' + p); b.replaceChildren(show1(Type.button(set2[p] ? 'Ready!' : `Press ${p ? 'P' : 'R'} to start`, set2[p] ? 'green' : p ? 'blue' : 'red', { white: set2[p], w: 60 }), size(3))); b.setAttribute('aria-label', set2[p] ? 'Ready' : `Player ${p + 1}, press ${p ? 'P' : 'R'} to start`) } }
+function set(p) { if (screen !== 'how' || p >= S.humans || set2[p]) return; set2[p] = 1; sets(); blip('get', .7); if (set2.slice(0, S.humans).every(Boolean)) setTimeout(() => { if (screen !== 'how') return; for (const k in Sim.keys) Sim.keys[k] = 0; for (const r of S.R) r.fHeld = 1; paused = false; wipe = calm ? 0 : 1; show(''); music() }, 350) }
+
 function pause() {
   if (!S.mode || S.phase === 'done') return; paused = !paused; late.clear(); for (const k in Sim.keys) Sim.keys[k] = 0;
   if (paused) { $('redo').hidden = !trial; write('pinfo', trial ? S.map.name : `${S.map.name}, round ${S.n + 1}, first to ${S.need}`); show('paused') } else show(''); music();
@@ -104,6 +116,7 @@ $('again').onclick = calmDown(() => begin(S.humans)); $('change').onclick = calm
 /* ---------- keys ---------- */
 function menuKey(e) {
   const k = KEY[e.code], enter = e.code === 'Enter' || e.code === 'Space', repeat = e.repeat; if (e.code === 'Escape' || e.code === 'Backspace') { e.preventDefault(); if (!repeat) back(); return } if (e.code === 'KeyM' && !repeat) return $('mb').click();
+  if (screen === 'how') { e.preventDefault(); if (repeat) return; if (enter) { for (let p = 0; p < S.humans; p++) set(p) } else if (k && (S.humans < 2 || k[1] === 'F')) set(S.humans < 2 ? 0 : +k[0]); return }
   if (screen === 'lineup' && k && !enter) { e.preventDefault(); const p = players > 1 ? +k[0] : 0; if (e.code === 'ArrowUp') return; if (k[1] === 'F') { if (!repeat) lock(p) } else move(p, k[1] === 'L' ? -1 : 1); return }
   if (screen === 'maps' && k && !enter) { e.preventDefault(); if (e.code === 'ArrowUp') return; if (k[1] === 'F') { if (!repeat) $('mgo').click() } else turn(k[1] === 'L' ? -1 : 1); return }
   if (enter && !$(screen).contains(document.activeElement)) { e.preventDefault(); if (!repeat) $(screen).querySelector('[data-first],button:not(.x)').click(); return }
