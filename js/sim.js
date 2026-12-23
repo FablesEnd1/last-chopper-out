@@ -89,17 +89,17 @@ function leap(r, d) {
   // Straight off the back of another leap, the same way: you are still leaning, so it always throws you forward again, never just up.
   if (!r.bot && d === Math.sign(r.hop || 0) && Math.abs(r.hop) > .15 && S.clock - (r.landed ?? -9) < .55) r.lean = d*Math.max(r.lean*d, .36, Math.abs(r.hop)*.88);
   // Hammering the key gets you nowhere: with no time to lean into it you only bob up and down. One good press for each landing is never touched by this.
-  r.taps = (r.taps || []).filter(t => S.clock - t < 1.05); const mash = r.taps.length; if (mash > 2) r.lean = d*Math.min(r.lean*d, mash > 3 ? .1 : .26); else if (!r.bot && r.bump === d && S.clock - r.bumpT < 3.5) r.lean = d*Math.min(r.lean*d, .27); r.bump = 0; r.hop = r.lean; // the leap after bumping into a wall goes high enough to clear it
+  r.taps = (r.taps || []).filter(t => S.clock - t < 1.05); const mash = r.lean*d > .6 ? 0 : r.taps.length; /* tipped well over it is another matter: quick taps then send you skimming along the ground */ if (mash > 2) r.lean = d*Math.min(r.lean*d, mash > 3 ? .1 : .26); else if (!r.bot && r.bump === d && S.clock - r.bumpT < 3.5) r.lean = d*Math.min(r.lean*d, .27); r.bump = 0; r.hop = r.lean; // the leap after bumping into a wall goes high enough to clear it
   r.lean = clamp(r.lean, -1.2, 1.2); let [vx, vy] = toward(r.lean); const h = Math.abs(r.lean); if (r.base) { vx += r.base.vx; vy += Math.min(0, r.base.vy) } if (r.zip) { r.zip = null; r.zipT = .45 }
   for (const b of [r.leg, r.top]) { b.setLinearVelocity(V(vx, vy)); b.setAngularVelocity(0) } r.touch = 0; r.lock = .12; r.w = 0; r.was0 = 0; r.face = d; r.squash = -.13; r.fly = 1; r.carry = vx; r.carryT = .75; r.stood = r.y; snd(h > .5 ? 'jump2' : 'jump', r.x, .5); ev('dust', r.x, r.y, 3 + Math.round(h*5)); S.tot[r.i].leap++;
 }
-const toward = a => [Math.sin(a)*JUMP.v*1.07, -Math.cos(a)*JUMP.v], tip = t => t*(JUMP.w0 + JUMP.w1*t/2); // the push for a lean, and how far a key held for t seconds tips you
-const aim = (d, h, from = 0) => toward(clamp(from + d*tip(h*JUMP.full), -JUMP.max, JUMP.max));
+const toward = a => [Math.sin(a)*JUMP.v*(1.07 + Math.max(0, Math.abs(a) - .7)*.45), -Math.cos(a)*JUMP.v], tip = t => t*(JUMP.w0 + JUMP.w1*t/2); // the push for a lean, and how far a key held for t seconds tips you
+const aim = (d, h, from = 0) => { const t = h*JUMP.full, back = from*d < 0 ? Math.abs(from)/3 : 0; return toward(back > t ? from + d*3*t : clamp((back ? 0 : from) + d*tip(t - back), -JUMP.max, JUMP.max)) };
 function tilt(r, d, live) { // r.lean is the angle the body is held at, in radians from upright, and r.w is how fast that is changing
   const on = r.touch > 0; if (r.ice > 0) { r.lean = 0; r.w = 0; return } if (r.trip > 0) { r.lean = clamp(norm(r.a), -1.4, 1.4); r.w = 0; return }
   if (!on) { r.fall = 0; if (r.was0 === 0) r.w = -r.lean*.35; if (d && live && r.fly) { r.w = r.lean*d > .75 ? 0 : d*Math.min(2.2, Math.max(.3, r.w*d + 4*DT)); r.lean += r.w*DT } else { r.w += (-r.lean*1.75 - r.w*.8)*DT; r.lean += r.w*DT } r.was0 = r.air; r.wd = 0; r.gone = Math.abs(r.vx) > Math.abs(r.gone || 0) ? r.vx : r.gone + (r.vx - r.gone)*DT*8; return } // in the air: the lean stays and only slowly comes up; a key held in the air already tips you for the next jump
   if (r.was0 > .12) r.landed = S.clock; if (r.was0 > .25) { const v = (r.gone || 0) - (r.base ? r.base.vx : 0); r.w = clamp(v*.47, -3.6, 3.6)*(floor(r.x + Math.sign(v)*.9, r.y, Math.sign(v)) ? 1 : .4); /* at the lip of a ledge you catch yourself */ if (Math.abs(v) > 1) { r.fall = Math.sign(v); r.lie = .14 } } r.was0 = 0; // landing: the feet stop and the rest keeps going, nearly flat on the face
-  if (d) r.fall = 0; if (d && live) { if (r.wd !== d) { r.wd = d; r.w = d*Math.max(JUMP.w0, Math.min(1.5, r.w*d)) } r.w += d*JUMP.w1*DT; if (r.lean*d < 0 && r.w*d < 3) r.w = d*3; const to = r.lean + r.w*DT; if (r.lean*d > JUMP.max) { r.lean -= d*2*DT; r.w = 0 } else if (to*d > JUMP.max) { r.lean = d*JUMP.max; r.w = 0 } else r.lean = to }
+  if (d) r.fall = 0; if (d && live) { if (r.wd !== d) { r.wd = d; r.w = d*Math.max(JUMP.w0, Math.min(1.5, r.w*d)) } r.w += d*JUMP.w1*DT; let to = r.lean + r.w*DT; if (r.lean*d < 0) { r.w = d*3; to = r.lean + r.w*DT; if (to*d >= 0) r.w = d*JUMP.w0 } /* leaning the wrong way: straighten up fast, then tip as if from upright */ if (r.lean*d > JUMP.max) { r.lean -= d*2*DT; r.w = 0 } else if (to*d > JUMP.max) { r.lean = d*JUMP.max; r.w = 0 } else r.lean = to }
   else if (r.fall) { // the feet have stopped: the rest tips over slowly, lies there a moment, then gets up faster and faster. A tap on the way throws you on at the angle you have tipped to
     const f = r.fall; r.wd = 0; if (r.w*f > 0) { r.w -= f*2.5*DT; r.lean += r.w*DT; if (r.lean*f > 1.42) { r.lean = f*1.42; r.w = 0 } } else if (r.lean*f > 1 && (r.lie -= DT) > 0) r.w = 0; else { r.w -= (r.lean*4.3 + f*1.3)*DT; r.lean += r.w*DT; if (r.lean*f <= 0) { r.fall = 0; r.w *= .3 } }
   }
@@ -285,8 +285,17 @@ function think(r) {
     if (!best && !easy) { const inw = r.x < (e0 + e1)/2 ? 1 : -1; if (r.lean*inw < .05 && (b.held = (b.held || 0) + 1) < 12) { b.wait = .1; return } } b.held = 0; // no safe landing from this lean: stand up first
     const c = best || { d: r.x < (e0 + e1)/2 ? 1 : -1, k: .2 }; b.hold = Math.max(.03, (c.k + rnd(1, -1)*(hard ? .03 : easy ? .16 : .09))*JUMP.full); set(c.d > 0 ? 'R' : 'L', 1); return
   }
+  const m = S.map, up = (m.way || []).find(q => r.x > q.x0 && r.x < q.x1 && -r.y < q.top - .3);
+  if (easy && b.wait > .45) b.wait = up ? .45 : Math.min(b.wait, .8);
+  // tipped flat with a long clear run ahead: skim along it, as a player would
+  if (!easy && !up && b.hold <= 0 && r.touch > 0 && r.lean > .8 && (b.wait -= DT) <= 0) { const on = solids.find(s => r.x > s.x && r.x < s.x + s.w && Math.abs(s.y - r.y) < .2);
+    if (on && !on.move && on.x + on.w - r.x > 7 && r.x < m.goal - 6 && !(m.way || []).some(q => q.x0 > r.x - 1 && q.x0 < r.x + 4) && !solids.some(s => s !== on && !s.one && s.x > r.x && s.x < r.x + 6 && s.y < r.y - .2 && s.y + s.h > r.y - 2)) { b.hold = hard ? .04 : rnd(.1, .05); set('R', 1); return } }
   if (b.hold > 0 || r.touch <= 0 || Math.abs(r.a) > 1.1 || (b.wait -= DT) > 0) return;
-  const m = S.map;
+  if (up) { // at the foot of a climb: the next step up is what counts, even if it is behind you
+    const [tx, th] = up.go.find(q => q[1] > -r.y + .4) || up.go.at(-1); if (Math.abs(r.lean) > .15 && (b.held = (b.held || 0) + 1) < 14) { b.wait = .08; return } b.held = 0; let best = null;
+    for (const d of [1, -1]) for (let k = 0; k <= 1; k += .05) { const f = fly(r.x, r.y, d, k, r.base, r.lean); if (!f) continue; const v = -Math.abs(f.x - tx) - Math.abs(-f.y - th)*3 + rnd(.4); if (!best || v > best.v) best = { v, d, k } }
+    const c = best || { d: tx > r.x ? 1 : -1, k: .3 }; b.hold = Math.max(.03, (c.k + rnd(1, -1)*(hard ? .02 : easy ? .06 : .04))*JUMP.full); set(c.d > 0 ? 'R' : 'L', 1); return
+  }
   if (Math.abs(r.x - b.x) < .5) b.stuck++; else b.stuck = 0; b.x = r.x; let best = null;
   for (const d of [1, -1]) for (let k = 0; k <= 1; k += .1) { const f = fly(r.x, r.y, d, k, r.base, r.lean); if (!f) continue; if (f.s.kind === 'ceiling') continue; const edge = Math.min(f.x - f.s.x, f.s.x + f.s.w - f.x); let v = f.x - f.y*.35 - (edge < .2 ? .8 : 0) - k*.2 + rnd(.5); if (['chopper', 'balloon', 'ufo'].includes(m.ride) && r.x > m.goal - 3) v = f.x > r.x + 15 ? 20 : -Math.abs(f.x - m.goal - S.ride.ox)*2 + k*1.4; else if (!r.gun) for (const g of S.guns) if (g.t <= 0 && Math.abs(g.x - f.x) < .6 && Math.abs(g.y + .75 - f.y) < .6) v += 1; if (b.stuck > 2) v = f.x*.25 + rnd(5); if (!best || v > best.v) best = { v, d, k, f: [f.x, f.y, f.s.kind] } }
   if (Math.abs(r.lean) > .3) { // still tipped over: if a jump from upright would be a good deal better, or this one has nowhere to land, get up first
