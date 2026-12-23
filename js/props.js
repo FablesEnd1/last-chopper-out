@@ -48,3 +48,5 @@ const LITTER = {
   'Pirate cove': [[5.4, 0, 'ball'], [11, 0, 'cooler'], [15, 0, 'chest'], [31, .6, 'barrel'], [35.6, .6, 'bucket'], [46.6, .6, 'barrel'], [55, 0, 'coconut'], [66, 0, 'barrel'], [70, 0, 'barrel'], [80, 0, 'chest'], [86, 0, 'coconut'], [92, 0, 'ball']],
   'Haunted manor': [[7, 0, 'pumpkin'], [12, 0, 'pumpkin'], [19.4, 0, 'bucket'], [30.6, .2, 'chair'], [37, .2, 'vase'], [52, 0, 'pumpkin'], [60, 0, 'pumpkin', 'pumpkin'], [67, .3, 'bookp', 'bookp'], [71.6, .3, 'chair'], [82, 0, 'pumpkin'], [90, 0, 'crook']]
 };
+// Only a few loose things on each map, one at a time: the ground should be clear to run on.
+for (const k in LITTER) LITTER[k] = LITTER[k].filter((q, i) => q[2] === 'crook' || i % 2 === 0).map(q => q.slice(0, 3));
