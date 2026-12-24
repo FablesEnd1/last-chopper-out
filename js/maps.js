@@ -16,11 +16,11 @@ const MAPS = [
   // Past the shops, up the escalator into the toy shop, out over the building site on the crane, then the last block.
   { name: 'Downtown', ramps: [[22, 0, 28.6, 4.2, 1.5]], ride: 'truck', shout: 'Get to the truck!', len: 100.5, goal: 94, theme: 'street', snap: 19, snapH: 9,
     solids: [[-3, 12, 3, 24, 'cream'], [0, 0, 40, 12, 'road'], [10.4, .75, 3.9, .75, 'car'], [11.2, 1.35, 2, .6, 'cabin'], [28.6, 4.2, 30, 16.2, 'store'],
-      [55.2, 7.2, 8.8, 19.2, 'deck2'], [55.2, 10.9, 1.6, 3.7, 'shopw'], [52.4, 6.2, 2.8, .25, 'toyshelf', { one: 1, wall: 1 }], [48.8, 8.4, 3.2, .25, 'toyshelf', { one: 1, leg: 4.2 }], [65, 7, 3, .3, 'girder', { one: 1, move: [1.2, .9, 5, 0] }],
+      [55.2, 7.2, 8.8, 19.2, 'deck2'], [55.2, 10.9, 1.6, 3.7, 'shopw'], [47.9, 6.7, 3.4, .3, 'toyplane', { one: 1, move: [2.4, 1.5, 5.2, 0] }], [65, 7, 3, .3, 'girder', { one: 1, move: [1.2, .9, 5, 0] }],
       [66, 0, 48.4, 12, 'road'], [70, 4.8, 6, .25, 'planks', { one: 1 }], [70, 7.7, 6, .25, 'planks', { one: 1 }], [80.4, 1.3, 4.2, 1.3, 'sitehut'], [84.6, 4, 2.2, 4, 'crates']],
     look: [[36.42, 37.35, 9.4], [36.42, 37.35, 91.6]],
-    climbs: [[45, 55.2, 10.9, [[53.8, 6.2], [50.9, 8.4], [56, 10.9]]], [76.5, 84.6, 4, [[82, 1.3], [85.7, 4]]]],
-    guns: [[12.2, 1.35, 'pistol'], [35.2, 4.2, 'glove'], [50.4, 8.4, 'shotgun'], [59.6, 7.2, 'hook'], [73, 7.7, 'sniper'], [82.5, 1.3, 'freeze']] },
+    climbs: [[45, 55.2, 10.9, [[49.3, 5.4, 'ride'], [56, 10.9]]], [76.5, 84.6, 4, [[82, 1.3], [85.7, 4]]]],
+    guns: [[12.2, 1.35, 'pistol'], [35.2, 4.2, 'glove'], [42, 4.2, 'shotgun'], [59.6, 7.2, 'hook'], [73, 7.7, 'sniper'], [82.5, 1.3, 'freeze']] },
 
   // Four wide roofs with alleys between them; one has a stair hut and a cable, one a winter garden.
   { name: 'Rooftops', ride: 'chopper', shout: 'Get to the chopper!', len: 100.4, goal: 95, theme: 'roofs', snap: 24, snapH: 7.6,
@@ -51,13 +51,13 @@ const MAPS = [
 
   // From the kerb through the big hall, up the escalator to the food court, up again to the roof terrace, over by the billboard and down to the plane.
   { name: 'Airport', ride: 'plane', shout: 'Get to the plane!', len: 104.4, goal: 97, theme: 'airport', snap: 36, snapH: 9,
-    ramps: [[26, 0, 32.6, 4.2, 1.5], [56, 4.2, 60.7, 7.2, 1.5]],
+    ramps: [[26, 0, 32.6, 4.2, 1.5], [55.4, 4.2, 60.7, 7.2, -2.6]],
     solids: [[-3, 5, 3, 17, 'plaster'], [0, 0, 40, 12, 'hall'], [16, .4, 5, .4, 'fount'], [17.8, 1.6, 1.4, 1.2, 'fount'],
-      [32.6, 4.2, 32, 16.2, 'hall'], [37.6, 5.8, 1.5, 1.6, 'bags'], [40, 8.4, 5, .2, 'awn', { one: 1, c: 0 }], [45.8, 8.4, 5, .2, 'awn', { one: 1, c: 1 }], [54.4, 10.2, 1.6, 6, 'passp'], 
+      [32.6, 4.2, 32, 16.2, 'hall'], [37.6, 5.8, 1.5, 1.6, 'bags'], [40, 8.4, 5, .2, 'awn', { one: 1, c: 0 }], [45.8, 8.4, 5, .2, 'awn', { one: 1, c: 1 }],
       [60.7, 7.2, 8.3, 19.2, 'terrace'], [71.4, 5.2, 5.2, .2, 'gantry', { one: 1 }], [71.7, 8, 4.6, .2, 'boardtop', { one: 1 }],
       [71, 0, 43.4, 12, 'tarmac'], [77.9, 1.1, 1.5, 1.1, 'bags'], [81, 4.4, 8.6, 1.2, 'roofw'], [84.4, 5.3, 1.7, .9, 'ac']],
     look: [],
-    climbs: [[34, 54.4, 10.2, [[38.3, 5.8], [49.4, 8.4, 'over'], [55.2, 10.2]]]],
+    climbs: [],
     guns: [[18.5, 1.6, 'pistol'], [38.3, 5.8, 'glove'], [48.4, 4.2, 'medkit'], [48.4, 8.4, 'shotgun'], [66, 7.2, 'blower'], [74, 8, 'sniper'], [85, 0, 'uzi'], [87.6, 4.4, 'freeze']] },
 
   // Open snow and a frozen pond, the chairlift over two crevasses, then the lodge on the hill.

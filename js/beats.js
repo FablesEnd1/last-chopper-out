@@ -80,4 +80,8 @@ PAINT.boards = (m, p, X, Y) => { for (const [x, h, way] of m.signs || []) { cons
 /* ---------- legs: a platform that belongs to nothing else stands on its own ---------- */
 const LEGS = { planks: ['#7d5a3a', '#b98a58'], panelM: ['#6d7494', '#a9b1da'], loft: ['#5d3c22', '#8a5e36'], gantry: ['#6d7484', '#aab2c0'], gear: 0, books: 0 };
 PAINT.legs = (m, p, X, Y) => { if (m.duel) return; for (const [x, h, w, d, k, o] of m.solids) { const c = LEGS[k]; if (!c || !o?.one || o.move) continue; for (const q of [x + .15, x + w - .4]) { const under = Math.max(-9, ...m.solids.filter(s => !s[5]?.move && s[4] !== k && q >= s[0] && q <= s[0] + s[2] && s[1] < h).map(s => s[1])); if (under > -9) { p(X(q), Y(h) + 5, 5, Y(under) - Y(h) - 5, c[0]); p(X(q), Y(h) + 5, 1, Y(under) - Y(h) - 5, c[1]) } } } };
+/* The toy plane that flies up and down on its strings: you stand on the top wing. */
+PAINT.toyplane = (p, x, y, w) => { const m = x + (w >> 1); p(m - 24, y + 9, 46, 12, O); p(m - 23, y + 10, 44, 10, '#d8483c'); p(m - 23, y + 10, 44, 3, '#ff8a78'); p(m - 23, y + 17, 44, 3, '#96281f'); p(m - 34, y + 3, 14, 16, O); p(m - 33, y + 4, 12, 14, '#f2c230'); p(m - 33, y + 4, 12, 2, '#fff0a0'); p(m - 4, y + 6, 14, 6, O); p(m - 3, y + 7, 12, 5, '#8fd0f4');
+  for (const i of [-16, 14]) p(m + i, y + 5, 2, 18, '#5d3c22'); p(m - 20, y + 22, 40, 4, O); p(m - 19, y + 23, 38, 2, '#4b8fe0'); p(m + 21, y + 8, 5, 14, O); p(m + 22, y + 9, 3, 12, '#f2c230'); p(m + 26, y + 1, 3, 27, '#c9ced6'); p(m + 26, y + 1, 1, 27, '#ffffff'); p(m - 12, y + 26, 3, 5, O); p(m + 8, y + 26, 3, 5, O);
+  p(x, y, w, 6, O); p(x + 1, y + 1, w - 2, 4, '#4b8fe0'); p(x + 1, y + 1, w - 2, 1, '#c8e2ff'); each(6, w - 10, 16, i => p(x + i, y + 2, 6, 3, '#ffffff')) };
 })();

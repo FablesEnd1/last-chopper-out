@@ -296,7 +296,7 @@ function think(r) {
     if (what === 'ride' && on && Math.abs(on.x + on.w/2 - tx) < 2) { b.wait = .15; return } // it will carry you up by itself
     if (Math.abs(r.lean) > .15 && (b.held = (b.held || 0) + 1) < 14) { b.wait = .08; return } b.held = 0; let best = null; const stand = -r.y > 2 && solids.find(s => s.one && r.x > s.x - .2 && r.x < s.x + s.w + .2 && Math.abs(s.y - r.y) < .3);
     for (const d of [1, -1]) for (let k = 0; k <= 1; k += .05) { if (what === 'vent' && d*(tx - r.x) < 0) continue; const f = fly(r.x, r.y, d, k, r.base, r.lean, r.vx - (r.base?.vx || 0)); if (!f) continue; const v = (f.x > up.x1 + .1 && -f.y >= th - .3 ? 2 : what === 'ride' && f.s.move ? 1 : stand && Math.abs(f.y - r.y) < .1 && (f.x - r.x)*Math.sign(tx - r.x) > .5 && f.x > stand.x + .35 && f.x < stand.x + stand.w - .35 ? .2 + Math.abs(f.x - r.x)*.2 /* step up to the edge first */ : -Math.abs(f.x - tx) - Math.abs(-f.y - th)*3) + rnd(.4); if (!best || v > best.v) best = { v, d, k } }
-    if ((on || what === 'ride') && (!best || best.v < -2.2) && Math.abs(r.x - tx) < 8 && (b.idle = (b.idle || 0) + 1) < 40) { b.wait = .1; return } b.idle = 0; // wait for the ride to come round
+    if ((on || what === 'ride') && (!best || best.v < -2.2) && Math.abs(r.x - tx) < 6 && (b.idle = (b.idle || 0) + 1) < 40) { b.wait = .1; return } b.idle = 0; // wait for the ride to come round
     const c = best || { d: tx > r.x ? 1 : -1, k: .3 }; b.hold = Math.max(.03, (c.k + rnd(1, -1)*(hard ? .02 : easy ? .04 : .03))*JUMP.full); set(c.d > 0 ? 'R' : 'L', 1); return
   }
   if (Math.abs(r.x - b.x) < .5) b.stuck++; else b.stuck = 0; b.x = r.x; let best = null;
