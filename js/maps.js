@@ -53,12 +53,12 @@ const MAPS = [
   { name: 'Airport', ride: 'plane', shout: 'Get to the plane!', len: 104.4, goal: 97, theme: 'airport', snap: 11,
     ramps: [[26, 0, 32.6, 4.2, 1.5], [56, 4.2, 60.7, 7.2, 1.5]],
     solids: [[-3, 5, 3, 17, 'plaster'], [0, 0, 40, 12, 'hall'], [16, .4, 5, .4, 'fount'], [17.8, 1.6, 1.4, 1.2, 'fount'],
-      [32.6, 4.2, 32, 16.2, 'hall'], [37.6, 5.3, 1.5, 1.1, 'bags'], [40, 7, 5, .2, 'awn', { one: 1, c: 0 }], [45.8, 7, 5, .2, 'awn', { one: 1, c: 1 }], [54.4, 8.8, 1.6, 4.6, 'passp'], 
+      [32.6, 4.2, 32, 16.2, 'hall'], [37.6, 5.8, 1.5, 1.6, 'bags'], [40, 8.4, 5, .2, 'awn', { one: 1, c: 0 }], [45.8, 8.4, 5, .2, 'awn', { one: 1, c: 1 }], [54.4, 10.2, 1.6, 6, 'passp'], 
       [60.7, 7.2, 8.3, 19.2, 'terrace'], [71.4, 5.2, 5.2, .2, 'gantry', { one: 1 }], [71.7, 8, 4.6, .2, 'boardtop', { one: 1 }],
       [71, 0, 43.4, 12, 'tarmac'], [77.9, 1.1, 1.5, 1.1, 'bags'], [81, 4.4, 8.6, 1.2, 'roofw'], [84.4, 5.3, 1.7, .9, 'ac']],
     look: [],
-    climbs: [[34, 54.4, 8.8, [[38.3, 5.3], [49.4, 7, 'over'], [55.2, 8.8]]]],
-    guns: [[18.5, 1.6, 'pistol'], [38.3, 5.3, 'glove'], [48.4, 4.2, 'medkit'], [48.4, 7, 'shotgun'], [66, 7.2, 'blower'], [74, 8, 'sniper'], [85, 0, 'uzi'], [87.6, 4.4, 'freeze']] },
+    climbs: [[34, 54.4, 10.2, [[38.3, 5.8], [49.4, 8.4, 'over'], [55.2, 10.2]]]],
+    guns: [[18.5, 1.6, 'pistol'], [38.3, 5.8, 'glove'], [48.4, 4.2, 'medkit'], [48.4, 8.4, 'shotgun'], [66, 7.2, 'blower'], [74, 8, 'sniper'], [85, 0, 'uzi'], [87.6, 4.4, 'freeze']] },
 
   // Open snow and a frozen pond, the chairlift over two crevasses, then the lodge on the hill.
   { name: 'Ski lift', ramps: [[59.4, .6, 64.6, 3], [77, 3, 82.2, .6], [87.4, .6, 91.4, 2.2]], ride: 'balloon', shout: 'Get to the balloon!', len: 109, goal: 102, theme: 'snow', snap: 65,
@@ -119,9 +119,9 @@ const MAPS = [
   { name: 'Volcano lair', ride: 'drill', shout: 'Get to the drill!', len: 106, goal: 98, theme: 'lava', water: -1.5, snap: 47,
     solids: [[14, 3, 15.6, .3, 'pipetop', { one: 1 }], [74.4, 3, 15, .3, 'pipetop', { one: 1 }], [-3, 7.4, 3, 20, 'lairw'], [0, 0, 30, 12, 'basalt'], [33.2, -.1, 2.2, .5, 'raftl', { crumble: 1.4 }], [38.6, 0, 34, 12, 'basalt'],
       [50, 8.3, 9.8, 8.3, 'labf'], [42.4, 5.7, 4.5, .2, 'ctank', { one: 1, leg: 5.7 }], [73.9, 0, 43.3, 12, 'basalt']],
-    winds: [[30.2, 33, .3, 1.4, 3, 62, 2.6, 1.3], [35.6, 38.4, .3, 1.4, 3, 62, 2.6, 1.3], [47.1, 49.1, 0, 1.95, 0, 62, 2.6, 1.3]],
+    winds: [[30.2, 33, .3, 1.4, 3, 62, 2.6, 1.3], [35.6, 38.4, .3, 1.4, 3, 62, 2.6, 1.3], [46.1, 49.2, 0, 1.95, 0, 62, 2.6, 1.3]],
     look: [[0, 11.8, 2], [52.8, 80, 91.8]],
-    climbs: [[41, 50, 8.3, [[47.9, 0, 'vent'], [44.6, 5.7], [51.6, 8.3]]]],
+    climbs: [[41, 50, 8.3, [[47.6, 0, 'vent'], [44.6, 5.7], [51.6, 8.3]]]],
     guns: [[21, 3, 'pistol'], [34.3, -.1, 'shield'], [44.6, 5.7, 'blower'], [54.8, 8.3, 'freeze'], [65.6, 0, 'rocket'], [82, 3, 'uzi']] },
 
   // The beach, a rowing boat, the whole length of a ship's deck, and a galleon run aground.
