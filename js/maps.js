@@ -90,19 +90,19 @@ const MAPS = [
     guns: [[17.8, 1.9, 'pistol'], [23.4, 3.2, 'banana'], [51.8, 4.4, 'glove'], [56.2, 6.8, 'rocket'], [63.5, 3.2, 'bat'], [85.1, 3.2, 'freeze']] },
 
   // A wagon, a mine cart over the canyon, then through the mine or over the mesa.
-  { name: 'Desert town', ramps: [[88.4, 1.5, 92, 0]], ride: 'ufo', shout: 'Jump in the beam!', len: 105, goal: 98, theme: 'desert', safe: [29.6], snap: 20,
+  { name: 'Desert town', ride: 'ufo', shout: 'Jump in the beam!', len: 105, goal: 98, theme: 'desert', safe: [29.6], snap: 20,
     solids: [[81, 4.6, 3.4, .2, 'pipetop', { one: 1 }], [-3, 7, 3, 20, 'mesa'], [0, 0, 36, 12, 'sand'], [19.4, 1.05, 2.5, 1.05, 'wagon'], [14.4, 3.9, 3.6, .2, 'wtower', { one: 1, leg: 3.9 }], [22.1, 5.7, 5.6, 5.7, 'front'], [27.7, 4.7, 3.4, 4.7, 'front'], [31.1, 4.2, 2.9, 4.2, 'front'], [36.4, .3, 3.6, .7, 'minecart', { move: [1.8, 0, 3.8, 0] }],
-      [42.2, .3, 13.8, 12.3, 'sand'], [56, 0, 21.4, 12, 'sand'], [77.4, 1.5, 11, 13.5, 'sand'], [88.4, 0, 27.6, 12, 'sand'], [57.6, 1.8, 2.6, 1.8, 'rockd'], [63, 4.4, 12.4, 1.5, 'mass'], [105.4, 7, 14, 20, 'mesa']],
+      [42.2, .3, 13.8, 12.3, 'sand'], [56, 0, 21.4, 12, 'sand'], [77.4, 1.5, 7.8, 13.5, 'sand'], [86, .5, 3.4, .7, 'minecart', { move: [1.4, 0, 3.4, 1] }], [91.4, 0, 24.6, 12, 'sand'], [57.6, 1.8, 2.6, 1.8, 'rockd'], [63, 4.4, 12.4, 1.5, 'mass'], [105.4, 7, 14, 20, 'mesa']],
     rooms: [[63, 75.4, 0, 2.9, 'MINE', ['beam', 'lamp', 'beam', 'lamp', 'beam']]],
-    look: [[19.4, 27.9, 22], [27.9, 31.25, 30.5, 0, 4.7], [31, 38, 36, 0, .2], [57.6, 63.3, 97.2]],
+    look: [[19.4, 27.9, 22], [27.9, 31.25, 30.5, 0, 4.7], [31, 38, 36, 0, .2], [31, 37.2, 85.2, 0, .2], [57.6, 63.3, 97.2]],
     climbs: [[11, 22.1, 5.7, [[20.6, 1.05], [16.6, 3.9], [23.6, 5.7]]]],
     guns: [[6, 0, 'pistol'], [16.2, 3.9, 'shotgun'], [29.4, 4.7, 'uzi'], [58.9, 1.8, 'bomb'], [69, 0, 'medkit'], [69.4, 4.4, 'rocket'], [82.7, 4.6, 'swap']] },
 
   // A vine over the river, the step temple with a passage under it, and one more stream.
   { name: 'Jungle temple', ride: 'elephant', shout: 'Get to the elephant!', len: 106, goal: 98, theme: 'jungle', snap: 47,
-    solids: [[77.3, 3.25, 3.6, .4, 'slabtop', { one: 1 }], [-3, 7, 3, 20, 'templew'], [0, 0, 24, 12, 'jung'], [25.75, 5.6, 2.4, .45, 'vine', { move: ['swing', 5.4, .33, 4.4] }], [29.9, 0, 43, 12, 'jung'],
-      [36.2, 1.3, 1.6, 1.3, 'column'], [46.6, 2.2, 2, 2.2, 'column'], [41.4, 4.4, 3.4, .3, 'arch', { one: 1 }], [48.8, 6.1, 12, 6.1, 'templef'], [51, 7.5, 7.6, 1.4, 'mass'], [75.4, 0, 40, 12, 'jung'], [83.6, 1.6, 8.4, 1.6, 'ruin'], [85.6, 3.2, 4.4, 1.6, 'ruin']],
-    trees: [6, 26.6, 40, 67, 88],
+    solids: [[77.3, 3.25, 3.6, .4, 'slabtop', { one: 1 }], [-3, 7, 3, 20, 'templew'], [0, 0, 24, 12, 'jung'], [25.75, 5.6, 2.4, .45, 'vine', { move: ['swing', 5.4, .33, 4.4] }], [29.9, 0, 41.2, 12, 'jung'], [73, 5.6, 2.4, .45, 'vine', { move: ['swing', 5.4, .33, 4.4] }],
+      [36.2, 1.3, 1.6, 1.3, 'column'], [46.6, 2.2, 2, 2.2, 'column'], [41.4, 4.4, 3.4, .3, 'arch', { one: 1 }], [48.8, 6.1, 12, 6.1, 'templef'], [51, 7.5, 7.6, 1.4, 'mass'], [77.2, 0, 38, 12, 'jung'], [83.6, 1.6, 8.4, 1.6, 'ruin'], [85.6, 3.2, 4.4, 1.6, 'ruin']],
+    trees: [6, 26.6, 40, 73.85, 88],
     look: [[55.8, 58.4, 94.4, 0, 4], [58.9, 78, 97.9]],
     climbs: [[38.5, 48.8, 6.1, [[47.6, 2.2], [43.4, 4.4], [49.9, 6.1]]]],
     guns: [[14, 0, 'pistol'], [34, 0, 'banana'], [43.1, 4.4, 'blower'], [54.8, 7.5, 'freeze'], [69.4, 0, 'hook'], [79.1, 3.25, 'uzi']] },
@@ -136,7 +136,7 @@ const MAPS = [
   // Through the graveyard and the old hall, over the drop on the chandelier, then the library.
   { name: 'Haunted manor', ride: 'coach', shout: 'Get to the ghost coach!', len: 109, goal: 101, theme: 'manor', snap: 27,
     solids: [[81, 1.5, 2.5, 1.5, 'hedge'], [89.4, 1.5, 2.5, 1.5, 'hedge'], [-3, 8, 3, 20, 'manorw'], [0, 0, 26, 12, 'grave'], [26, .2, 15.6, 12.2, 'manorf'], [44.4, 6, 2.8, .4, 'chand', { move: ['swing', 5.7, .42, 4.6] }],
-      [14.6, 2.1, 3.4, 2.1, 'crypt'], [49.2, 0, 15.4, 12, 'manorf'], [53, 1.3, 7.6, 1.3, 'banquet'], [64.6, .3, 14, 12.3, 'manorf'], [64.6, 11.6, 14, 1.2, 'mass'], [74.4, 2.5, 2.8, .3, 'books', { one: 1 }], [69.8, 4.7, 3.4, .3, 'books', { one: 1, move: [0, .3, 5, 0] }], [77.4, 6.5, 1.2, 6.3, 'sill'], [78.6, 0, 40, 12, 'grave']],
+      [14.6, 2.1, 3.4, 2.1, 'crypt'], [49.2, 0, 15.4, 12, 'manorf'], [53, 1.3, 7.6, 1.3, 'banquet'], [64.6, .3, 14, 12.3, 'manorf'], [64.6, 11.6, 14, 1.2, 'mass'], [74.4, 2.5, 2.8, .3, 'books', { one: 1 }], [69.8, 4.7, 3.4, .3, 'books', { one: 1, move: [0, .3, 5, 0] }], [77.4, 6.5, 1.2, 6.3, 'sill'], [78.6, 0, 14, 12, 'grave'], [94, .3, 2.2, .6, 'coffin', { move: [0, .6, 4, 0] }], [97.4, 0, 22, 12, 'grave']],
     rooms: [[64.6, 78.6, .3, 10.4, 'LIBRARY', ['books', 'window', 'books', 'window', 'books']]],
     look: [[.9, 4.6, 5], [13.3, 38, 25.3], [53.9, 66.1, 94.9]],
     climbs: [[65, 77.4, 6.5, [[75.8, 2.5], [71.8, 4.7, 'ride'], [78, 6.5]]]],
