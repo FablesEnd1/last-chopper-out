@@ -17,9 +17,9 @@ const MAPS = [
   { name: 'Downtown', ramps: [[22, 0, 28.6, 4.2, 1.5]], ride: 'truck', shout: 'Get to the truck!', len: 100.5, goal: 94, theme: 'street', snap: 34,
     solids: [[-3, 12, 3, 24, 'cream'], [0, 0, 40, 12, 'road'], [10.4, .75, 3.9, .75, 'car'], [11.2, 1.35, 2, .6, 'cabin'], [28.6, 4.2, 30, 16.2, 'store'],
       [55.2, 7.2, 8.8, 19.2, 'deck2'], [55.2, 10.9, 1.6, 3.7, 'shopw'], [52.4, 6.2, 2.8, .25, 'toyshelf', { one: 1, wall: 1 }], [48.8, 8.4, 3.2, .25, 'toyshelf', { one: 1, leg: 4.2 }], [65, 7, 3, .3, 'girder', { one: 1, move: [1.2, .9, 5, 0] }],
-      [66, 0, 48.4, 12, 'road'], [70, 4.8, 6, .25, 'planks', { one: 1 }], [70, 7.7, 6, .25, 'planks', { one: 1 }], [80.4, 1.3, 4.2, 1.3, 'sitehut']],
+      [66, 0, 48.4, 12, 'road'], [70, 4.8, 6, .25, 'planks', { one: 1 }], [70, 7.7, 6, .25, 'planks', { one: 1 }], [80.4, 1.3, 4.2, 1.3, 'sitehut'], [84.6, 4, 2.2, 4, 'crates']],
     look: [[36.42, 37.35, 9.4], [36.42, 37.35, 91.6]],
-    climbs: [[45, 55.2, 10.9, [[53.8, 6.2], [50.9, 8.4], [56, 10.9]]]],
+    climbs: [[45, 55.2, 10.9, [[53.8, 6.2], [50.9, 8.4], [56, 10.9]]], [76.5, 84.6, 4, [[82, 1.3], [85.7, 4]]]],
     guns: [[12.2, 1.35, 'pistol'], [35.2, 4.2, 'glove'], [50.4, 8.4, 'shotgun'], [59.6, 7.2, 'hook'], [73, 7.7, 'sniper'], [82.5, 1.3, 'freeze']] },
 
   // Four wide roofs with alleys between them; one has a stair hut and a cable, one a winter garden.
@@ -33,7 +33,7 @@ const MAPS = [
 
   // Wagon after wagon, long and mostly bare, with couplings to clear. The coach can be run through or over.
   { name: 'Freight train', ride: 'loco', shout: 'Get to the engine!', len: 101.4, goal: 97, theme: 'train', start: 1.8, snap: 61,
-    solids: [[-1, 0, 15, .7, 'flat'], [15, 1.3, 14.4, 2, 'boxcar'], [30.8, 0, 13.2, .7, 'flat'], [45.4, 0, 13.6, .7, 'flat'], [46.8, 1.5, 10.8, 1.5, 'tank'],
+    solids: [[-1, 0, 15, .7, 'flat'], [15, 1.3, 14.4, 2, 'boxcar'], [30.8, 0, 13.2, .7, 'flat'], [36.4, 2.7, 1.7, 2.7, 'crates'], [45.4, 0, 13.6, .7, 'flat'], [46.8, 1.5, 10.8, 1.5, 'tank'],
       [60.4, 0, 12.6, .7, 'coach'], [61.8, 3.1, 8, .3, 'coachroof'], [74, 0, 14, .7, 'flat'], [75.2, 2.7, 7.4, .25, 'cardeck', { one: 1 }], [86, 5, 1.6, 5, 'crates'], [89.4, 0, 7.6, .7, 'flat'], [97, 0, 5, .7, 'hide'], [101.4, 6, 2, 6, 'hide']],
     look: [[37.6, 50.35, 60.3]],
     climbs: [[74.4, 86, 5, [[81.4, 2.7], [86.8, 5]]]],
@@ -62,13 +62,13 @@ const MAPS = [
 
   // Open snow and a frozen pond, the chairlift over two crevasses, then the lodge on the hill.
   { name: 'Ski lift', ramps: [[59.4, .6, 64.6, 3], [77, 3, 82.2, .6], [87.4, .6, 91.4, 2.2]], ride: 'balloon', shout: 'Get to the balloon!', len: 109, goal: 102, theme: 'snow', snap: 65,
-    solids: [[91.4, 2.2, 2, 1.6, 'snow'], [-3, 6, 3, 18, 'cliff'], [0, 0, 26, 12, 'snow'], [15, .55, 1.9, .55, 'drift', { bounce: 9 }], [26, .6, 14, 12.6, 'snow'], [29, .62, 7.4, .2, 'ice', { ice: 1 }],
+    solids: [[91.4, 2.2, 2, 1.6, 'snow'], [-3, 6, 3, 18, 'cliff'], [0, 0, 26, 12, 'snow'], [16.4, .55, 1.9, .55, 'drift', { bounce: 9 }], [20.4, 2, 2.4, 2, 'logs'], [26, .6, 14, 12.6, 'snow'], [29, .62, 7.4, .2, 'ice', { ice: 1 }],
       [38.6, 2.2, 1.7, .16, 'chair', { one: 1, move: [13, 1.6, 11, 0] }], [38.6, 2.2, 1.7, .16, 'chair', { one: 1, move: [13, 1.6, 11, 5.5] }],
       [42.2, 0, 7, 12, 'snow'], [50.2, .3, 3.2, .35, 'icebr', { crumble: 2.2 }], [54.6, .6, 10, 13, 'snow'], [64.6, 3, 12.4, 15, 'snow'],
       [67, 7.5, 7.4, 4.5, 'lodgef'], [61.2, 5, 3, .2, 'lstation', { one: 1, leg: 3.9 }], [77, .6, 32.8, 13, 'snow'], [108.6, 7, 14, 20, 'cliff']],
     look: [[2.3, 5.2, 4.4], [62.95, 66, 18.6, .6], [26.9, 45, 36.9], [46, 48.9, 83.2], [56.2, 62.6, 97.4]],
     climbs: [[58.5, 67, 7.5, [[62.8, 5], [69, 7.5]]]],
-    guns: [[12, 0, 'pistol'], [33, .6, 'blower'], [45.8, 0, 'hook'], [62.7, 5, 'shotgun'], [70.8, 7.5, 'rocket'], [92.4, 2.2, 'freeze']] },
+    guns: [[21.6, 2, 'pistol'], [33, .6, 'blower'], [45.8, 0, 'hook'], [62.7, 5, 'shotgun'], [70.8, 7.5, 'rocket'], [92.4, 2.2, 'freeze']] },
 
   // Low gravity: up the crater rim, over the drop, through the base and out of its garden deck.
   { name: 'Moon base', ramps: [[13, 0, 19.4, 3], [57.4, 3, 63.8, 6.8, 1.7]], ride: 'rocket', shout: 'Get to the rocket!', len: 118, goal: 110, theme: 'moon', grav: .52, high: 13, snap: 45,
@@ -80,13 +80,13 @@ const MAPS = [
 
   // A big wheel over the first drop, the fun house, and the swinging ship over the second.
   { name: 'Carnival', ride: 'coaster', shout: 'Get on the coaster!', len: 105.6, goal: 98, theme: 'fair', snap: 2, wheel: [31.4, 2.4], ship: [73.2, 5.2],
-    solids: [[11.2, 3.2, 4, .3, 'stalltop', { one: 1 }], [21.4, 3.2, 4, .3, 'stalltop', { one: 1 }], [61.2, 3.2, 4.6, .3, 'stalltop', { one: 1 }], [82.8, 3.2, 4.6, .3, 'stalltop', { one: 1 }], [-3, 8, 3, 20, 'fairwall'], [0, 0, 27.6, 12, 'fair'], [16.9, .5, 1.8, .5, 'tramp', { bounce: 10.5 }],
+    solids: [[11.2, 3.2, 4, .3, 'stalltop', { one: 1 }], [21.4, 3.2, 4, .3, 'stalltop', { one: 1 }], [61.2, 3.2, 4.6, .3, 'stalltop', { one: 1 }], [82.8, 3.2, 4.6, 3.2, 'stalltop'], [79.6, .5, 1.8, .5, 'tramp', { bounce: 10 }], [-3, 8, 3, 20, 'fairwall'], [0, 0, 27.6, 12, 'fair'], [16.9, .5, 1.8, .5, 'tramp', { bounce: 10.5 }],
       ...[0, 1, 2, 3, 4, 5].map(c => [30.3, 2.4, 2.2, .4, 'gondola', { one: 1, c, move: ['wheel', 3.1, 13, c/6] }]),
       [34.2, 0, 35.8, 12, 'fair'], [47, 6.8, 3.6, 1, 'mass'], [54.6, 6.8, 3.8, 1, 'mass'], [57.5, 5.8, .9, 5.8, 'mirrorw'], [48.4, .5, 1.8, .5, 'tramp', { bounce: 10 }], [53.9, 2.5, 3.6, .2, 'loft', { one: 1 }], [50.4, 4.4, 2.8, .2, 'loft', { one: 1 }],
       [71.2, 5.2, 4, .5, 'pirate', { move: ['swing', 4.7, .3, 4.8] }], [76.4, 0, 34, 12, 'fair']],
     rooms: [[47, 58.4, 0, 5.8, '', ['mirror', 'lamp', 'mirror', 'lamp', 'mirror']]],
     look: [[0, 6.35, 3], [17.2, 22.95, 28.6], [25.1, 30.6, 38], [38.2, 44.9, 69.8], [55.3, 58, 94.8], [58.05, 72, 97.65]],
-    climbs: [[45, 57.5, 6.8, [[54.9, 2.5], [51.8, 4.4], [55.8, 6.8]]]],
+    climbs: [[45, 57.5, 6.8, [[54.9, 2.5], [51.8, 4.4], [55.8, 6.8]]], [77.5, 82.8, 3.2, [[84.4, 3.2]]]],
     guns: [[17.8, 1.9, 'pistol'], [23.4, 3.2, 'banana'], [51.8, 4.4, 'glove'], [56.2, 6.8, 'rocket'], [63.5, 3.2, 'bat'], [85.1, 3.2, 'freeze']] },
 
   // A wagon, a mine cart over the canyon, then through the mine or over the mesa.
@@ -101,7 +101,7 @@ const MAPS = [
   // A vine over the river, the step temple with a passage under it, and one more stream.
   { name: 'Jungle temple', ride: 'elephant', shout: 'Get to the elephant!', len: 106, goal: 98, theme: 'jungle', snap: 47,
     solids: [[77.3, 3.25, 3.6, .4, 'slabtop', { one: 1 }], [-3, 7, 3, 20, 'templew'], [0, 0, 24, 12, 'jung'], [25.75, 5.6, 2.4, .45, 'vine', { move: ['swing', 5.4, .33, 4.4] }], [29.9, 0, 43, 12, 'jung'],
-      [36.2, 1.3, 1.6, 1.3, 'column'], [46.6, 2.2, 2, 2.2, 'column'], [41.4, 4.4, 3.4, .3, 'arch', { one: 1 }], [48.8, 6.1, 12, 6.1, 'templef'], [51, 7.5, 7.6, 1.4, 'mass'], [75.4, 0, 40, 12, 'jung']],
+      [36.2, 1.3, 1.6, 1.3, 'column'], [46.6, 2.2, 2, 2.2, 'column'], [41.4, 4.4, 3.4, .3, 'arch', { one: 1 }], [48.8, 6.1, 12, 6.1, 'templef'], [51, 7.5, 7.6, 1.4, 'mass'], [75.4, 0, 40, 12, 'jung'], [83.6, 1.6, 8.4, 1.6, 'ruin'], [85.6, 3.2, 4.4, 1.6, 'ruin']],
     trees: [6, 26.6, 40, 67, 88],
     look: [[55.8, 58.4, 94.4, 0, 4], [58.9, 78, 97.9]],
     climbs: [[38.5, 48.8, 6.1, [[47.6, 2.2], [43.4, 4.4], [49.9, 6.1]]]],
@@ -109,16 +109,16 @@ const MAPS = [
 
   // Over the moat on the moving bridge, through the great hall, over the outer wall.
   { name: 'Castle', ramps: [[58.6, 0, 62, 1.5], [80, 1.5, 83.4, 0]], ride: 'dragon', shout: 'Get to the dragon!', len: 106.4, goal: 98, theme: 'castle', snap: 45,
-    solids: [[82.4, 1.2, 1.7, 1.2, 'hayc'], [84.7, 3.7, 5, .3, 'rooftop', { one: 1 }], [-3, 7.6, 3, 20, 'keep'], [0, 0, 26, 12, 'cobble'], [27, -.1, 4.2, .4, 'draw', { move: [1.8, 0, 5, 0] }], [32.4, 0, 29.6, 12, 'cobble'], [62, 1.5, 18, 13.5, 'cobble'], [80, 0, 35, 12, 'cobble'],
+    solids: [[82.4, 1.2, 1.7, 1.2, 'hayc'], [16.6, 1.2, 1.7, 1.2, 'hayc'], [84.7, 3.7, 5, 3.7, 'rooftop'], [-3, 7.6, 3, 20, 'keep'], [0, 0, 26, 12, 'cobble'], [27, -.1, 4.2, .4, 'draw', { move: [1.8, 0, 5, 0] }], [32.4, 0, 29.6, 12, 'cobble'], [62, 1.5, 18, 13.5, 'cobble'], [80, 0, 35, 12, 'cobble'],
       [46, 6.3, 11.4, 6.3, 'gatef'], [43.2, 2.4, 2.6, .3, 'siege', { one: 1 }], [38.6, 4.6, 3.8, .3, 'siege', { one: 1 }], [69.6, 3.1, 3.4, 1.6, 'banquet']],
     look: [[52.8, 58.3, 92.2], [59, 78, 98.4]],
-    climbs: [[35, 46, 6.3, [[44.6, 2.4], [40.4, 4.6], [47.6, 6.3]]]],
+    climbs: [[35, 46, 6.3, [[44.6, 2.4], [40.4, 4.6], [47.6, 6.3]]], [80, 84.7, 3.7, [[83.3, 1.2], [86, 3.7]]]],
     guns: [[12.4, 0, 'bomb'], [40.4, 4.6, 'shotgun'], [51.7, 6.3, 'sniper'], [71.3, 3.1, 'bat'], [87.2, 3.7, 'freeze']] },
 
   // Two geysers over the lava, the laboratory, and one last crack in the floor.
   { name: 'Volcano lair', ride: 'drill', shout: 'Get to the drill!', len: 106, goal: 98, theme: 'lava', water: -1.5, snap: 47,
-    solids: [[14, 3, 15.6, .3, 'pipetop', { one: 1 }], [74.4, 3, 15, .3, 'pipetop', { one: 1 }], [-3, 7.4, 3, 20, 'lairw'], [0, 0, 30, 12, 'basalt'], [33.2, -.1, 2.2, .5, 'raftl', { crumble: 1.4 }], [38.6, 0, 34, 12, 'basalt'],
-      [50, 8.3, 9.8, 8.3, 'labf'], [42.4, 5.7, 4.5, .2, 'ctank', { one: 1, leg: 5.7 }], [73.9, 0, 43.3, 12, 'basalt']],
+    solids: [[14, 3, 15.6, .3, 'pipetop', { one: 1 }], [76.8, 3, 12.6, .3, 'pipetop', { one: 1 }], [-3, 7.4, 3, 20, 'lairw'], [0, 0, 30, 12, 'basalt'], [33.2, -.1, 2.2, .5, 'raftl', { crumble: 1.4 }], [38.6, 0, 31.6, 12, 'basalt'], [71.8, -.1, 2.2, .5, 'raftl', { crumble: 1.4 }],
+      [50, 8.3, 9.8, 8.3, 'labf'], [42.4, 5.7, 4.5, .2, 'ctank', { one: 1, leg: 5.7 }], [75.6, 0, 41.6, 12, 'basalt']],
     winds: [[30.2, 33, .3, 1.4, 3, 62, 2.6, 1.3], [35.6, 38.4, .3, 1.4, 3, 62, 2.6, 1.3], [46.1, 49.2, 0, 1.95, 0, 62, 2.6, 1.3]],
     look: [[0, 11.8, 2], [52.8, 80, 91.8]],
     climbs: [[41, 50, 8.3, [[47.6, 0, 'vent'], [44.6, 5.7], [51.6, 8.3]]]],
@@ -127,20 +127,20 @@ const MAPS = [
   // The beach, a rowing boat, the whole length of a ship's deck, and a galleon run aground.
   { name: 'Pirate cove', ride: 'whale', shout: 'Get to the whale!', len: 105, goal: 98, theme: 'cove', water: -1.5, snap: 63,
     solids: [[-3, 7, 3, 20, 'cliffp'], [0, 0, 22, 12, 'sand'], [23.4, -.3, 3.3, .6, 'rowb', { move: [0, .4, 3.4, 0] }], [27.6, .6, 22, 3.2, 'deck'], [41.6, 1.9, 2.7, 1.3, 'cabinp'],
-      [52.4, 0, 28.2, 12, 'sand'], [84, 0, 14, 12, 'sand'], [60.5, 1.05, 2.5, 1.05, 'loot'], [55.4, 3.9, 3.7, .2, 'palmdeck', { one: 1, leg: 3.9 }], [63.2, 5.7, 13, 5.7, 'hullf'], [71.8, 7.9, 4.4, 2.2, 'mass']],
+      [52.4, 0, 28.2, 12, 'sand'], [86.6, 0, 11.4, 12, 'sand'], [82, -.3, 3.2, .6, 'rowb', { move: [0, .4, 3.4, 1.2] }], [60.5, 1.05, 2.5, 1.05, 'loot'], [55.4, 3.9, 3.7, .2, 'palmdeck', { one: 1, leg: 3.9 }], [63.2, 5.7, 13, 5.7, 'hullf'], [71.8, 7.9, 4.4, 2.2, 'mass']],
     hulk: 63.2,
     look: [[0, 11.5, 3], [20, 30.6, 28.2], [50.2, 58.9, 90]],
     climbs: [[52.4, 63.2, 5.7, [[61.7, 1.05], [57.7, 3.9], [64.6, 5.7]]]],
-    guns: [[10, 0, 'pistol'], [33, .6, 'shotgun'], [42.9, 1.9, 'bomb'], [57.2, 3.9, 'glove'], [67, 5.7, 'medkit'], [74, 7.9, 'rocket'], [86.9, 0, 'swap']] },
+    guns: [[10, 0, 'pistol'], [33, .6, 'shotgun'], [42.9, 1.9, 'bomb'], [57.2, 3.9, 'glove'], [67, 5.7, 'medkit'], [74, 7.9, 'rocket'], [89.4, 0, 'swap']] },
 
   // Through the graveyard and the old hall, over the drop on the chandelier, then the library.
   { name: 'Haunted manor', ride: 'coach', shout: 'Get to the ghost coach!', len: 109, goal: 101, theme: 'manor', snap: 27,
     solids: [[81, 1.5, 2.5, 1.5, 'hedge'], [89.4, 1.5, 2.5, 1.5, 'hedge'], [-3, 8, 3, 20, 'manorw'], [0, 0, 26, 12, 'grave'], [26, .2, 15.6, 12.2, 'manorf'], [44.4, 6, 2.8, .4, 'chand', { move: ['swing', 5.7, .42, 4.6] }],
-      [49.2, 0, 15.4, 12, 'manorf'], [64.6, .3, 14, 12.3, 'manorf'], [64.6, 11.6, 14, 1.2, 'mass'], [74.4, 2.5, 2.8, .3, 'books', { one: 1 }], [69.8, 4.7, 3.4, .3, 'books', { one: 1, move: [0, .3, 5, 0] }], [77.4, 6.5, 1.2, 6.3, 'sill'], [78.6, 0, 40, 12, 'grave']],
+      [14.6, 2.1, 3.4, 2.1, 'crypt'], [49.2, 0, 15.4, 12, 'manorf'], [53, 1.3, 7.6, 1.3, 'banquet'], [64.6, .3, 14, 12.3, 'manorf'], [64.6, 11.6, 14, 1.2, 'mass'], [74.4, 2.5, 2.8, .3, 'books', { one: 1 }], [69.8, 4.7, 3.4, .3, 'books', { one: 1, move: [0, .3, 5, 0] }], [77.4, 6.5, 1.2, 6.3, 'sill'], [78.6, 0, 40, 12, 'grave']],
     rooms: [[64.6, 78.6, .3, 10.4, 'LIBRARY', ['books', 'window', 'books', 'window', 'books']]],
     look: [[.9, 4.6, 5], [13.3, 38, 25.3], [53.9, 66.1, 94.9]],
     climbs: [[65, 77.4, 6.5, [[75.8, 2.5], [71.8, 4.7, 'ride'], [78, 6.5]]]],
-    guns: [[14, 0, 'pistol'], [35.4, .2, 'shotgun'], [57, 0, 'blower'], [67, .3, 'bomb'], [78, 6.5, 'freeze'], [88, 0, 'bat']] }
+    guns: [[16.3, 2.1, 'pistol'], [35.4, .2, 'shotgun'], [57, 1.3, 'blower'], [67, .3, 'bomb'], [78, 6.5, 'freeze'], [88, 0, 'bat']] }
 ];
 
 /* Duel arenas, laid out by hand on the scenery of a race map: a main platform, a gap or two, something to stand on higher up, and cover.

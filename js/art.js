@@ -121,13 +121,25 @@ const plant = (p, x, y) => { p(x, y - 7, 9, 7, '#a8603c'); p(x, y - 7, 9, 2, '#c
 const cone = (p, x, y) => { p(x, y - 2, 9, 2, '#bd6413'); p(x + 2, y - 7, 5, 5, '#f08a24'); p(x + 3, y - 11, 3, 4, '#f08a24'); p(x + 2, y - 6, 5, 2, '#fff') };
 
 const BACK = {}, EXTRA = {}, live = o => o && (o.move || o.hp || o.crumble || o.glass); // live things are drawn by themselves, not baked into the map
+/* What you can touch is full colour with a dark edge; everything else is pushed back into the haze. The shape comes straight from the hitboxes, so the picture can't lie. */
+const HAZE = { street: ['#b9e2f2', .5], roofs: ['#d9775a', .5], train: ['#b5dcea', .42], dock: ['#46587f', .5], airport: ['#cfe6f0', .5], snow: ['#4a63a8', .46], moon: ['#3b4166', .5], fair: ['#6b3a72', .5], desert: ['#efc79c', .52], jungle: ['#8ccab4', .5], castle: ['#b4bbea', .5], lava: ['#5e2420', .5], cove: ['#a9def0', .5], manor: ['#3d2c63', .46] };
+const UNDER = { flat: .75, coach: .75, boxcar: .75 }; // wheels belong to the wagon above them
+function depth(m, c, X, Y) {
+  const W = c.width, H = c.height, [mask, , q] = cv(W, H), [edge, e] = cv(W, H), [top, t] = cv(W, H), [out, o] = cv(W, H), [k, n] = HAZE[m.theme] || ['#8899aa', .45], M = mask.getContext('2d');
+  for (const [x, h, w, d, kind, o] of m.solids) if (!live(o) && kind !== 'hide') q(X(x), Y(h), X(x + w) - X(x), Math.round((d + (UNDER[kind] || 0))*T), '#000');
+  for (const [x, h, x2, h2, , kind] of m.duel ? [] : m.ramps || []) for (let i = X(x); i < X(x2); i++) { const y = Math.round(Y(h) + (Y(h2) - Y(h))*(i - X(x))/(X(x2) - X(x))); q(i, y, 1, kind === 'gang' ? 7 : Y(Math.min(h, h2)) - y, '#000') }
+  for (const [i, j] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) e.drawImage(mask, i, j); e.globalCompositeOperation = 'source-in'; e.fillStyle = '#17141f'; e.fillRect(0, 0, W, H);
+  t.drawImage(mask, 0, 0); t.globalCompositeOperation = 'source-in'; t.drawImage(c, 0, 0);
+  { const [r, l] = cv(W, H); l.drawImage(mask, 0, 0); l.globalCompositeOperation = 'destination-out'; l.drawImage(mask, 0, 1); l.globalCompositeOperation = 'source-in'; l.fillStyle = '#ffffff70'; l.fillRect(0, 0, W, H); t.globalCompositeOperation = 'source-over'; t.drawImage(r, 0, 0) } // a bright lip on everything you can land on
+  o.drawImage(c, 0, 0); o.globalCompositeOperation = 'source-atop'; o.globalAlpha = n; o.fillStyle = k; o.fillRect(0, 0, W, H); o.globalCompositeOperation = 'source-over'; o.globalAlpha = 1; o.drawImage(edge, 0, 0); o.drawImage(top, 0, 0); return out;
+}
 const level = m => paintLevel(m);
 function paintLevel(m) { // back layer, then the solid layer with shadows, all baked into one picture
   const W = Math.ceil((m.len - X0 + 14)*T), [c, g, p] = cv(W, (Y0 + 7)*T), X = x => Math.round((x - X0)*T), Y = h => Math.round((Y0 - h)*T); seed = m.len*77 + 5; const px = (x, h, w, d, k) => p(X(x), Y(h), w, d, k);
   if (m.look) { const old = whole(m.theme); for (const [a, b, to, down = 0, from = Y0] of m.look) { const t = Y(from); g.drawImage(old, X(a), t, X(b) - X(a), old.height - t, X(to), t + Math.round(down*T), X(b) - X(a), old.height - t) } PAINT.stage?.(m, p, g, X, Y, px) } else backdrop(m, p, g, X, Y, px);
   for (const [x, h, w, d, k, o] of m.solids) if (!live(o) && !['road', 'one', 'hide', 'coachroof', 'roof', 'wing', 'solar', 'pier', 'ice', 'ceiling', 'awning', 'front', 'awn', 'toyshelf', 'cardeck', 'mason', 'porch', 'gantry', 'lookout', 'arch', 'palmdeck', 'wtower', 'siege', 'lstation', 'ctank', 'banquet', 'stalltop', 'pipetop', 'slabtop', 'rooftop'].includes(k) && d < 5) { p(X(x) + w*T, Y(h) + 4, 4, d*T - 4, '#00000030') } // shadows on whatever is behind
   PAINT.supports?.(m, p, X, Y);
-  for (const [x, h, w, d, k, o] of m.solids) if (!live(o)) PAINT[k]?.(p, X(x), Y(h), w*T, d*T, m.theme, o, g); if (m.look) { marks(m, p, g, X, Y, px); PAINT.finish?.(m, p, g, X, Y, px) } else { extras(m, p, g, X, Y, px); EXTRA[m.theme]?.(p, g, X, Y, px, m) } return c;
+  for (const [x, h, w, d, k, o] of m.solids) if (!live(o)) PAINT[k]?.(p, X(x), Y(h), w*T, d*T, m.theme, o, g); if (m.look) { marks(m, p, g, X, Y, px); PAINT.finish?.(m, p, g, X, Y, px) } else { extras(m, p, g, X, Y, px); EXTRA[m.theme]?.(p, g, X, Y, px, m) } return depth(m, c, X, Y);
 }
 /* The full painted backdrop of a theme, from which a race picks its few pieces. Duels stand in front of the whole thing. */
 const wholes = {}; function whole(theme) { if (wholes[theme]) return wholes[theme]; const [c, g, p] = cv(100*T, (Y0 + 7)*T), X = x => Math.round((x - X0)*T), Y = h => Math.round((Y0 - h)*T), px = (x, h, w, d, k) => p(X(x), Y(h), w, d, k); seed = 77; const m = { theme, len: 90, solids: [] }; Art.plain = true; // leaves out what only makes sense on the old spot: bunting, props under platforms, hills that would be cut
