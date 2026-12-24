@@ -147,7 +147,7 @@ const safer = (q, a, b, at) => {
   // a third block on top of each end, so that a careless hop does not carry you straight out
   for (const e of [q.filter(s => s[0] === a && s[2] < 2).pop(), q.filter(s => Math.abs(s[0] + s[2] - b) < .02 && s[2] < 2).pop()]) if (e && 0.75) q.push([e[0], e[1] + 0.75, e[2], 0.75, e[4]]);
   // the gap is a step across, not a leap
-  const big = q.filter(s => s[2] > 4.6 && !s[5]).sort((x, y) => x[0] - y[0]), m = big[0], r = big.find(s => s[0] > m[0] + m[2] + 1); if (r) { const w = r[0] - m[0] - m[2]; if (w > 2) m[2] += w - 2 }
+  const big = q.filter(s => s[2] > 4.6 && !s[5]).sort((x, y) => x[0] - y[0]), m = big[0], r = big.find(s => s[0] > m[0] + m[2] + 1); if (r) { const w = r[0] - m[0] - m[2]; if (w > 1.4) m[2] += w - 1.4 }
   // nobody starts beside the gap, or on top of something
   const free = x => !q.some(s => s !== m && s !== r && !s[5]?.one && s[0] < x + .9 && s[0] + s[2] > x - .9 && s[1] > m[1] + .05); at[1] = Math.min(at[1], m[0] + m[2] - 5); while (!free(at[1]) && at[1] < m[0] + m[2] - 2.5) at[1] += .2 };
 /* Duel arenas, laid out by hand on the scenery of a race map: a main platform, a gap or two, something to stand on higher up, and cover.
