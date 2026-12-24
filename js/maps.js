@@ -103,7 +103,7 @@ const MAPS = [
     solids: [[77.3, 3.25, 3.6, .4, 'slabtop', { one: 1 }], [-3, 7, 3, 20, 'templew'], [0, 0, 24, 12, 'jung'], [25.75, 5.6, 2.4, .45, 'vine', { move: ['swing', 5.4, .33, 4.4] }], [29.9, 0, 41.2, 12, 'jung'], [73, 5.6, 2.4, .45, 'vine', { move: ['swing', 5.4, .33, 4.4] }],
       [36.2, 1.3, 1.6, 1.3, 'column'], [44.4, 1, 2.2, 1, 'drumj', { bounce: 19 }], [48.8, 6.1, 12, 6.1, 'templef'], [51, 7.5, 7.6, 1.4, 'mass'], [77.2, 0, 38, 12, 'jung'], [83.6, 1.6, 8.4, 1.6, 'ruin'], [85.6, 3.2, 4.4, 1.6, 'ruin']],
     trees: [6, 26.6, 40, 73.85, 88],
-    look: [[55.8, 58.4, 94.4, 0, 4], [58.9, 78, 97.9]],
+    look: [[55.8, 58.4, 94.4, 0, 4], [58.9, 78, 97.9, 0, 7.5], [59.6, 78, 98.6, 0, undefined, 7.5]],
     climbs: [[40, 48.8, 6.1, [[45.5, 3, 'hop'], [49.9, 6.1]]]],
     guns: [[14, 0, 'pistol'], [34, 0, 'banana'], [41.6, 0, 'blower'], [54.8, 7.5, 'freeze'], [69.4, 0, 'hook'], [79.1, 3.25, 'uzi']] },
 
@@ -143,6 +143,13 @@ const MAPS = [
     guns: [[16.3, 2.1, 'pistol'], [35.4, .2, 'shotgun'], [57, 1.3, 'blower'], [67, .3, 'bomb'], [78, 6.5, 'freeze'], [88, 0, 'bat']] }
 ];
 
+const safer = (q, a, b, at) => {
+  // a third block on top of each end, so that a careless hop does not carry you straight out
+  for (const e of [q.filter(s => s[0] === a && s[2] < 2).pop(), q.filter(s => Math.abs(s[0] + s[2] - b) < .02 && s[2] < 2).pop()]) if (e && 0.75) q.push([e[0], e[1] + 0.75, e[2], 0.75, e[4]]);
+  // the gap is a step across, not a leap
+  const big = q.filter(s => s[2] > 4.6 && !s[5]).sort((x, y) => x[0] - y[0]), m = big[0], r = big.find(s => s[0] > m[0] + m[2] + 1); if (r) { const w = r[0] - m[0] - m[2]; if (w > 2) m[2] += w - 2 }
+  // nobody starts beside the gap, or on top of something
+  const free = x => !q.some(s => s !== m && s !== r && !s[5]?.one && s[0] < x + .9 && s[0] + s[2] > x - .9 && s[1] > m[1] + .05); at[1] = Math.min(at[1], m[0] + m[2] - 5); while (!free(at[1]) && at[1] < m[0] + m[2] - 2.5) at[1] += .2 };
 /* Duel arenas, laid out by hand on the scenery of a race map: a main platform, a gap or two, something to stand on higher up, and cover.
    [map, left end, right end, where the two start, solids, how far the scenery is kept on each side] */
 const ARENAS = [
@@ -150,10 +157,10 @@ const ARENAS = [
   ['Castle', 31, 61, [35.4, 50], [[31, .3, 21.4, 12.3, 'cobble'], [31, 1.3, .9, 1, 'crate'], [31, 2.05, .9, .75, 'crate'], [38.6, 1.1, .8, .8, 'cask'], [41.6, 2.6, 4.4, .2, 'scaff', { one: 1 }], [46.4, 1.3, 1.6, 1, 'crate'], [55.4, 0, 5.6, 12, 'cobble'], [56.2, 2.3, 3, .2, 'scaff', { one: 1 }], [60.1, 1, .9, 1, 'crate'], [60.1, 1.75, .9, .75, 'crate']]],
   ['Moon base', 34, 64, [38, 52.4], [[34, 0, 21.8, 12, 'moon'], [34, 1.2, .9, 1.2, 'crate'], [34, 1.95, .9, .75, 'crate'], [43.4, 1.1, 1.8, 1.1, 'rover'], [47.4, 4.2, 4.4, .2, 'solar', { one: 1 }], [40, .5, 1.8, .5, 'pad', { bounce: 10 }], [58.8, .4, 5.2, 12.4, 'moon'], [63.1, 1.6, .9, 1.2, 'crate'], [63.1, 2.35, .9, .75, 'crate']]],
   ['Freight train', 8, 38, [12, 25], [[8, 1.3, 19.6, 2, 'boxcar'], [8, 2.3, .9, 1, 'crate'], [8, 3.05, .9, .75, 'crate'], [15.4, 3.1, 4.6, .16, 'one', { one: 1 }], [29.4, 0, 8.6, .7, 'flat'], [31.4, 1.5, 4.2, 1.5, 'tank'], [37.1, 1.3, .9, 1.3, 'crate'], [37.1, 2.05, .9, .75, 'crate']]],
-  ['Jungle temple', 11, 41, [15, 30.2], [[11, 0, 22, 12, 'jung'], [11, 1.1, .9, 1.1, 'rockl'], [11, 1.85, .9, .75, 'rockl'], [18.4, .8, 9, .8, 'ruin'], [20, 1.6, 5.8, .8, 'ruin'], [21.4, 2.4, 3, .8, 'ruin'], [13.2, 2.4, 3.4, .2, 'branch', { one: 1 }], [28.6, 2.4, 3.4, .2, 'branch', { one: 1 }], [35.8, 0, 5.2, 12, 'jung'], [40.1, 1.1, .9, 1.1, 'rockl'], [40.1, 1.85, .9, .75, 'rockl']]],
+  ['Jungle temple', 11, 41, [15, 30.2], [[11, 0, 22, 12, 'jung'], [11, 1.1, .9, 1.1, 'rockl'], [11, 1.85, .9, .75, 'rockl'], [18.4, .8, 9, .8, 'ruin'], [20, 1.6, 5.8, .8, 'ruin'], [21.4, 2.4, 3, .8, 'ruin'], [13.2, 2.4, 3.4, .2, 'branch', { one: 1 }], [30.2, 2.4, 3.6, .2, 'branch', { one: 1 }], [35.8, 0, 5.2, 12, 'jung'], [40.1, 1.1, .9, 1.1, 'rockl'], [40.1, 1.85, .9, .75, 'rockl']]],
   ['Harbour storm', 10, 40, [14, 30], [[10, 0, 22.4, .7, 'pier'], [10, 1, .9, 1, 'crate'], [10, 1.75, .9, .75, 'crate'], [17, 2.4, 3.6, .16, 'one', { one: 1 }], [23.4, .8, .56, .8, 'barrel', { hp: 20 }], [25, 1.7, 3, .16, 'one', { one: 1 }], [28.2, 3.4, 3.4, .16, 'one', { one: 1 }], [35.2, 0, 4.8, .7, 'pier'], [39.1, 1, .9, 1, 'crate'], [39.1, 1.75, .9, .75, 'crate']]],
   ['Ski lift', 12, 42, [16, 30], [[12, .6, 21, 12.6, 'snow'], [12, 1.7, 1.3, 1.1, 'logs'], [12, 2.45, 1.3, .75, 'logs'], [20.6, .62, 4, .2, 'ice', { ice: 1 }], [26.8, 1.5, 1, .9, 'snowman', { hp: 20, soft: 1 }], [21, 2.6, 1.9, .16, 'chair', { one: 1, move: [9, .4, 9, 0] }], [36, 0, 6, 12, 'snow'], [40.7, 1.1, 1.3, 1.1, 'logs'], [40.7, 1.85, 1.3, .75, 'logs']]],
-  ['Volcano lair', 33, 63, [37, 51], [[33, .3, 21.6, 12.3, 'basalt'], [33, 1.4, .9, 1.1, 'crate'], [33, 2.15, .9, .75, 'crate'], [40.4, 1.3, 1.6, 1, 'rockl'], [43.6, 2.6, 4.4, .2, 'grate', { one: 1 }], [49, 1.1, .56, .8, 'barrel', { hp: 20 }], [57.6, 0, 5.4, 12, 'basalt'], [58.6, 2.3, 3, .2, 'grate', { one: 1, chain: 1 }], [62.1, 1.1, .9, 1.1, 'crate'], [62.1, 1.85, .9, .75, 'crate']]],
+  ['Volcano lair', 33, 63, [37, 51], [[33, .3, 21.6, 12.3, 'basalt'], [33, 1.4, .9, 1.1, 'crate'], [33, 2.15, .9, .75, 'crate'], [40.4, 1.3, 1.6, 1, 'rockl'], [43.6, 2.6, 4.4, .2, 'grate', { one: 1 }], [49, 1.1, .56, .8, 'barrel', { hp: 20 }], [57.6, 0, 5.4, 12, 'basalt'], [58.6, 2.3, 3, .2, 'grate', { one: 1 }], [62.1, 1.1, .9, 1.1, 'crate'], [62.1, 1.85, .9, .75, 'crate']]],
   ['Pirate cove', 9, 39, [13, 34], [[9, .6, 30, 3.2, 'deck'], [9, 1.6, .9, 1, 'crate'], [9, 2.35, .9, .75, 'crate'], [16.7, 1.9, 2.7, 1.3, 'cabinp'], [21.4, 3.4, 5.2, .2, 'yard', { one: 1 }], [28.6, 1.4, .56, .8, 'barrel', { hp: 20 }], [38.1, 1.6, .9, 1, 'crate'], [38.1, 2.35, .9, .75, 'crate']]],
   ['Haunted manor', 32, 62, [36, 50], [[32, .3, 21.4, 12.3, 'manorf'], [32, 1.4, .9, 1.1, 'crate'], [32, 2.15, .9, .75, 'crate'], [38.2, 1.1, 1.4, .8, 'coffin'], [42.6, 2.5, 4, .2, 'books', { one: 1, move: [0, .4, 4.2, 0] }], [48, 1.3, 1.4, 1, 'crate'], [56.6, 0, 5.4, 12, 'grave'], [58.4, .8, .8, .8, 'tomb'], [61.2, 1, .8, 1, 'tomb'], [61.2, 1.75, .8, .75, 'tomb']]]
-].map(([name, a, b, at, solids, clip]) => ({ ...MAPS.find(m => m.name === name), duel: [a, b], at, clip, len: 70, look: null, rooms: null, trees: null, wheel: null, ship: null, hulk: 0, floor: 0, goal: 999, guns: [], zips: null, winds: null, solids }));
+].map(([name, a, b, at, solids, clip]) => { safer(solids, a, b, at); return [name, a, b, at, solids, clip] }).map(([name, a, b, at, solids, clip]) => ({ ...MAPS.find(m => m.name === name), duel: [a, b], at, clip, len: 70, look: null, rooms: null, trees: null, wheel: null, ship: null, hulk: 0, floor: 0, goal: 999, guns: [], zips: null, winds: null, solids }));

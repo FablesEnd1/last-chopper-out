@@ -301,6 +301,8 @@ function think(r) {
   }
   if (Math.abs(r.x - b.x) < .5) b.stuck++; else b.stuck = 0; b.x = r.x; let best = null;
   for (const d of [1, -1]) for (let k = 0; k <= 1; k += .1) { const f = fly(r.x, r.y, d, k, r.base, r.lean, r.vx - (r.base?.vx || 0)); if (!f) continue; if (f.s.kind === 'ceiling') continue; const edge = Math.min(f.x - f.s.x, f.s.x + f.s.w - f.x); let v = f.x - f.y*.35 - (edge < .2 ? .8 : 0) - k*.2 + rnd(.5); if (['chopper', 'balloon', 'ufo'].includes(m.ride) && r.x > m.goal - 3) v = f.x > r.x + 15 ? 20 : -Math.abs(f.x - m.goal - S.ride.ox)*2 + k*1.4; else if (!r.gun) for (const g of S.guns) if (g.t <= 0 && Math.abs(g.x - f.x) < .6 && Math.abs(g.y + 1.9 - f.y) < .6) v += .5; if (b.stuck > 2) v = f.x*.25 + rnd(5); if (!best || v > best.v) best = { v, d, k, f: [f.x, f.y, f.s.kind] } }
+  // nothing ahead to land on just now, but something is on its way back: stay put for it
+  if ((!best || best.f[0] < r.x + .3) && solids.some(s => s.move && s.x > r.x && s.x < r.x + 9) && (b.idle = (b.idle || 0) + 1) < 50) { b.wait = .1; b.stuck = 0; return } b.idle = 0;
   if (Math.abs(r.lean) > .3) { // still tipped over: if a jump from upright would be a good deal better, or this one has nowhere to land, get up first
     let up = -99; for (let k = 0; k <= 1; k += .1) { const f = fly(r.x, r.y, 1, k, r.base, 0); if (f && f.s.kind !== 'ceiling') up = Math.max(up, f.x - f.y*.35 - (Math.min(f.x - f.s.x, f.s.x + f.s.w - f.x) < .2 ? .8 : 0) - k*.2) }
     if ((b.held = (b.held || 0) + 1) < 16 && (!best || up > best.v + 1.6)) { b.wait = .09; return }
