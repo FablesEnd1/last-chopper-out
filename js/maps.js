@@ -125,13 +125,13 @@ const MAPS = [
     guns: [[12, 0, 'pistol'], [25, 0, 'hook'], [34.3, -.1, 'shield'], [43, 0, 'freeze'], [62, 0, 'medkit'], [54.6, 7.6, 'swap'], [67, 0, 'shotgun'], [80, 0, 'uzi'], [89, 0, 'bomb']] },
 
   // The beach, a rowing boat, the whole length of a ship's deck, and a galleon run aground.
-  { name: 'Pirate cove', ramps: [[55, 0, 60.3, 2.15, 0, 'mast']], ride: 'whale', shout: 'Get to the whale!', len: 105, goal: 98, theme: 'cove', water: -1.5, snap: 63,
+  { name: 'Pirate cove', ride: 'whale', shout: 'Get to the whale!', len: 105, goal: 98, theme: 'cove', water: -1.5, snap: 63,
     solids: [[-3, 7, 3, 20, 'cliffp'], [0, 0, 22, 12, 'sand'], [23.4, -.3, 3.3, .6, 'rowb', { move: [0, .4, 3.4, 0] }], [27.6, .6, 22, 3.2, 'deck'], [41.6, 1.9, 2.7, 1.3, 'cabinp'],
-      [52.4, 0, 45.6, 12, 'sand'], [63.2, 4.4, 13, 4.4, 'hullf'], [71.8, 6.6, 4.4, 2.2, 'mass']],
+      [52.4, 0, 45.6, 12, 'sand'], [60.5, 1.05, 2.5, 1.05, 'loot'], [55.4, 3.9, 3.7, .2, 'palmdeck', { one: 1, leg: 3.9 }], [63.2, 5.7, 13, 5.7, 'hullf'], [71.8, 7.9, 4.4, 2.2, 'mass']],
     hulk: 63.2,
     look: [[0, 11.5, 3], [20, 30.6, 28.2], [50.2, 58.9, 90]],
-    climbs: [[53, 63.2, 4.4, [[59.7, 1.9], [64.4, 4.4]]]],
-    guns: [[8, 0, 'pistol'], [18, 0, 'glove'], [32, .6, 'shotgun'], [43, 1.9, 'uzi'], [54.4, 0, 'hook'], [79, 0, 'medkit'], [67, 4.4, 'swap'], [74, 6.6, 'sniper'], [83, 0, 'freeze'], [89.6, 0, 'bomb']] },
+    climbs: [[52.4, 63.2, 5.7, [[61.7, 1.05], [57.7, 3.9], [64.6, 5.7]]]],
+    guns: [[8, 0, 'pistol'], [18, 0, 'glove'], [32, .6, 'shotgun'], [43, 1.9, 'uzi'], [54.4, 0, 'hook'], [79, 0, 'medkit'], [67, 5.7, 'swap'], [74, 7.9, 'sniper'], [83, 0, 'freeze'], [89.6, 0, 'bomb']] },
 
   // Through the graveyard and the old hall, over the drop on the chandelier, then the library.
   { name: 'Haunted manor', ride: 'coach', shout: 'Get to the ghost coach!', len: 109, goal: 101, theme: 'manor', snap: 27,

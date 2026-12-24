@@ -2,10 +2,9 @@
 /* A crook, 20 by 44 art pixels, feet at y. pose: 'stand', 'cheer' (arms up), 'hang' (one hand holding on) or 'aim' (holding out the gun). */
 function drawCrook(x, who, left, foot, s, { flip = 0, pose = 'stand', look = pose === 'stand' ? 'head' : 'yell', kick = 0, gun = '', up = 0 } = {}) {
   const P = people[who], f = flip ? 1 : 0, top = foot - 42*s, side = f ? -1 : 1, mid = left + 10*s;
-  const part = (im, dx, dy, px, py, turn = 0) => { x.save(); x.translate(mid + side*dx*s, top + dy*s); x.rotate(side*turn); x.drawImage(im, (f ? px - im.width : -px)*s, -py*s, im.width*s, im.height*s); x.restore() };
+  const part = (im, dx, dy, px, py, turn = 0) => { x.save(); x.translate(mid + side*dx*s, top + dy*s); x.rotate(side*turn); x.drawImage(im, (f ? px - im.width/Art.FINE : -px)*s, -py*s, im.width/Art.FINE*s, im.height/Art.FINE*s); x.restore() };
   const arms = pose === 'stand' ? [0, 0] : pose === 'cheer' ? [-2.35, 2.35] : pose === 'aim' ? [-1.57 - up, .15] : [2.9, -.5];
-  const all = [['arm', pose === 'cheer' ? -4 : -2, 13, 3, 1, arms[1]], ['legB', 0, 24, 7, 3, kick], ['leg', 0, 24, 7, 3, -kick], ['body', 0, 18, 7, 7.5, 0], ['head', 0, 8.5, 8, 9.5, 0], ['arm', pose === 'cheer' ? 4 : 1, 13, 3, 1, arms[0]]];
-  for (const [n, a, b, px, py, t] of all) part(P.edge[n === 'legB' ? 'leg' : n][f], a, b, px + 1, py + 1, t);
+  const all = [['armB', pose === 'cheer' ? -4 : -2, 13, 3, 1, arms[1]], ['legB', 0, 24, 7, 3, kick], ['leg', 0, 24, 7, 3, -kick], ['body', 0, 18, 7, 7.5, 0], ['head', 0, 8.5, 8, 9.5, 0], ['arm', pose === 'cheer' ? 4 : 0, 13, 3, 1, arms[0]]];
   const armLast = all.length - 1; all.forEach(([n, a, b, px, py, t], i) => { if (gun && i === armLast) { const G = Art.GUN[gun][f]; x.save(); x.translate(mid + side*s, top + 14*s); x.rotate(-side*up); x.drawImage(G, (f ? -6 - G.width : 6)*s, -5*s, G.width*s, G.height*s); x.restore() } part((n === 'head' ? P[look] : P[n])[f], a, b, px, py, t) });
 }
 
