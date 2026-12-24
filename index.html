@@ -10,7 +10,7 @@ html,body{height:100%}body{margin:0;overflow:hidden;background:#1fb4ee;color:#ff
 canvas{image-rendering:pixelated;display:block}#c{position:fixed;inset:0;width:100%;height:100%}h1,h2,p{margin:0;font-weight:400}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;position:relative;display:block;transition:transform .08s}button:focus{outline:none}
 button:hover,button:focus{transform:scale(1.09)}button:active{transform:scale(.97)}
-#mr:not(:focus):not(:hover),#md:not(:focus):not(:hover){filter:brightness(.7)}
+#games:has(#md:focus,#md:hover) #mr:not(:hover),#games:has(#mr:focus,#mr:hover) #md:not(:hover){filter:brightness(.7)}
 #menu,.screen{position:fixed;inset:0}.screen{overflow:hidden}
 /* every line of lettering is a little canvas put in by js/ui.js */
 .mid{position:absolute;left:50%;translate:-50%;display:grid;justify-items:center}
