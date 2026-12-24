@@ -46,7 +46,7 @@ function shop(p, g, x, y, w, name, k, wall, kind) { // a counter with somebody b
   // upstairs: gates, scanner, food court
   const b = X(32.6), v = X(60.7) - b; glass(p, b, Y(15), v, 5.6*T); p(b, Y(9.4), v, 24, WHITE); p(b, Y(9.4), v, 2, '#fff'); p(b, Y(9.4) + 23, v, 1, '#b4b5b9'); sheet(p, b, Y(8.2), v, 4*T);
   px(35, 5.7, 26, 30, '#23252b'); px(35.1, 5.6, 22, 13, '#4aa3dc'); px(35.15, 5.55, 9, 5, '#fff'); px(35.2, 4.85, 16, 5, '#4b5160');
-  { const x = X(42.4), y = Y(9), W = X(54.4) - x; p(x, y, W, 96, '#9c9ea5'); each(0, 96, 10, j => each(j/10 % 2 ? 0 : 8, W, 16, i => { const c = (i*7 + j*3) % 5; p(x + i, y + j, Math.min(15, W - i), 9, ['#c9ab7c', '#b8966a', '#d6bd92', '#bfa074', '#ccb084'][c]); p(x + i, y + j, Math.min(15, W - i), 1, '#e4d0aa') })); p(x, y - 3, W, 4, '#6d6f77'); shop(p, g, x + 12, y + 22, 100, 'NOODLES', '#c23b32', '#6d3b40', 'cook'); shop(p, g, x + W - 112, y + 22, 100, 'TOASTY', '#d0782a', '#54503c', 'lady'); p(x, y + 88, W, 8, '#8a7a64') }
+  { const x = X(39.4), y = Y(9), W = X(51.4) - x; p(x, y, W, 96, '#9c9ea5'); each(0, 96, 10, j => each(j/10 % 2 ? 0 : 8, W, 16, i => { const c = (i*7 + j*3) % 5; p(x + i, y + j, Math.min(15, W - i), 9, ['#c9ab7c', '#b8966a', '#d6bd92', '#bfa074', '#ccb084'][c]); p(x + i, y + j, Math.min(15, W - i), 1, '#e4d0aa') })); p(x, y - 3, W, 4, '#6d6f77'); shop(p, g, x + 12, y + 22, 100, 'NOODLES', '#c23b32', '#6d3b40', 'cook'); shop(p, g, x + W - 112, y + 22, 100, 'TOASTY', '#d0782a', '#54503c', 'lady'); p(x, y + 88, W, 8, '#8a7a64') }
   // roof terrace: a glass rail, plants, a telescope
   px(60.9, 8.1, 8*T, 18, '#ffffff38'); px(60.9, 8.15, 8*T, 2, '#5a5e68'); each(61, 69, 1.9, i => px(i, 8.1, 2, 18, '#5a5e68')); plant(p, X(62), Y(7.2)); plant(p, X(67.6), Y(7.2)); px(65, 8.4, 14, 6, '#4b5160'); px(65, 8.45, 4, 8, '#8f949f'); px(65.3, 8.1, 3, 18, '#6d7484');
   // the harbour, and the billboard on its two legs
@@ -61,6 +61,7 @@ function shop(p, g, x, y, w, name, k, wall, kind) { // a counter with somebody b
 /* Escalators: glass sides with a black hand rail, in front of the wall and behind the racers. */
 const last = PAINT.finish; PAINT.finish = (m, p, g, X, Y, px) => { last?.(m, p, g, X, Y, px); if (m.theme === 'dock') words(g, 'NORTHERN GULL', X(23), Y(.95), '#e8f0f8', 150, 16); for (const [x, h, x2, h2, v, kind] of m.ramps || []) { const a = X(x), n = X(x2) - a, y = i => Math.round(Y(h) - (Y(h) - Y(h2))*Math.max(0, Math.min(1, i/n)));
   const lo = Math.max(Y(h), Y(h2));
+  if (kind === 'mast') { PAINT.fallen(p, a, n, y, lo); continue }
   if (kind === 'gang') { for (let i = 0; i < n; i++) { const t = y(i); p(a + i, t, 1, lo - t, '#33425a'); p(a + i, t, 1, 4, i % 9 ? '#c48d54' : '#8a5e36'); p(a + i, t, 1, 1, '#eac08a'); p(a + i, t + 4, 1, 2, O); if ((i + t) % 12 < 2 && t + 8 < lo) p(a + i, t + 8, 1, lo - t - 8, '#4c6080'); p(a + i, t - 15, 1, 2, '#e6eef6'); if (i % 24 < 2) p(a + i, t - 14, 1, 14, '#b4c2d4') } continue }
   if (!v) { for (let i = 0; i < n; i++) { const t = y(i), H = lo - t + 10; if (t < lo) g.drawImage(g.canvas, a + i, lo, 1, H, a + i, t, 1, H) } continue } // a plain slope is the ground itself, pushed up
   for (let i = 0; i < n; i++) { p(a + i, y(i), 1, Y(h) - y(i) + 7, { street: '#d9b890', moon: '#d3d8ec' }[m.theme] || '#dedfe2'); p(a + i, y(i), 1, 5, '#c3c5ca') }
