@@ -73,10 +73,10 @@ const MAPS = [
   // Low gravity: up the crater rim, over the drop, through the base and out of its garden deck.
   { name: 'Moon base', ramps: [[13, 0, 19.4, 3], [57.4, 3, 63.8, 6.8, 1.7]], ride: 'rocket', shout: 'Get to the rocket!', len: 118, goal: 110, theme: 'moon', grav: .52, high: 13, snap: 41, snapH: 9,
     solids: [[-3, 9, 3, 21, 'moonwall'], [0, 0, 37.4, 12, 'moon'], [19.4, 3, 18, 15, 'moon'], [28.8, 5, 8.6, 2, 'rim'], [32.2, 12.8, 5.2, 7.8, 'rim'], [24.6, 11, 3.6, .3, 'hover', { one: 1, move: [0, .2, 5, 0] }], [38.7, 2.7, 2.6, .3, 'hover', { one: 1, move: [0, .5, 4, 0] }], [42.6, 3, 24, 15, 'station'], [48.6, 4, 1.4, 1, 'crateM'], [50, 5.4, 1.4, 2.4, 'crateM'], [51.4, 4, 1.4, 1, 'crateM'],
-      [63.8, 6.8, 16.6, 18.8, 'station'], [82.6, 4.4, 5, .25, 'panelM', { one: 1 }], [80.4, .4, 50, 12.4, 'moon'], [90.4, 1.6, 2.8, 1.2, 'lander'], [102, 1.2, 1.4, .8, 'tankc', { hp: 20 }]],
+      [63.8, 6.8, 16.6, 18.8, 'station'], [71.4, 9.6, 3, 2.8, 'gtank'], [82.6, 4.4, 5, .25, 'panelM', { one: 1 }], [80.4, .4, 50, 12.4, 'moon'], [90.4, 1.6, 2.8, 1.2, 'lander'], [102, 1.2, 1.4, .8, 'tankc', { hp: 20 }]],
     look: [],
     climbs: [[21, 32.2, 12.8, [[30.4, 5], [26.2, 11], [34.4, 12.8]]]],
-    guns: [[10, 0, 'pistol'], [31.3, 5, 'blower'], [34.6, 12.8, 'sniper'], [50.7, 5.4, 'shotgun'], [73, 6.8, 'jetpack'], [91.8, 1.6, 'swap']] },
+    guns: [[10, 0, 'pistol'], [31.3, 5, 'blower'], [34.6, 12.8, 'sniper'], [50.7, 5.4, 'shotgun'], [72.9, 9.6, 'jetpack'], [91.8, 1.6, 'swap']] },
 
   // A big wheel over the first drop, the fun house, and the swinging ship over the second.
   { name: 'Carnival', ride: 'coaster', shout: 'Get on the coaster!', len: 105.6, goal: 98, theme: 'fair', snap: 1, snapH: 7.6, wheel: [31.4, 2.4], ship: [73.2, 5.2],
