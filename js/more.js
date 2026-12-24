@@ -5,7 +5,7 @@
 const MORE = {
   // The multi-storey car park: up one ramp, back up the next, a running leap across the ramp hole, then down over the bus.
   Downtown: { at: 91, by: 54, solids: [[16, 3.4, 23, 15.4, 'park'], [12, 6.8, 9, .5, 'parkdeck'], [26, 6.8, 13, .5, 'parkdeck'], [29.6, 6.3, .7, 2.9, 'parkwall'], [42.4, 2.7, 7, 2.7, 'bus']],
-    ramps: [[10, 0, 16, 3.4, 0, 'park'], [21, 6.8, 26, 3.4, 0, 'deckr']], climbs: [[7, 29.6, 6.8, [[18, 3.4], [23.5, 5.2], [19.4, 6.8]]]],
+    ramps: [[10, 0, 16, 3.4, 0, 'park'], [21, 6.8, 26, 3.4, 0, 'deckr']], climbs: [[7, 29.6, 6.8, [[18, 3.4], [25.2, 3.9], [19.4, 6.8]]]],
     guns: [[17.6, 3.4, 'uzi'], [14, 6.8, 'swap'], [45.6, 2.7, 'bat']], signs: [[7, 2.4, 'ur'], [27.6, 5.4, 'ul'], [15.4, 9.2, 'r'], [40.6, 2.6, 'r']], old: [[20.2, 2.5, 'ur'], [46.4, 7, 'ur'], [62.6, 9, 'r'], [79, 2.6, 'r']] },
   // Chimney to chimney over the wide alley, in through the attic window, over the partition and out the other side.
   Rooftops: { at: 90, by: 48, floor: [[0, .6, 6, 12.6, 'cream'], [40.6, .6, 7.4, 12.6, 'cream']], solids: [[8, 1.6, 3, 14, 'chim'], [12.8, 2.7, 3, 15, 'chim'], [17.6, 3.8, 3, 16, 'chim'],
@@ -22,7 +22,7 @@ const MORE = {
     rooms: [[33.4, 47.8, 0, 3.8, 'SHED 4', ['crates', 'lamp', 'window', 'lamp', 'crates']]], posts: [3, 52.3],
     guns: [[12.75, 1.3, 'bat'], [44.6, .5, 'uzi'], [40.6, 5, 'hook']], signs: [[4, 2.6, 'r'], [29.4, 2.6, 'ur']], old: [[13, 2.4, 'ur'], [40.6, 7.8, 'r'], [65.4, 2.6, 'ur']] },
   // The baggage machine: three belts one above the other, each running the other way, and the chute out.
-  Airport: { at: 92.6, by: 48, solids: [[5, 9.4, 1, 6.4, 'machw'], [5, 10.4, 26, 1, 'machw'], [6, .3, 25, .3, 'beltw', { belt: 1.8 }], [9.4, 2.8, 18.2, .4, 'beltw', { belt: -1.8 }], [13, 5.4, 18, .4, 'beltw', { belt: 1.8 }], [31, 5.4, 1, 5.4, 'machw'], [41.6, 1.2, 2.4, 1.2, 'bags']],
+  Airport: { at: 92.6, by: 48, solids: [[5, 9.4, 1, 6.4, 'machw'], [5, 10.4, 26, 1, 'machw'], [6, .3, 25, .3, 'beltw', { belt: 1.8 }], [6, 2.8, 21.6, .4, 'beltw', { belt: -1.1 }], [13, 5.4, 18, .4, 'beltw', { belt: 1.8 }], [31, 5.4, 1, 5.4, 'machw'], [41.6, 1.2, 2.4, 1.2, 'bags']],
     ramps: [[32, 5.4, 39.6, 0, 5, 'chute']], rooms: [[6, 31, 0, 9.4, '', ['lamp', 'screen', 'lamp', 'screen', 'lamp', 'screen']]], climbs: [[5, 31, 5.4, [[26.4, 2.8], [14.2, 5.4]]]],
     guns: [[18, 2.8, 'glove'], [22, 5.4, 'rocket'], [44.8, 0, 'shield']], signs: [[3.4, 2.6, 'r'], [29.6, 2.2, 'u'], [18.4, 3.95, 'l'], [7.4, 5.4, 'u'], [27, 7.8, 'r']], old: [[13.6, 2.4, 'r'], [52.4, 7, 'ur'], [79.6, 2.6, 'r']] },
   // Up the snow steps, down the ski jump and off its lip, then over the drifting ice.
