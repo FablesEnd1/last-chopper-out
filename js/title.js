@@ -69,7 +69,7 @@ const Scene = (() => {
 function drawPodium(cv, champ) { // everybody on their step, the winner on the tallest one
   const all = [...S.R].sort((a, b) => (b.i === champ) - (a.i === champ) || S.score[b.i] - S.score[a.i]), order = all.length > 2 ? [all[1], all[0], all[2], all[3]].filter(Boolean) : all, x = cv.getContext('2d'); cv.width = order.length*46 + 4; cv.height = 104; x.imageSmoothingEnabled = false;
   order.forEach((r, n) => { const rank = all.indexOf(r), h = [44, 30, 22, 16][rank], a = 2 + n*46, y = 102 - h; x.fillStyle = '#fff'; x.fillRect(a - 2, y - 2, 48, h + 4); x.fillStyle = Type.INK; x.fillRect(a - 1, y - 1, 46, h + 2); x.fillStyle = COL[r.i]; x.fillRect(a, y, 44, h); x.fillStyle = '#ffffff55'; x.fillRect(a, y, 44, 2); x.fillStyle = '#00000033'; x.fillRect(a, y + h - 3, 44, 3);
-    drawCrook(x, pick[r.i], a + 12, y - 1, 1, { pose: rank ? 'stand' : 'cheer', look: rank ? 'out' : 'yell', flip: n > 1 || n === 1 && rank ? 1 : 0 }); const v = Type.word(S.trial ? S.took.toFixed(1) : S.score[r.i], '#ffffff', 1), k = h > 24 && !S.trial ? 2 : 1; x.drawImage(v, a + 22 - Math.round(v.width*k/2), y + Math.round(h/2 - v.height*k/2), v.width*k, v.height*k) });
+    drawCrook(x, pick[r.i], a + 12, y - 1, 1, { pose: rank ? 'stand' : 'cheer', look: rank ? 'out' : 'yell', flip: n > 1 || n === 1 && rank ? 1 : 0 }); const v = Type.word(S.trial ? (S.took || 0).toFixed(1) : S.score[r.i], '#ffffff', 1), k = h > 24 && !S.trial ? 2 : 1; x.drawImage(v, a + 22 - Math.round(v.width*k/2), y + Math.round(h/2 - v.height*k/2), v.width*k, v.height*k) });
 }
 
 function thumb(m, cv2, zoom = 1.6) { // a small picture of a map, cut from the real thing

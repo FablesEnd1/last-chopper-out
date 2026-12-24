@@ -37,14 +37,14 @@ function shop(p, g, x, y, w, name, k, wall, kind) { // a counter with somebody b
   // the kerb, with a rail along the water
   px(0, 1, 9*T, 2, '#4b5160'); each(0, 9, 1.5, i => px(i + .3, 1, 2, 20, '#4b5160')); lamp(p, X, Y, 2, 0); lamp(p, X, Y, 6.4, 0); px(6.9, .5, 34, 3, '#a5703c'); px(6.9, .85, 34, 3, '#c48d54'); px(7.1, .4, 2, 8, '#4b5160'); px(8.3, .4, 2, 8, '#4b5160');
   // the hall
-  const a = X(9), w = X(40) - a; glass(p, a, Y(15), w, 9.6*T); cornice(p, a, Y(5.5), w); sheet(p, a, Y(3.85), w, 3.85*T);
+  const a = X(9), w = X(40) - a; glass(p, a, Y(9.6), w, 4.2*T); p(a, Y(9.8), w, 14, '#e6e8ec'); p(a, Y(9.8), w, 2, '#ffffff'); p(a, Y(9.8) + 14, w, 2, '#a9abb1'); cornice(p, a, Y(5.5), w); sheet(p, a, Y(3.85), w, 3.85*T);
   px(9, 6.9, 78, 46, WHITE); px(9, 6.9, 78, 2, '#fff'); px(9, 4.7, 78, 3, '#b4b5b9'); px(9, 4.6, 16, 92, '#aeb1b8'); px(9, 4.6, 3, 92, '#d3d5d9'); each(0, 92, 8, j => { for (let i = 0; i < 16; i++) p(a + i, Y(4.6) + j + (i >> 1), 1, 2, '#9ca0a8') }); words(g, 'ARRIVALS', X(9.35), Y(5.6), '#5a5e68', 66, 8);
   // a stunt plane and a sign on wires
-  for (const x of [12.4, 14.2]) hang(p, X(x), 0, Y(6.3)); { const x = X(11.6), y = Y(6.2); p(x + 4, y + 8, 56, 14, '#e2563c'); p(x + 4, y + 8, 56, 3, '#f58a6c'); p(x + 4, y + 19, 56, 3, '#a8382a'); p(x + 56, y + 6, 10, 18, '#4b5160'); p(x + 66, y - 4, 2, 38, '#c8ccd4'); p(x, y - 4, 9, 14, '#f2c230'); p(x + 22, y - 6, 30, 4, '#f2c230'); p(x + 18, y + 24, 36, 4, '#f2c230'); for (const i of [24, 47]) p(x + i, y - 2, 2, 26, '#4b5160'); p(x + 32, y + 3, 9, 6, '#8fd8ee'); p(x + 40, y + 28, 7, 7, O); p(x + 14, y + 13, 14, 3, '#fff') }
-  for (const x of [22, 24.4]) hang(p, X(x), 0, Y(5.6)); { const x = X(21.6), y = Y(5.6); p(x, y, 62, 22, '#fff'); p(x, y + 21, 62, 1, '#b4b5b9'); words(g, 'UP UP', x + 5, y + 10, '#2f6fb8', 40, 8); words(g, '& AWAY', x + 5, y + 19, '#3f9a5a', 46, 8); for (let i = 0; i < 6; i++) p(x + 50 - i, y + 5 + i, 1 + i*2, 1, '#3f9a5a'); p(x + 49, y + 11, 3, 7, '#3f9a5a') }
+  for (const x of [12.4, 14.2]) hang(p, X(x), Y(9.1), Y(6.3) - Y(9.1)); { const x = X(11.6), y = Y(6.2); p(x + 4, y + 8, 56, 14, '#e2563c'); p(x + 4, y + 8, 56, 3, '#f58a6c'); p(x + 4, y + 19, 56, 3, '#a8382a'); p(x + 56, y + 6, 10, 18, '#4b5160'); p(x + 66, y - 4, 2, 38, '#c8ccd4'); p(x, y - 4, 9, 14, '#f2c230'); p(x + 22, y - 6, 30, 4, '#f2c230'); p(x + 18, y + 24, 36, 4, '#f2c230'); for (const i of [24, 47]) p(x + i, y - 2, 2, 26, '#4b5160'); p(x + 32, y + 3, 9, 6, '#8fd8ee'); p(x + 40, y + 28, 7, 7, O); p(x + 14, y + 13, 14, 3, '#fff') }
+  for (const x of [22, 24.4]) hang(p, X(x), Y(9.1), Y(5.6) - Y(9.1)); { const x = X(21.6), y = Y(5.6); p(x, y, 62, 22, '#fff'); p(x, y + 21, 62, 1, '#b4b5b9'); words(g, 'UP UP', x + 5, y + 10, '#2f6fb8', 40, 8); words(g, '& AWAY', x + 5, y + 19, '#3f9a5a', 46, 8); for (let i = 0; i < 6; i++) p(x + 50 - i, y + 5 + i, 1 + i*2, 1, '#3f9a5a'); p(x + 49, y + 11, 3, 7, '#3f9a5a') }
   times(p, g, X(21.4), Y(3.5), [['ROME', 'ON TIME'], ['OSLO', 'BOARD'], ['LIMA', 'LATE', '#ff6a5a']]);
   // upstairs: gates, scanner, food court
-  const b = X(32.6), v = X(60.7) - b; glass(p, b, Y(15), v, 5.6*T); p(b, Y(9.4), v, 24, WHITE); p(b, Y(9.4), v, 2, '#fff'); p(b, Y(9.4) + 23, v, 1, '#b4b5b9'); sheet(p, b, Y(8.2), v, 4*T);
+  const b = X(32.6), v = X(60.7) - b;  p(b, Y(9.4), v, 24, WHITE); p(b, Y(9.4), v, 2, '#fff'); p(b, Y(9.4) + 23, v, 1, '#b4b5b9'); sheet(p, b, Y(8.2), v, 4*T);
   px(35, 5.7, 26, 30, '#23252b'); px(35.1, 5.6, 22, 13, '#4aa3dc'); px(35.15, 5.55, 9, 5, '#fff'); px(35.2, 4.85, 16, 5, '#4b5160');
   { const x = X(39.4), y = Y(9), W = X(51.4) - x; p(x, y, W, 96, '#9c9ea5'); each(0, 96, 10, j => each(j/10 % 2 ? 0 : 8, W, 16, i => { const c = (i*7 + j*3) % 5; p(x + i, y + j, Math.min(15, W - i), 9, ['#c9ab7c', '#b8966a', '#d6bd92', '#bfa074', '#ccb084'][c]); p(x + i, y + j, Math.min(15, W - i), 1, '#e4d0aa') })); p(x, y - 3, W, 4, '#6d6f77'); shop(p, g, x + 12, y + 22, 100, 'NOODLES', '#c23b32', '#6d3b40', 'cook'); shop(p, g, x + W - 112, y + 22, 100, 'TOASTY', '#d0782a', '#54503c', 'lady'); p(x, y + 88, W, 8, '#8a7a64') }
   // roof terrace: a glass rail, plants, a telescope
@@ -60,7 +60,7 @@ function shop(p, g, x, y, w, name, k, wall, kind) { // a counter with somebody b
 /* The ship's name goes on after its side is painted. */
 /* Escalators: glass sides with a black hand rail, in front of the wall and behind the racers. */
 const last = PAINT.finish; PAINT.finish = (m, p, g, X, Y, px) => { last?.(m, p, g, X, Y, px); if (m.theme === 'dock') words(g, 'NORTHERN GULL', X(23), Y(.95), '#e8f0f8', 150, 16); for (const [x, h, x2, h2, v, kind] of m.ramps || []) { const a = X(x), n = X(x2) - a, y = i => Math.round(Y(h) - (Y(h) - Y(h2))*Math.max(0, Math.min(1, i/n)));
-  const lo = Math.max(Y(h), Y(h2));
+  const lo = Math.max(Y(h), Y(h2)); if (PAINT.slope[kind]) { PAINT.slope[kind](p, a, n, y, lo); continue }
   if (kind === 'mast') { PAINT.fallen(p, a, n, y, lo); continue }
   if (kind === 'gang') { for (let i = 0; i < n; i++) { const t = y(i); p(a + i, t, 1, lo - t, '#33425a'); p(a + i, t, 1, 4, i % 9 ? '#c48d54' : '#8a5e36'); p(a + i, t, 1, 1, '#eac08a'); p(a + i, t + 4, 1, 2, O); if ((i + t) % 12 < 2 && t + 8 < lo) p(a + i, t + 8, 1, lo - t - 8, '#4c6080'); p(a + i, t - 15, 1, 2, '#e6eef6'); if (i % 24 < 2) p(a + i, t - 14, 1, 14, '#b4c2d4') } continue }
   if (!v) { for (let i = 0; i < n; i++) { const t = y(i), H = lo - t + 10; if (t < lo) g.drawImage(g.canvas, a + i, lo, 1, H, a + i, t, 1, H) } continue } // a plain slope is the ground itself, pushed up

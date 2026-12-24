@@ -10,6 +10,7 @@ html,body{height:100%}body{margin:0;overflow:hidden;background:#1fb4ee;color:#ff
 canvas{image-rendering:pixelated;display:block}#c{position:fixed;inset:0;width:100%;height:100%}h1,h2,p{margin:0;font-weight:400}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;position:relative;display:block;transition:transform .08s}button:focus{outline:none}
 button:hover,button:focus{transform:scale(1.09)}button:active{transform:scale(.97)}
+#mr:not(:focus):not(:hover),#md:not(:focus):not(:hover){filter:brightness(.7)}
 #menu,.screen{position:fixed;inset:0}.screen{overflow:hidden}
 /* every line of lettering is a little canvas put in by js/ui.js */
 .mid{position:absolute;left:50%;translate:-50%;display:grid;justify-items:center}
@@ -19,7 +20,7 @@ button:hover,button:focus{transform:scale(1.09)}button:active{transform:scale(.9
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .stack{top:50%;translate:-50% -50%;gap:2.6vh}.dim{background:#06202fb0}
 .band{position:absolute;left:0;right:0;background:#ffffff26}
-#set{top:2.6vh}#play{bottom:4.5vh}
+#games{top:47vh;translate:-50% -50%;grid-auto-flow:column;gap:4vw}#games button{display:grid;justify-items:center;gap:1.6vh}#who{grid-auto-flow:column;gap:2vw;bottom:6vh}#set{top:2.6vh}#play{bottom:4.5vh}
 .side{position:absolute;width:50%;display:grid;justify-items:center;gap:1.1vh}#side1{left:50%}.solo .side{width:100%}.solo #side1{display:none}
 .pick{top:18.6vh}.low{top:75vh}
 .arrow{position:absolute;top:50vh;translate:0 -50%;z-index:1}
@@ -29,7 +30,7 @@ button:hover,button:focus{transform:scale(1.09)}button:active{transform:scale(.9
 #pb{position:fixed;left:0;top:0;width:60px;height:44px;display:none}.on #pb{display:block}#pb canvas{position:absolute;left:4px;top:4px}
 #touch{position:fixed;inset:auto 0 0;display:none;justify-content:space-between;padding:10px 8px}#touch span{display:flex;gap:4px}#touch button{width:58px;height:58px;display:grid;place-items:center;background:#f0483e;border:3px solid #0d0b14;box-shadow:inset 0 -6px 0 #0004}#touch span+span button{background:#4b7df0}
 .touch.on #touch{display:flex}.touch #ptr{display:none}
-@media(max-aspect-ratio:1/1){#hows{flex-direction:column;top:16vh;gap:2vh}.head{top:9vh}.pick{top:20vh}#ptr{display:none}#results .foot{flex-direction:column}#stand{bottom:36vh}}
+@media(max-aspect-ratio:1/1){#games{grid-auto-flow:row;gap:3vh}#hows{flex-direction:column;top:16vh;gap:2vh}.head{top:9vh}.pick{top:20vh}#ptr{display:none}#results .foot{flex-direction:column}#stand{bottom:36vh}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <canvas id="c" role="img" aria-label="Pixel art crooks racing to a getaway"></canvas>
@@ -37,8 +38,9 @@ button:hover,button:focus{transform:scale(1.09)}button:active{transform:scale(.9
 <button id="pb" aria-label="Pause"></button>
 <main id="menu">
 <section class="screen" id="title"><h1 class="sr">Last chopper out</h1><button class="mid" id="set" data-t="Settings" data-s="4" data-e="2"></button><button class="mid" id="play" data-first aria-label="Play"></button></section>
-<section class="screen" id="modes" hidden><button class="x"></button><div class="mid stack">
-<button id="m2r" data-t="Two player race" data-c="red" data-s="6" data-e="2"></button><button id="m2d" data-t="Two player duel" data-c="blue" data-s="6" data-e="2"></button><button id="m1r" data-t="One player race" data-c="green" data-s="6" data-e="2"></button><button id="m1d" data-t="One player duel" data-c="orange" data-s="6" data-e="2"></button><button id="mt" data-t="Time trial" data-c="yellow" data-s="6" data-e="2"></button></div></section>
+<section class="screen" id="modes" hidden><button class="x"></button><div class="mid head"><h2 data-t="Choose game" data-c="green" data-s="6" data-e="2"></h2></div>
+<div class="mid" id="games"><button id="mr" data-first aria-label="Race"></button><button id="md" aria-label="Duel"></button></div>
+<div class="mid foot" id="who"><button id="mp" data-b="blue" data-s="3"></button><button id="mt" data-t="Time trial" data-b="orange" data-s="3"></button></div></section>
 <section class="screen" id="maps" hidden><button class="x"></button><div class="mid head"><h2 data-t="Choose map" data-c="green" data-s="6" data-e="2"></h2><p id="mname" data-s="4" data-e="2"></p></div>
 <button class="arrow" id="mleft" style="left:2vw" data-t="&lt;" data-s="6" data-e="2" aria-label="Previous map"></button><button class="arrow" id="mright" style="right:2vw" data-t="&gt;" data-s="6" data-e="2" aria-label="Next map"></button>
 <div class="mid" style="top:65.5vh"><p id="best" data-c="yellow" data-s="3"></p></div><button class="mid foot" id="mgo" data-first data-t="Next" data-b="green" data-s="4"></button></section>
@@ -56,6 +58,7 @@ button:hover,button:focus{transform:scale(1.09)}button:active{transform:scale(.9
 </main>
 <script src="https://cdn.jsdelivr.net/npm/planck@1.5.0/dist/planck.min.js"></script>
 <script src="js/maps.js"></script>
+<script src="js/more.js"></script>
 <script src="js/acts.js"></script>
 <script src="js/props.js"></script>
 <script src="js/sim.js"></script>
@@ -71,6 +74,7 @@ button:hover,button:focus{transform:scale(1.09)}button:active{transform:scale(.9
 <script src="js/stage.js"></script>
 <script src="js/climb.js"></script>
 <script src="js/places.js"></script>
+<script src="js/beats.js"></script>
 <script src="js/fx.js"></script>
 <script src="js/critters.js"></script>
 <script src="js/type.js"></script>

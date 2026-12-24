@@ -20,7 +20,7 @@ PAINT.hover = (p, x, y, w, h) => { p(x, y, w, h, O); p(x + 1, y + 1, w - 2, 3, '
 PAINT.tankc = (p, x, y, w, h) => { p(x, y, w, h, O); p(x + 1, y + 1, w - 2, h - 2, '#f0b83c'); p(x + 1, y + 1, 3, h - 2, '#ffe08a'); p(x + 1, y + h/2 - 1, w - 2, 3, '#26262d'); p(x + w/2 - 2, y - 2, 4, 2, '#6d7484') };
 const made = new Map();
 // A picture of one moving or breakable thing. It has 60 pixels of headroom for hooks, seats and the like.
-Art.sprite = s => { const k = s.kind + s.w + s.h + (s.c || 0); if (made.has(k)) return made.get(k); const [c, g, p] = cv(s.w*T + 8, s.h*T + 72); PAINT[s.kind](p, 4, 60, s.w*T, s.h*T, S0(), s, g); made.set(k, c); return c }; const S0 = () => '';
+Art.sprite = s => { const k = s.kind + s.w + s.h + (s.c || 0); if (made.has(k)) return made.get(k); const [c, g, p] = cv(s.w*T + 8, s.h*T + 84); PAINT[s.kind](p, 4, 60, s.w*T, s.h*T, S0(), s, g); made.set(k, c); return c }; const S0 = () => '';
 
 /* ---------- harbour ---------- */
 const BOX = [['#2f6f9b', '#235574', '#5a9ac4'], ['#c05a34', '#8f3f22', '#e08a5e'], ['#4a8a5a', '#35663f', '#76b586'], ['#d8a42c', '#a37a1a', '#f4cc6a'], ['#8a8f9c', '#666b78', '#b3b8c4']];

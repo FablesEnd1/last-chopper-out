@@ -10,7 +10,7 @@ document.body.classList.toggle('touch', touch);
 const size = n => Math.max(1, Math.round(n*(innerWidth > innerHeight ? Math.min(innerWidth/1280, innerHeight/720) : Math.min(innerWidth/620, innerHeight/900))));
 const show1 = (v, s) => { const c = document.createElement('canvas'); c.width = v.width; c.height = v.height; c.getContext('2d').drawImage(v, 0, 0); c.style.width = v.width*s + 'px'; c.style.height = v.height*s + 'px'; c.setAttribute('aria-hidden', 'true'); return c };
 const ptr = show1(Art.GUN.pistol[1], 1); ptr.id = 'ptr';
-const aimAt = b => { const s = size(5), im = Art.GUN.pistol[1]; ptr.style.width = im.width*s + 'px'; ptr.style.height = im.height*s + 'px'; if (b && b.tagName === 'BUTTON' && !b.matches('.x,.arrow,#pb,#touch button,#how button')) b.append(ptr); else ptr.remove() };
+const aimAt = b => { const s = size(5), im = Art.GUN.pistol[1]; ptr.style.width = im.width*s + 'px'; ptr.style.height = im.height*s + 'px'; if (b && b.tagName === 'BUTTON' && !b.matches('.x,.arrow,#mr,#md,#pb,#touch button,#how button')) b.append(ptr); else ptr.remove() };
 function paint(el) {
   const d = el.dataset, t = d.t || ''; let s = size(d.v !== undefined && innerWidth < innerHeight ? 3 : +d.s || 3); const v = d.b ? Type.button(t, d.b, { w: 44 }) : Type.word(t, d.c || 'white', +d.e || 1), val = d.v ? Type.word(d.v, 'yellow', 1) : null; while (s > 1 && (v.width + (val ? val.width + 6 : 0))*s > innerWidth*.96) s--;
   el.replaceChildren(...(t ? [show1(v, s)] : []), ...(val ? [show1(val, s)] : [])); const full = t + (d.v ? ': ' + d.v : ''); if (el.tagName === 'BUTTON') { if (t.length > 1) el.setAttribute('aria-label', full) } else { el.setAttribute('role', el.tagName === 'H2' ? 'heading' : 'text'); el.setAttribute('aria-label', full) } if (document.activeElement === el) aimAt(el);
@@ -24,7 +24,7 @@ function fixed() { // the pieces that are not words: the way back, the big play 
   const s = Math.max(1, Math.round(Math.min(innerWidth/420, innerHeight/235, 3))); $('pb').replaceChildren(show1(px(14, 16, p => { for (const x of [0, 8]) { p(x, 0, 6, 16, Type.INK); p(x + 1, 1, 4, 14, '#fff') } }), s));
   for (const p of [0, 1]) { const v = Type.keys([[p ? 'IO' : 'WE', 'Lean and leap'], [p ? 'P' : 'R', 'Weapon']], p ? 'blue' : 'red'); $('k' + p).replaceChildren(show1(v, Math.min(size(2), Math.max(1, Math.floor(innerWidth*(players > 1 ? .48 : .96)/v.width))))); $('k' + p).setAttribute('aria-label', p ? 'I and O lean and leap, P weapon' : 'W and E lean and leap, R weapon'); $('k' + p).setAttribute('role', 'text') }
 }
-addEventListener('resize', () => { letters(); if (S.mode && screen === 'results') stand() }); addEventListener('focusin', e => aimAt(e.target)); addEventListener('focusout', () => ptr.remove());
+addEventListener('resize', () => { letters(); if (screen === 'modes') gameCards(); if (S.mode && screen === 'results') stand() }); addEventListener('focusin', e => aimAt(e.target)); addEventListener('focusout', () => ptr.remove());
 
 /* ---------- moving between screens ---------- */
 function show(name, focus) {
@@ -37,9 +37,17 @@ const go = (id, f) => $(id).onclick = () => { blip('get', .7); f() };
 
 /* ---------- title, how to play, settings ---------- */
 go('play', () => modes()); go('set', () => settings('title'));
-const modes = () => { S.mode = 0; paused = false; music(); show('modes', trial ? 'mt' : 'm' + players + (duel ? 'd' : 'r')) };
+const modes = () => { S.mode = 0; paused = false; music(); gameCards(); show('modes', trial ? 'mt' : duel ? 'md' : 'mr') };
+/* Two pictures to choose from, and one switch for how many play. */
+function gameCards() {
+  const pic = (sky, ground, f) => { const c = document.createElement('canvas'); c.width = 132; c.height = 84; const x = c.getContext('2d'), p = (a, b, w, h, k) => { x.fillStyle = k; x.fillRect(a, b, w, h) }; p(0, 0, 132, 84, '#fff'); p(2, 2, 128, 80, Type.INK); x.save(); x.beginPath(); x.rect(4, 4, 124, 76); x.clip(); p(4, 4, 124, 76, sky); f(x, p); p(4, 66, 124, 14, ground); x.restore(); return c };
+  const race = pic('#7fd4f4', '#4d505a', (x, p) => { for (const [a, h] of [[8, 30], [26, 42], [46, 26], [64, 38], [86, 30], [106, 44]]) p(a, 66 - h, 17, h, '#a9dff2'); x.drawImage(Art.truck, 74, 66 - Art.truck.height + 3); }), arena = pic('#f0a070', '#a8503f', (x, p) => { p(4, 30, 124, 30, '#e88f64'); p(56, 58, 20, 8, '#5d3c22') });
+  const g1 = race.getContext('2d'), g2 = arena.getContext('2d'); if (players > 1) drawCrook(g1, pick[1], 16, 66, 1, { pose: 'aim', gun: 'pistol' }); drawCrook(g1, pick[0], 42, 66, 1, { pose: 'aim', gun: 'uzi' }); drawCrook(g2, pick[0], 24, 66, 1, { pose: 'aim', gun: 'shotgun' }); drawCrook(g2, pick[players > 1 ? 1 : 2], 92, 66, 1, { pose: 'aim', gun: 'shotgun', flip: 1 });
+  const flat = innerWidth*1.1 > innerHeight, s = Math.max(1, Math.min(size(3.4), Math.floor((flat ? innerHeight*.38 : innerHeight*.2)/84*2)/2, Math.floor(innerWidth*(flat ? .4 : .7)/132*2)/2)), w = Math.max(2, Math.min(size(5), Math.floor(s*1.6))); $('who').style.gridAutoFlow = flat ? 'column' : 'row'; $('games').style.gridAutoFlow = flat ? 'column' : 'row'; $('mr').replaceChildren(show1(race, s), show1(Type.word('Race', 'red', 2), w)); $('md').replaceChildren(show1(arena, s), show1(Type.word('Duel', 'blue', 2), w)); write('mp', players > 1 ? '< 2 players >' : '< 1 player >'); $('mt').hidden = players > 1; if (document.activeElement && !document.activeElement.offsetParent) $('mr').focus();
+}
+go('mp', () => { players = 3 - players; trial = false; keep(); gameCards(); aimAt($('mp')) });
 go('mt', () => { trial = true; duel = false; players = 1; keep(); maps() });
-for (const n of [1, 2]) for (const d of [0, 1]) go('m' + n + (d ? 'd' : 'r'), () => { players = n; duel = !!d; trial = false; keep(); if (duel) lineup(); else maps() });
+for (const [id, d] of [['mr', false], ['md', true]]) go(id, () => { duel = d; trial = false; keep(); if (duel) lineup(); else maps() });
 function settings(back) { from = back; $('settings').classList.toggle('dim', back === 'paused'); rows(); show('settings') }
 const cycle = (list, v) => list[(list.indexOf(v) + 1) % list.length];
 const ROWS = {
@@ -138,7 +146,7 @@ for (const b of document.querySelectorAll('#touch button')) { b.onpointerdown = 
 let last = 0, acc = 0; function frame(t) {
   requestAnimationFrame(frame); if (S.mode && !paused && !screen) pace(t - last); const wall = Math.min(.08, (t - last)/1000 || 0), real = wall*(S.twist === 'fast' ? 1.5 : 1); last = t; if (Replay.on) return Replay.show(wall); // asked for first, so one bad frame can't stop the game
   if (screen && !S.mode) { // the menus have their own picture
-    g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; const s = t/1000; if (screen === 'title') Scene.title(s); else if (screen === 'maps') Scene.maps(s, wall); else if (screen === 'lineup') Scene.crooks(s, wall, players > 1, ready); else { Scene.tilted(s); if (screen === 'settings') Scene.shade(.18, .84) } return }
+    g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; const s = t/1000; if (screen === 'title') Scene.title(s); else if (screen === 'maps') Scene.maps(s, wall); else if (screen === 'lineup') Scene.crooks(s, wall, players > 1, ready); else { Scene.tilted(s, screen !== 'modes' && screen !== 'settings'); if (screen === 'settings') Scene.shade(.18, .84); if (screen === 'modes') Scene.shade(.2, .8) } return }
   if (!paused && S.phase !== 'done') {
     let dt = real; if (hold > 0) { hold -= real; dt = real*.05 } else if (slow > 0) { slow -= real; dt = real*.35 } // a short freeze on hard hits, slow motion when somebody gets away
     acc += dt; while (acc > Sim.DT) { Sim.tick(); Trial.tick(); stepped(); acc -= Sim.DT } mix = acc/Sim.DT; scroll += dt; shake = Math.max(0, shake - real); wipe = Math.max(0, wipe - real*1.7); bolt = Math.max(0, bolt - real*1.6); ambient(dt); moveBits(dt); Critters.move(dt); if (!trial) Replay.record();

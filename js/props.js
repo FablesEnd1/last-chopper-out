@@ -34,18 +34,7 @@ for (const k in LOOSE) { const [w, h, zip, round, paint] = LOOSE[k], a = documen
 /* Where they lie, map by map: [x, height of the ground, kind, kind, ...]; a second kind stands on top of the first. */
 // Only things that belong to the place, and few of them: the ground should be clear to run on.
 const LITTER = {
-  Downtown: [[17.4, 0, 'cone'], [43.4, 4.2, 'ball'], [61.6, 7.2, 'bucket'], [78, 0, 'cone']],
-  Rooftops: [[9.2, 0, 'cooler'], [32, .8, 'box'], [74.6, -.2, 'chair']],
-  'Freight train': [[11.2, 0, 'barrel'], [35.2, 0, 'case'], [94, 0, 'box']],
-  'Harbour storm': [[4.6, 0, 'barrel'], [38.6, 3.6, 'bucket'], [84.4, 0, 'box']],
-  Airport: [[3.6, 0, 'case'], [12.6, 0, 'wet'], [36, 4.2, 'case2'], [84, 0, 'case']],
-  'Ski lift': [[7, 0, 'snowball'], [27.6, .6, 'sled'], [87.4, .6, 'snowball']],
-  'Moon base': [[6, 0, 'can'], [44.6, 3, 'can'], [97.8, .4, 'can']],
-  Carnival: [[17, 0, 'ball'], [42, 0, 'bear'], [80, 0, 'ball']],
-  'Desert town': [[11.8, 0, 'weed'], [52, .3, 'weed'], [72, 0, 'barrel']],
-  'Jungle temple': [[9, 0, 'coconut'], [33, 0, 'vase'], [86, 0, 'coconut']],
-  Castle: [[14.6, 0, 'helm'], [59.6, 0, 'barrel'], [92, 0, 'hay']],
-  'Volcano lair': [[13, 0, 'drum'], [62, 0, 'drum'], [86, 0, 'drum']],
-  'Pirate cove': [[15, 0, 'coconut'], [35.6, .6, 'bucket'], [86, 0, 'chest']],
-  'Haunted manor': [[9, 0, 'pumpkin'], [30.6, .2, 'chair'], [71.6, .3, 'bookp'], [86, 0, 'pumpkin']]
+  Downtown: [[17.4, 0, 'cone'], [78, 0, 'cone']], Rooftops: [[9.2, 0, 'cooler']], 'Freight train': [[11.2, 0, 'barrel'], [94, 0, 'box']], 'Harbour storm': [[4.6, 0, 'barrel']],
+  Airport: [[3.6, 0, 'case'], [36, 4.2, 'case2']], 'Ski lift': [[27.6, .6, 'sled']], 'Moon base': [[44.6, 3, 'can']], Carnival: [[17, 0, 'ball']], 'Desert town': [[11.8, 0, 'weed'], [52, .3, 'weed'], [72, 0, 'barrel']],
+  'Jungle temple': [[9, 0, 'coconut']], Castle: [[14.6, 0, 'helm'], [59.6, 0, 'barrel']], 'Volcano lair': [[13, 0, 'drum'], [62, 0, 'drum']], 'Pirate cove': [[15, 0, 'coconut']], 'Haunted manor': [[9, 0, 'pumpkin'], [71.6, .3, 'bookp']]
 };
