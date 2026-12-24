@@ -53,7 +53,7 @@ PAINT.slope = {
 const back = {
   street(p, g, X, Y) { const a = X(10), W = X(39) - a; p(a, Y(10), W, 200, '#a3a49f'); for (const h of [6.8, 3.4]) { p(a, Y(h - .5), W, 5, '#85867f') } each(0, W, 96, i => { p(a + i, Y(10), 10, 200, '#c2c2ba'); p(a + i, Y(10), 2, 200, '#dcdcd4') }); p(a, Y(10), W, 9, '#c2c2ba'); { const x = X(19), y = Y(9.6); p(x, y, 34, 34, '#2f6fb8'); words(g, 'P', x + 10, y + 26, '#fff', 20, 24) }
     const car = (x, y, k) => { p(x, y - 14, 52, 9, k); p(x + 10, y - 22, 28, 9, k); p(x + 12, y - 20, 11, 7, '#8fc0d0'); p(x + 25, y - 20, 11, 7, '#8fc0d0'); disc(p, x + 11, y - 4, 4, O); disc(p, x + 41, y - 4, 4, O) }; car(X(31.5), Y(6.8), '#6a9a78'); car(X(35), Y(6.8), '#b88a58'); car(X(24.8), Y(3.4), '#8a78a8') },
-  roofs() {}, train() {}, snow(p, g, X, Y) { for (const x of [6.6, 10.6]) post(p, X(x), Y(8.6 - (x < 8 ? 2.2 : 0)), 30, 3, '#6d7ca8', '#a8b8dc') },
+  roofs() {}, train() {}, snow() {},
   dock(p, g, X, Y) { }, 
   airport(p, g, X, Y) { },
   moon(p, g, X, Y) { },
