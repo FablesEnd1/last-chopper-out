@@ -6,22 +6,22 @@ let seed = 1; const rn = () => (seed = (seed*16807) % 2147483647)/2147483647, O 
 /* ---------- people: our own cast ----------
    Painted at two pixels to every one of the map's, with no outline: big plain shapes, one light edge, one dark edge, a dot for an eye. */
 const FINE = 2, CAST = [
-  { n: 'Beanie', skin: '#ecc09a', top: '#d8463a', leg: '#3f5f9e', shoe: '#3a3a40', hat: 'beanie', hc: '#f0e6cf', hair: '#6b4630', pocket: 1 },
-  { n: 'Chef', skin: '#9a6644', top: '#f6f5f0', leg: '#6d7484', shoe: '#33333a', hat: 'chef', hc: '#ffffff', hair: '#2b1d18', apron: '#e2873f' },
-  { n: 'Granny', skin: '#f4d0b2', top: '#a673cc', leg: '#c2a88a', shoe: '#7a4a3a', hat: 'bun', hc: '#dfe2e8', hair: '#dfe2e8', beads: '#fff3d0' },
-  { n: 'Builder', skin: '#dba775', top: '#f59332', leg: '#3f74a8', shoe: '#8a5a34', hat: 'hard', hc: '#ffd548', hair: '#5a3c28', tape: '#fdf6a0' },
-  { n: 'Punk', skin: '#f4cdac', top: '#3a3a44', leg: '#5a4a6e', shoe: '#c23b4a', hat: 'mohawk', hc: '#4fd884', hair: '#4fd884', tee: '#f0f0f0' },
+  { n: 'Beanie', brow: 1, ear: 1, skin: '#ecc09a', top: '#d8463a', leg: '#3f5f9e', shoe: '#3a3a40', hat: 'beanie', hc: '#f0e6cf', hair: '#6b4630', pocket: 1 },
+  { n: 'Chef', build: 'wide', brow: 1, ear: 1, skin: '#9a6644', top: '#f6f5f0', leg: '#6d7484', shoe: '#33333a', hat: 'chef', hc: '#ffffff', hair: '#2b1d18', apron: '#e2873f' },
+  { n: 'Granny', skirt: '#7d5a9c', skin: '#f4d0b2', top: '#a673cc', leg: '#c2a88a', shoe: '#7a4a3a', hat: 'bun', hc: '#dfe2e8', hair: '#dfe2e8', beads: '#fff3d0' },
+  { n: 'Builder', build: 'wide', brow: 1, ear: 1, skin: '#dba775', top: '#f59332', leg: '#3f74a8', shoe: '#8a5a34', hat: 'hard', hc: '#ffd548', hair: '#5a3c28', tape: '#fdf6a0' },
+  { n: 'Punk', build: 'slim', ear: 1, skin: '#f4cdac', top: '#3a3a44', leg: '#5a4a6e', shoe: '#c23b4a', hat: 'mohawk', hc: '#4fd884', hair: '#4fd884', tee: '#f0f0f0' },
   { n: 'Diver', skin: '#8a5838', top: '#2f8aa3', leg: '#2f8aa3', shoe: '#f2c230', hat: 'mask', hc: '#2c343e', hair: '#2c343e', side: '#f2c230', sleeve: 1 },
-  { n: 'Boss', skin: '#e8b795', top: '#59657a', leg: '#59657a', shoe: '#2c2a30', hat: 'slick', hc: '#4a3426', hair: '#4a3426', tie: '#d8463a', sleeve: 1 },
-  { n: 'Runner', skin: '#75492f', top: '#4cc27c', leg: '#75492f', shoe: '#f4f4f4', hat: 'band', hc: '#241d1e', hair: '#241d1e', shorts: '#f0ece0', number: 1, bare: 1 },
+  { n: 'Boss', brow: 0, ear: 1, skin: '#e8b795', top: '#59657a', leg: '#59657a', shoe: '#2c2a30', hat: 'slick', hc: '#4a3426', hair: '#4a3426', tie: '#d8463a', sleeve: 1 },
+  { n: 'Runner', build: 'slim', ear: 1, tail: ['#ffffff', 3, 9, -.62], skin: '#75492f', top: '#4cc27c', leg: '#75492f', shoe: '#f4f4f4', hat: 'band', hc: '#241d1e', hair: '#241d1e', shorts: '#f0ece0', number: 1, bare: 1 },
   { n: 'Astronaut', skin: '#f0f3fa', top: '#f0f3fa', leg: '#f0f3fa', shoe: '#8d97ad', hat: 'helmet', hc: '#2c3f66', hair: '#fff', pack: '#ef7d42', sleeve: 1 },
-  { n: 'Pirate', skin: '#dba775', top: '#f2ead8', leg: '#7a4f34', shoe: '#33262a', hat: 'pirate', hc: '#33303c', hair: '#4a3026', coat: '#a8323a', sleeve: '#a8323a' },
-  { n: 'Wizard', skin: '#f4d0b2', top: '#6b5ac8', leg: '#6b5ac8', shoe: '#8a5a34', hat: 'wizard', hc: '#6b5ac8', hair: '#f4f5fa', stars: '#ffe27a', sleeve: 1 },
+  { n: 'Pirate', ear: 1, tail: ['#8a2830', 12, 13, -.05], skin: '#dba775', top: '#f2ead8', leg: '#7a4f34', shoe: '#33262a', hat: 'pirate', hc: '#33303c', hair: '#4a3026', coat: '#a8323a', sleeve: '#a8323a' },
+  { n: 'Wizard', tail: ['#4f3fa8', 13, 22, -.24], skin: '#f4d0b2', top: '#6b5ac8', leg: '#6b5ac8', shoe: '#8a5a34', hat: 'wizard', hc: '#6b5ac8', hair: '#f4f5fa', stars: '#ffe27a', sleeve: 1 },
   { n: 'Robot', skin: '#b9c4d4', top: '#b9c4d4', leg: '#8d99ad', shoe: '#5d6880', hat: 'robot', hc: '#b9c4d4', hair: '#b9c4d4', panel: '#4b566b', sleeve: 1 },
-  { n: 'Viking', skin: '#f4cbaa', top: '#8a6244', leg: '#a8966e', shoe: '#5a4030', hat: 'viking', hc: '#b9c1cf', hair: '#e58238', fur: '#e6d4a8' },
-  { n: 'Cowboy', skin: '#e2ad7c', top: '#e0c795', leg: '#4a77a6', shoe: '#7a4a2a', hat: 'cowboy', hc: '#b57f48', hair: '#6b4630', waist: '#9a5834', scarf: '#d8463a', sleeve: 1 },
-  { n: 'Skeleton', skin: '#f4f1e4', top: '#35333f', leg: '#35333f', shoe: '#f4f1e4', hat: 'skull', hc: '#f4f1e4', hair: '#f4f1e4', bones: '#f4f1e4', sleeve: 1 },
-  { n: 'Ninja', skin: '#e8b795', top: '#454a66', leg: '#454a66', shoe: '#2c2f44', hat: 'ninja', hc: '#454a66', hair: '#454a66', sash: '#e0483c', sleeve: 1 }];
+  { n: 'Viking', build: 'wide', tail: ['#7a3a30', 13, 18, -.24], skin: '#f4cbaa', top: '#8a6244', leg: '#a8966e', shoe: '#5a4030', hat: 'viking', hc: '#b9c1cf', hair: '#e58238', fur: '#e6d4a8' },
+  { n: 'Cowboy', build: 'slim', brow: 1, ear: 1, tail: ['#d8463a', 5, 8, -.3], skin: '#e2ad7c', top: '#e0c795', leg: '#4a77a6', shoe: '#7a4a2a', hat: 'cowboy', hc: '#b57f48', hair: '#6b4630', waist: '#9a5834', scarf: '#d8463a', sleeve: 1 },
+  { n: 'Skeleton', build: 'slim', skin: '#f4f1e4', top: '#35333f', leg: '#35333f', shoe: '#f4f1e4', hat: 'skull', hc: '#f4f1e4', hair: '#f4f1e4', bones: '#f4f1e4', sleeve: 1 },
+  { n: 'Ninja', build: 'slim', tail: ['#e0483c', 3, 15, -.62], skin: '#e8b795', top: '#454a66', leg: '#454a66', shoe: '#2c2f44', hat: 'ninja', hc: '#454a66', hair: '#454a66', sash: '#e0483c', sleeve: 1 }];
 const flip = c => { const [d, g] = cv(c.width, c.height); g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(c, 0, 0); return d };
 const tint = (k, t) => { const n = parseInt(k.length === 4 ? k.slice(1).replace(/./g, '$&$&') : k.slice(1), 16), m = t < 0 ? 0 : 255, q = Math.abs(t), f = v => Math.round(v + (m - v)*q); return '#' + ((f(n >> 16) << 16) + (f(n >> 8 & 255) << 8) + f(n & 255)).toString(16).padStart(6, '0') };
 function person(k) { // every part faces right; each is returned with a mirrored twin
@@ -48,21 +48,28 @@ function person(k) { // every part faces right; each is returned with a mirrored
     skull() { h(5, 5, 21, 4, H1); h(5, 5, 21, 2, '#fff'); h(18, 13, 7, 7, INK); h(20, 15, 2, 2, '#ff5a4d'); h(26, 18, 2, 3, INK); h(11, 23, 16, 1, dk(H1)); h(14, 26, 12, 1, INK); for (const x of [15, 18, 21, 24]) h(x, 24, 1, 5, INK); h(4, 25, 5, 6, '#00000000') },
     ninja() { h(4, 4, 23, 27, H1); h(4, 4, 23, 2, lt(H1, .2)); h(4, 4, 2, 27, dk(H1)); h(4, 8, 24, 4, k.sash); h(4, 11, 24, 1, dk(k.sash)); h(0, 8, 4, 3, k.sash); h(0, 11, 3, 7, dk(k.sash)); h(13, 13, 15, 7, S0); h(20, 14, 3, 4, INK) }
   })[k.hat]();
+  if (face0 && k.hat !== 'skull' && k.hat !== 'ninja') { h(28, 17, 2, 4, S0); h(28, 20, 2, 1, dk(S0, .2)); h(28, 17, 2, 1, lt(S0)) } // a nose that stands out from the face
+  if (k.ear) { h(11, 17, 4, 5, dk(S0, .1)); h(12, 18, 2, 3, dk(S0, .28)); h(11, 17, 4, 1, lt(S0, .15)) } if (k.brow) h(18, 12, 7, 2, dk(k.hair, .2));
   // the chest
   slab(b, 5, 1, 18, 31, k.top); b(12, 0, 9, 2, dk(S0)); if (k.tee) { b(15, 2, 7, 30, k.tee); b(13, 2, 2, 30, lt(k.top)); b(17, 9, 4, 4, '#d8463a') } if (k.pocket) { b(16, 10, 5, 5, dk(k.top, .1)); b(16, 10, 5, 1, lt(k.top)) }
   if (k.apron) { b(13, 9, 10, 23, k.apron); b(13, 9, 10, 1, lt(k.apron)); b(16, 2, 2, 8, k.apron); b(15, 18, 7, 1, dk(k.apron)) } if (k.beads) for (const [x, y] of [[13, 3], [15, 5], [17, 6], [19, 6], [21, 5]]) b(x, y, 2, 2, k.beads); if (k.tape) { b(5, 20, 18, 4, k.tape); b(17, 2, 3, 18, k.tape) }
   if (k.side) { b(5, 2, 4, 30, k.side); b(17, 8, 5, 3, k.side) } if (k.tie) { b(15, 1, 8, 13, '#fff'); b(18, 2, 3, 13, k.tie); b(18, 2, 3, 2, dk(k.tie)) } if (k.number) { b(16, 8, 5, 1, '#fff'); b(20, 8, 1, 9, '#fff') } if (k.pack) { b(12, 9, 10, 8, '#c5cede'); b(13, 10, 3, 3, k.pack); b(18, 10, 3, 3, '#4d9bff'); b(13, 14, 8, 2, '#2c3f66'); b(5, 22, 18, 3, k.pack) }
   if (k.coat) { b(5, 1, 10, 31, k.coat); b(5, 1, 2, 31, dk(k.coat)); b(14, 1, 2, 31, '#e4c052'); b(5, 25, 18, 3, '#33262a'); b(17, 24, 4, 5, '#e4c052') } if (k.stars) { for (const [x, y] of [[16, 8], [10, 15], [18, 18]]) b(x, y, 2, 2, k.stars); b(5, 24, 18, 3, '#e4c052') } if (k.panel) { b(12, 8, 10, 10, k.panel); b(14, 10, 2, 2, '#ff5a4d'); b(18, 10, 2, 2, '#5fe08a'); b(14, 14, 6, 2, '#6fe8ff') }
   if (k.fur) { b(4, 1, 20, 6, k.fur); for (const x of [5, 9, 13, 17, 21]) b(x, 7, 2, 2, k.fur); b(5, 25, 18, 3, '#4a3224'); b(17, 24, 4, 5, '#e4c052') } if (k.waist) { b(5, 2, 11, 24, k.waist); b(5, 2, 2, 24, dk(k.waist)); b(12, 0, 11, 4, k.scarf); b(18, 4, 4, 3, k.scarf); b(5, 28, 18, 3, '#4a2c18'); b(18, 27, 4, 5, '#ffd65a') } if (k.bones) { b(15, 3, 3, 27, k.bones); for (const y of [5, 11, 17]) b(9, y, 14, 3, k.bones); b(10, 26, 12, 4, k.bones) } if (k.sash) { b(5, 24, 18, 4, k.sash); b(9, 1, 4, 24, dk(k.top)); b(5, 27, 18, 1, dk(k.sash)) }
+  // builds: a belly that hangs over the belt, or narrow shoulders. What you bump into stays the same for everybody
+  const reshape = f => { const [t] = cv(28, 32); t.getContext('2d').drawImage(body, 0, 0); const g = body.getContext('2d'); f(g, t) };
+  if (k.build === 'wide') reshape((g, t) => { for (let j = 9; j < 32; j++) { const q = Math.round(Math.sin((j - 9)/22*2.6)*4); if (q > 0) { g.drawImage(t, 20, j, 2, 1, 20, j, 2 + q, 1); g.drawImage(t, 21, j, 2, 1, 21 + q, j, 2, 1) } } g.drawImage(t, 5, 0, 3, 32, 4, 0, 3, 32) });
+  if (k.build === 'slim') reshape((g, t) => { g.clearRect(0, 0, 28, 32); g.drawImage(t, 5, 0, 7, 32, 7, 0, 7, 32); g.drawImage(t, 15, 0, 8, 32, 14, 0, 8, 32) });
   // legs and shoes
   slab(l, 6, 0, 16, 34, k.leg); l(6, 32, 16, 1, dk(k.leg, .12)); if (k.shorts) { slab(l, 6, 0, 16, 20, k.shorts); l(6, 18, 16, 2, dk(k.shorts)); l(6, 29, 16, 4, '#fff') } if (k.side) l(6, 0, 4, 33, k.side); if (k.bones) { l(12, 1, 4, 30, k.bones); l(10, 19, 8, 4, k.bones) } l(6, 33, 22, 7, k.shoe); l(20, 33, 8, 2, lt(k.shoe, .2)); l(6, 33, 2, 7, dk(k.shoe)); l(6, 39, 22, 1, dk(k.shoe, .4)); if (k.hat === 'mask') l(24, 37, 4, 3, dk(k.shoe));
+  if (k.skirt) { slab(l, 4, 0, 20, 19, k.skirt); l(4, 16, 20, 3, dk(k.skirt)); for (const x of [9, 15]) l(x, 3, 1, 14, dk(k.skirt, .1)) }
   // the arm: a sleeve, then a bare forearm unless the sleeve is long
   { const c = k.bare ? S0 : typeof k.sleeve === 'string' ? k.sleeve : k.top, long = k.sleeve ? 20 : 12; if (!k.sleeve) { a(2, 0, 8, 25, S0); a(8, 12, 2, 13, dk(S0)); a(2, 22, 2, 3, lt(S0)) } const c1 = dk(c, .07); a(1, 0, 10, long, c1); a(1, 0, 2, long, dk(c, .16)); a(1, long - 2, 10, 2, dk(c, .22)); if (k.sleeve) { const g = k.hat === 'helmet' ? '#ef7d42' : k.hat === 'mask' ? '#2c343e' : k.hat === 'robot' ? '#5d6880' : S0; a(2, 20, 8, 6, g); a(8, 20, 2, 6, dk(g)) } if (k.bones) a(5, 2, 3, 17, k.bones); if (k.bare) { a(1, 0, 10, 5, k.top) } if (k.waist) a(1, 16, 10, 2, k.waist) }
   const [legB] = cv(28, 40); { const q = legB.getContext('2d'); q.drawImage(leg, 0, 0); q.globalCompositeOperation = 'source-atop'; q.fillStyle = '#10142840'; q.fillRect(0, 0, 28, 40) } const [armB] = cv(12, 28); { const q = armB.getContext('2d'); q.drawImage(arm, 0, 0); q.globalCompositeOperation = 'source-atop'; q.fillStyle = '#10142838'; q.fillRect(0, 0, 12, 28) }
   const face = f => { const [c, x, q] = cv(32, 36); x.drawImage(head, 0, 0); f(q); return [c, flip(c)] }, covered = ['mask', 'slick', 'helmet', 'robot', 'pirate', 'skull'].includes(k.hat), beard = ['beanie', 'hard', 'wizard', 'viking'].includes(k.hat);
   const mouth = (q, w, H) => { if (['helmet', 'robot', 'ninja'].includes(k.hat)) return; q(19, 24, w, H, '#5a1c22'); if (H > 2) { q(19, 24, w, 1, '#fff'); q(20, 24 + H - 2, w - 2, 2, '#e0707a') } };
   const blink = face(q => { if (!covered) { q(20, 14, 3, 4, S0); q(19, 16, 5, 1, dk(S0, .45)) } }), yell = face(q => { mouth(q, 7, 6); if (!covered) { q(19, 13, 5, 6, '#fff'); q(21, 14, 3, 4, INK) } }), out = face(q => { if (!covered) { q(18, 13, 7, 6, S0); for (let i = 0; i < 6; i++) { q(18 + i, 13 + i, 2, 1, INK); q(23 - i, 13 + i, 2, 1, INK) } } mouth(q, 6, 2); if (k.hat === 'helmet') for (let i = 0; i < 6; i++) { q(18 + i, 14 + i, 2, 1, '#fff'); q(23 - i, 14 + i, 2, 1, '#fff') } });
-  return { blink, yell, out, legB: [legB, flip(legB)], armB: [armB, flip(armB)], head: [head, flip(head)], body: [body, flip(body)], leg: [leg, flip(leg)], arm: [arm, flip(arm)] };
+  return { tail: k.tail, blink, yell, out, legB: [legB, flip(legB)], armB: [armB, flip(armB)], head: [head, flip(head)], body: [body, flip(body)], leg: [leg, flip(leg)], arm: [arm, flip(arm)] };
 }
 const GUN = {}; { const gun = (n, w, h, f) => { const [c, , p] = cv(w, h); f(p); GUN[n] = [c, flip(c)] }, D = '#2b2d36', M = '#6d7484', L = '#a9b1bf', W = '#8a5630';
   gun('pistol', 12, 9, p => { p(1, 1, 11, 3, M); p(1, 1, 11, 1, L); p(2, 4, 3, 5, D); p(6, 4, 1, 2, D) }); gun('uzi', 16, 11, p => { p(0, 1, 12, 4, D); p(12, 2, 4, 2, M); p(2, 1, 8, 1, M); p(3, 5, 3, 3, D); p(7, 5, 3, 6, M) }); gun('shotgun', 24, 8, p => { p(8, 1, 16, 2, M); p(8, 3, 14, 1, D); p(12, 3, 6, 2, W); p(4, 1, 5, 4, D); p(0, 3, 5, 4, W) }); gun('sniper', 30, 10, p => { p(10, 4, 20, 2, D); p(7, 3, 9, 4, '#4f6b42'); p(0, 5, 8, 4, '#4f6b42'); p(8, 0, 8, 2, D); p(15, 0, 1, 2, '#59d0e8'); p(11, 7, 2, 3, D) });
@@ -118,7 +125,7 @@ const level = m => paintLevel(m);
 function paintLevel(m) { // back layer, then the solid layer with shadows, all baked into one picture
   const W = Math.ceil((m.len - X0 + 14)*T), [c, g, p] = cv(W, (Y0 + 7)*T), X = x => Math.round((x - X0)*T), Y = h => Math.round((Y0 - h)*T); seed = m.len*77 + 5; const px = (x, h, w, d, k) => p(X(x), Y(h), w, d, k);
   if (m.look) { const old = whole(m.theme); for (const [a, b, to, down = 0, from = Y0] of m.look) { const t = Y(from); g.drawImage(old, X(a), t, X(b) - X(a), old.height - t, X(to), t + Math.round(down*T), X(b) - X(a), old.height - t) } PAINT.stage?.(m, p, g, X, Y, px) } else backdrop(m, p, g, X, Y, px);
-  for (const [x, h, w, d, k, o] of m.solids) if (!live(o) && !['road', 'one', 'hide', 'coachroof', 'roof', 'wing', 'solar', 'pier', 'ice', 'ceiling', 'awning', 'front', 'awn', 'toyshelf', 'cardeck', 'mason', 'porch', 'gantry', 'lookout', 'arch', 'palmdeck', 'wtower', 'siege', 'lstation', 'ctank', 'banquet'].includes(k) && d < 5) { p(X(x) + w*T, Y(h) + 4, 4, d*T - 4, '#00000030') } // shadows on whatever is behind
+  for (const [x, h, w, d, k, o] of m.solids) if (!live(o) && !['road', 'one', 'hide', 'coachroof', 'roof', 'wing', 'solar', 'pier', 'ice', 'ceiling', 'awning', 'front', 'awn', 'toyshelf', 'cardeck', 'mason', 'porch', 'gantry', 'lookout', 'arch', 'palmdeck', 'wtower', 'siege', 'lstation', 'ctank', 'banquet', 'stalltop', 'pipetop', 'slabtop', 'rooftop'].includes(k) && d < 5) { p(X(x) + w*T, Y(h) + 4, 4, d*T - 4, '#00000030') } // shadows on whatever is behind
   PAINT.supports?.(m, p, X, Y);
   for (const [x, h, w, d, k, o] of m.solids) if (!live(o)) PAINT[k]?.(p, X(x), Y(h), w*T, d*T, m.theme, o, g); if (m.look) { marks(m, p, g, X, Y, px); PAINT.finish?.(m, p, g, X, Y, px) } else { extras(m, p, g, X, Y, px); EXTRA[m.theme]?.(p, g, X, Y, px, m) } return c;
 }
