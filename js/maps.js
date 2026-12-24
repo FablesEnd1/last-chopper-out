@@ -146,6 +146,8 @@ const MAPS = [
 const safer = (q, a, b, at) => {
   // a third block on top of each end, so that a careless hop does not carry you straight out
   for (const e of [q.filter(s => s[0] === a && s[2] < 2).pop(), q.filter(s => Math.abs(s[0] + s[2] - b) < .02 && s[2] < 2).pop()]) if (e && 0.75) q.push([e[0], e[1] + 0.75, e[2], 0.75, e[4]]);
+  // once the rockets come out in a long round, the end stacks can be blown away
+  for (const s of q) if (s[2] < 2 && !s[5] && (s[0] === a || Math.abs(s[0] + s[2] - b) < .02)) s[5] = { hp: 900, end: 1 };
   // the gap is a step across, not a leap
   const big = q.filter(s => s[2] > 4.6 && !s[5]).sort((x, y) => x[0] - y[0]), m = big[0], r = big.find(s => s[0] > m[0] + m[2] + 1); if (r) { const w = r[0] - m[0] - m[2]; if (w > 1.4) m[2] += w - 1.4 }
   // nobody starts beside the gap, or on top of something
@@ -153,7 +155,7 @@ const safer = (q, a, b, at) => {
 /* Duel arenas, laid out by hand on the scenery of a race map: a main platform, a gap or two, something to stand on higher up, and cover.
    [map, left end, right end, where the two start, solids, how far the scenery is kept on each side] */
 const ARENAS = [
-  ['Rooftops', 8, 38, [12.6, 27], [[8, .8, 21.6, 13, 'cream'], [8, 1.8, .9, 1, 'crate'], [8, 2.55, .9, .75, 'crate'], [16.6, 1.7, 1.8, .9, 'crate'], [18.4, 2.5, 3, 1.7, 'hut'], [23.4, 3.9, 4.2, .16, 'one', { one: 1 }], [32.4, -.2, 5.6, 12, 'red'], [37.1, .8, .9, 1, 'crate'], [37.1, 1.55, .9, .75, 'crate']]],
+  ['Rooftops', 8, 38, [12.6, 27], [[8, .8, 21.6, 13, 'cream'], [8, 1.8, .9, 1, 'crate'], [8, 2.55, .9, .75, 'crate'], [18.4, 2, 3, 1.2, 'ac'], [23.4, 3.9, 4.2, .16, 'one', { one: 1 }], [32.4, -.2, 5.6, 12, 'red'], [37.1, .8, .9, 1, 'crate'], [37.1, 1.55, .9, .75, 'crate']]],
   ['Castle', 31, 61, [35.4, 50], [[31, .3, 21.4, 12.3, 'cobble'], [31, 1.3, .9, 1, 'crate'], [31, 2.05, .9, .75, 'crate'], [38.6, 1.1, .8, .8, 'cask'], [41.6, 2.6, 4.4, .2, 'scaff', { one: 1 }], [46.4, 1.3, 1.6, 1, 'crate'], [55.4, 0, 5.6, 12, 'cobble'], [56.2, 2.3, 3, .2, 'scaff', { one: 1 }], [60.1, 1, .9, 1, 'crate'], [60.1, 1.75, .9, .75, 'crate']]],
   ['Moon base', 34, 64, [38, 52.4], [[34, 0, 21.8, 12, 'moon'], [34, 1.2, .9, 1.2, 'crate'], [34, 1.95, .9, .75, 'crate'], [43.4, 1.1, 1.8, 1.1, 'rover'], [47.4, 4.2, 4.4, .2, 'solar', { one: 1 }], [40, .5, 1.8, .5, 'pad', { bounce: 10 }], [58.8, .4, 5.2, 12.4, 'moon'], [63.1, 1.6, .9, 1.2, 'crate'], [63.1, 2.35, .9, .75, 'crate']]],
   ['Freight train', 8, 38, [12, 25], [[8, 1.3, 19.6, 2, 'boxcar'], [8, 2.3, .9, 1, 'crate'], [8, 3.05, .9, .75, 'crate'], [15.4, 3.1, 4.6, .16, 'one', { one: 1 }], [29.4, 0, 8.6, .7, 'flat'], [31.4, 1.5, 4.2, 1.5, 'tank'], [37.1, 1.3, .9, 1.3, 'crate'], [37.1, 2.05, .9, .75, 'crate']]],
