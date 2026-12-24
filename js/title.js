@@ -47,7 +47,7 @@ const Scene = (() => {
 
   /* ---------- the map cards ---------- */
   let cards = []; const slide = { map: 0, 0: 0, 1: 0 }, goal = { map: 0, 0: 0, 1: 0 };
-  function makeCards() { const make = f => { const v = document.createElement('canvas'); v.width = 192; v.height = 108; f(v); return v }; cards = [make(v => { const x = v.getContext('2d'), q = document.createElement('canvas'); q.width = 192; q.height = 108; [0, 6, 9, 12].forEach((n, k) => { thumb(MAPS[n], q, 1); x.drawImage(q, 60, 0, 48, 108, k*48, 0, 48, 108); if (k) { x.fillStyle = '#fff'; x.fillRect(k*48 - 1, 0, 2, 108) } }) }), ...MAPS.map(m => make(v => thumb(m, v, 1.07)))] }
+  function makeCards() { const make = f => { const v = document.createElement('canvas'); v.width = 384; v.height = 216; f(v); return v }; cards = [make(v => { const x = v.getContext('2d'), q = document.createElement('canvas'); q.width = 384; q.height = 216; [0, 6, 9, 12].forEach((n, k) => { thumb(MAPS[n], q, 1); x.drawImage(q, 150, 0, 96, 216, k*96, 0, 96, 216); if (k) { x.fillStyle = '#fff'; x.fillRect(k*96 - 2, 0, 4, 216) } }) }), ...MAPS.map(m => make(v => thumb(m, v, 1)))] }
   const ease = (k, dt) => { const d = goal[k] - slide[k]; slide[k] = calm || Math.abs(d) < .004 ? goal[k] : slide[k] + d*Math.min(1, dt*13) };
   const cardAt = d => { const z = px(3), y = Math.round(H*.44), big = Math.min(W*.8/128, H*.34/72, z*1.17), small = big*.66, a = Math.abs(d), s = a < 1 ? big + (small - big)*a : small, gap = 128*(big + small)/2 + 26*unit(), x = W/2 + Math.sign(d)*(a < 1 ? a*gap : gap + (a - 1)*(128*small + 22*unit())); return [x, y, s] };
   function maps(t, dt) { ease('map', dt); tilted(t, 0); shade(.22, .66); const at = Math.round(slide.map); for (const k of [-3, 3, -2, 2, -1, 1, 0]) { const n = at + k, [x, y, s] = cardAt(n - slide.map), im = cards[mod(n, cards.length)], w = Math.round(128*s), h = Math.round(72*s), X = Math.round(x - w/2), Y = Math.round(y - h/2), e = px(k ? 3 : 4); if (X > W || X + w < 0) continue; rect(X - 2*e, Y - 2*e, w + 4*e, h + 4*e, '#fff'); rect(X - e, Y - e, w + 2*e, h + 2*e, Type.INK); g.drawImage(im, X, Y, w, h); if (Math.abs(n - slide.map) > .5) rect(X, Y, w, h, '#06202f70') } }
@@ -73,9 +73,9 @@ function drawPodium(cv, champ) { // everybody on their step, the winner on the t
 }
 
 function thumb(m, cv2, zoom = 1.6) { // a small picture of a map, cut from the real thing
-  const x = cv2.getContext('2d'), w = cv2.width, h = cv2.height, at = MAPS.find(q => q.name === m.name).snap; x.imageSmoothingEnabled = false;
+  const x = cv2.getContext('2d'), w = cv2.width, h = cv2.height, { snap: at, snapH: up } = MAPS.find(q => q.name === m.name); x.imageSmoothingEnabled = false;
   x.drawImage(Light.sky(m.theme), 300, 0, 180, 120, 0, 0, w, h); for (const n of [0, 1]) x.drawImage(Art.skyline(m.theme, n), 0, 10, w*2, 140, 0, h*.1, w*1.25, h*.75);
-  x.drawImage(levelOf(m.duel ? MAPS.find(q => q.name === m.name) : m), (at - Art.X0)*T, (Art.Y0 - 6.2)*T, w*zoom, h*zoom, 0, 0, w, h);
+  x.drawImage(levelOf(m.duel ? MAPS.find(q => q.name === m.name) : m), (at - Art.X0)*T, (Art.Y0 - up)*T, w*zoom, h*zoom, 0, 0, w, h);
   const a = Light.MOOD[m.theme].amb; if (a !== '#fff') { x.globalCompositeOperation = 'multiply'; x.fillStyle = a; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'source-over' }
 }
 

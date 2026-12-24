@@ -8,10 +8,10 @@ const MORE = {
     ramps: [[10, 0, 16, 3.4, 0, 'park'], [21, 6.8, 26, 3.4, 0, 'deckr']], climbs: [[7, 25.4, 6.8, [[18, 3.4], [23.5, 5.2], [19.4, 6.8]]]],
     guns: [[17.6, 3.4, 'uzi'], [14, 6.8, 'swap'], [45.6, 2.7, 'bat']], signs: [[7, 2.4, 'ur'], [27.6, 5.4, 'ul'], [15.4, 9.2, 'r'], [40.6, 2.6, 'r']], old: [[20.2, 2.5, 'ur'], [46.4, 7, 'ur'], [62.6, 9, 'r'], [79, 2.6, 'r']] },
   // Chimney to chimney over the wide alley, in through the attic window, over the partition and out the other side.
-  Rooftops: { at: 90, by: 48, floor: [[0, .6, 6, 12.6, 'cream'], [40.6, .6, 7.4, 12.6, 'cream']], solids: [[8.8, 1.7, 2.2, 14, 'chim'], [13.4, 3, 2.2, 15, 'chim'], [18, 4.3, 2.2, 16, 'chim'],
+  Rooftops: { at: 90, by: 48, floor: [[0, .6, 6, 12.6, 'cream'], [40.6, .6, 7.4, 12.6, 'cream']], solids: [[8.6, 1.7, 2.6, 14, 'chim'], [13.2, 3, 2.6, 15, 'chim'], [17.7, 4.3, 2.6, 16, 'chim'],
       [22.6, 2.4, 15.4, 14, 'red'], [22.6, 8.2, 15.4, 1, 'mass'], [22.6, 7.2, .3, 4.8, 'pane', { glass: 1 }], [37.7, 7.2, .3, 4.8, 'pane', { glass: 1 }], [27, 3.6, 2.4, 1.2, 'sofa'], [31.6, 4.7, .8, 2.3, 'mass']],
     rooms: [[22.6, 38, 2.4, 7.2, 'ATTIC', ['window', 'lamp', 'shelf', 'lamp', 'window']]], climbs: [[27, 31.6, 4.7, [[28.2, 3.6], [32, 4.7]]]],
-    guns: [[19.1, 4.3, 'shotgun'], [34.6, 2.4, 'freeze'], [44, .6, 'glove']], signs: [[4.6, 3, 'ur'], [35, 4.8, 'r']], old: [[13, 2.4, 'r'], [37, 3.2, 'ur'], [48.8, 2.8, 'r']] },
+    guns: [[19.1, 4.3, 'shotgun'], [34.6, 2.4, 'freeze'], [44, .6, 'glove']], signs: [[4.6, 3, 'ur'], [35, 4.8, 'r']], old: [[13, 2.4, 'r'], [37, 3.2, 'ur'], [44, 2.6, 'r']] },
   // An open wagon to climb out of, a loose wagon that rolls to and fro, and a wagon of silos.
   'Freight train': { at: 88.8, by: 47.6, bare: 1, solids: [[.6, 0, 13.4, .7, 'flat'], [.6, 1.7, .4, 1.7, 'wagw'], [13.6, 2.7, .4, 2.7, 'wagw'], [9, 1.2, 2, 1.2, 'crates'], [17.4, 0, 8, .7, 'flat', { move: [2.8, 0, 6.4, 0] }],
       [31, 0, 15.8, .7, 'flat'], [32.6, 2.3, 3, 2.3, 'silo'], [37.6, 4.7, 3, 4.7, 'silo'], [42.6, 2.3, 3, 2.3, 'silo']], climbs: [[31, 37.6, 4.7, [[34.6, 2.3], [38.4, 4.7]]]],
@@ -24,22 +24,22 @@ const MORE = {
   // The baggage machine: three belts one above the other, each running the other way, and the chute out.
   Airport: { at: 92.6, by: 48, solids: [[5, 9.4, 1, 6.4, 'machw'], [5, 10.4, 26, 1, 'machw'], [6, .3, 25, .3, 'beltw', { belt: 2.4 }], [9.4, 2.95, 18.2, .4, 'beltw', { belt: -2.4 }], [13, 5.8, 18, .4, 'beltw', { belt: 2.4 }], [31, 5.8, 1, 5.8, 'machw'], [41.6, 1.2, 2.4, 1.2, 'bags']],
     ramps: [[32, 5.8, 39.6, 0, 5, 'chute']], rooms: [[6, 31, 0, 9.4, '', ['lamp', 'screen', 'lamp', 'screen', 'lamp', 'screen']]], climbs: [[5, 31, 5.8, [[26.4, 2.95], [14.2, 5.8]]]],
-    guns: [[18, 2.95, 'glove'], [22, 5.8, 'rocket'], [44.8, 0, 'shield']], signs: [[3.4, 2.6, 'r'], [29.6, 2.2, 'u'], [18.4, 4.9, 'l'], [7.4, 5.4, 'u'], [27, 7.8, 'r']], old: [[24.6, 2.4, 'ur'], [52.4, 7, 'ur'], [79.6, 2.6, 'r']] },
+    guns: [[18, 2.95, 'glove'], [22, 5.8, 'rocket'], [44.8, 0, 'shield']], signs: [[3.4, 2.6, 'r'], [29.6, 2.2, 'u'], [18.4, 4.5, 'l'], [7.4, 5.4, 'u'], [27, 7.8, 'r']], old: [[13.6, 2.4, 'r'], [52.4, 7, 'ur'], [79.6, 2.6, 'r']] },
   // Up the snow steps, down the ski jump and off its lip, then over the drifting ice.
   'Ski lift': { at: 94, by: 54, floor: [[0, .6, 5, 13, 'snow'], [37.6, .6, 5.6, 12.6, 'snow'], [51.4, .6, 2.6, 12.6, 'snow']], solids: [[5, 2.8, 4, 15.2, 'snow'], [9, 5, 4, 17.4, 'snow'], [13, 7.2, 3.6, 19.6, 'snow'], [16.6, 2.2, 14, 14.6, 'snow'], [44.4, .4, 2.4, .35, 'icebr', { crumble: 1.6 }], [48, .4, 2.4, .35, 'icebr', { crumble: 1.6 }]],
     ramps: [[16.6, 7.2, 27.2, 2.2, 7, 'run'], [27.2, 2.2, 30.6, 3.1, 7, 'run']], climbs: [[3, 13, 7.2, [[7, 2.8], [11, 5], [14.4, 7.2]]]],
     guns: [[11, 5, 'uzi'], [14, 7.2, 'jetpack'], [41, .6, 'bat']], signs: [[3.4, 3, 'ur'], [16, 9.4, 'dr'], [42.4, 2.8, 'r']], old: [[25.2, 2.8, 'r'], [60, 3.2, 'ur']] },
   // Two giant leaps up the crater wall and one long glide.
   'Moon base': { at: 99, by: 50, floor: [[0, .4, 17, 12.4, 'moon'], [41.6, .4, 8.4, 12.4, 'moon']], solids: [[5.6, 5.2, 4.6, 5.2, 'rim'], [12.4, 10.2, 4.6, 10.2, 'rim'], [25, 3.4, 3.4, .3, 'hover', { one: 1, move: [5, 0, 7, 0] }]],
-    climbs: [[2, 12.4, 10.2, [[7.6, 5.2], [14, 10.2]]]], guns: [[7.9, 5.2, 'glove'], [14.7, 10.2, 'rocket'], [45, .4, 'uzi']], signs: [[3.6, 2.8, 'ur'], [16, 12.4, 'r']], old: [[11, 2.6, 'ur'], [30, 7.4, 'u'], [56, 5.6, 'ur'], [79.4, 9, 'r']] },
+    climbs: [[2, 12.4, 10.2, [[7.6, 5.2], [14, 10.2]]]], guns: [[7.9, 5.2, 'glove'], [14.7, 10.2, 'rocket'], [45, .4, 'uzi']], signs: [[3.6, 2.8, 'ur'], [16, 12.4, 'r']], old: [[11, 2.6, 'ur'], [29.4, 7.4, 'u'], [56, 5.6, 'ur'], [79.4, 9, 'r']] },
   // Four trampolines in a row over the ball pit, one great bounce up the helter skelter and down its slide.
   Carnival: { at: 92.8, by: 48, floor: [[0, 0, 5.4, 12, 'fair'], [24.6, 0, 23.4, 12, 'fair']], solids: [[7.4, .5, 2.6, 12, 'bouncer', { bounce: 11.5 }], [12, 1, 2.6, 12, 'bouncer', { bounce: 11.5 }], [16.6, 1.5, 2.6, 12, 'bouncer', { bounce: 11.5 }], [21, 1, 2, 12, 'bouncer', { bounce: 11 }],
       [28.4, .5, 2, .5, 'tramp', { bounce: 17.5 }], [31.8, 5.4, 3.4, 5.4, 'helter']], ramps: [[35.2, 5.4, 43.2, 0, 6, 'slide']], climbs: [[25.4, 31.8, 5.4, [[29.4, 3, 'hop'], [33.4, 5.4]]]],
-    guns: [[26.4, 0, 'uzi'], [33.4, 5.4, 'swap'], [45, 0, 'bomb']], signs: [[4.2, 2.6, 'r'], [27, 2.8, 'u'], [34.6, 7.6, 'dr']], old: [[26.6, 2.6, 'r'], [46.2, 2.8, 'r'], [69, 2.6, 'r']] },
+    guns: [[27.4, 0, 'uzi'], [33.4, 5.4, 'swap'], [45, 0, 'bomb']], signs: [[4.2, 2.6, 'r'], [25.6, 2.8, 'u'], [34.6, 7.6, 'dr']], old: [[26.6, 2.6, 'r'], [46.2, 2.8, 'r'], [69, 2.6, 'r']] },
   // The rope bridge gives way behind you; then from rock to rock over the deep canyon.
   'Desert town': { at: 92.5, by: 52, floor: [[0, 0, 6, 12, 'sand'], [27, 0, 4, 12, 'sand'], [48.4, 0, 3.6, 12, 'sand']], solids: [...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => [6.1 + i*2.1, -.02 - Math.sin((i + .5)/10*Math.PI)*.5, 1.95, .25, 'rope', { crumble: 1 }]),
       [33.6, 2, 3, 14, 'butte'], [39, 4.2, 3, 16, 'butte'], [44.2, 2, 2.6, 14, 'butte']],
-    guns: [[30, 0, 'freeze'], [40.5, 4.2, 'sniper']], signs: [[4.6, 2.6, 'r'], [30, 2.6, 'ur']], old: [[17.4, 2.6, 'ur'], [34.8, 2.4, 'r'], [60.8, 3.8, 'ur']] },
+    guns: [[30, 0, 'freeze'], [40.5, 4.2, 'sniper']], signs: [[4.6, 2.6, 'r'], [30, 2.6, 'ur']], old: [[17.4, 2.6, 'ur'], [34.8, 2.4, 'r'], [60.8, 2.8, 'ur']] },
   // Up from branch to branch and through the treetops, or over the stones in the swamp below, which sink.
   'Jungle temple': { at: 93.5, by: 50, floor: [[0, 0, 12, 12, 'jung'], [36.4, 0, 13.6, 12, 'jung']], solids: [[8.6, 2.7, 3.8, .3, 'bough', { one: 1 }], [3.4, 5.2, 3.8, .3, 'bough', { one: 1 }], [8.8, 7.6, 5, .3, 'bough', { one: 1 }], [17.4, 7, 5.6, .3, 'bough', { one: 1 }], [26.6, 6.2, 5.6, .3, 'bough', { one: 1 }], [35, 3.4, 4, .3, 'bough', { one: 1 }],
       ...[14, 18.4, 22.8, 27.2, 31.6].map(x => [x, -.1, 2.4, .8, 'stonec', { crumble: 1.1 }])], trees: [8, 20.2, 29.4, 38.6],
@@ -51,7 +51,7 @@ const MORE = {
     guns: [[15.5, 2.7, 'uzi'], [30.2, 3.4, 'shield'], [38.6, 6.6, 'hook']], signs: [[3.6, 2.6, 'r'], [16, 4.9, 'ul'], [8.4, 7.4, 'ur'], [40.6, 9, 'dr']], old: [[25, 2.6, 'r'], [41.6, 3, 'u'], [60.4, 3, 'r']] },
   // Three great pistons that rise out of the lava and sink again, then a stair of sinking rock.
   'Volcano lair': { at: 91.7, by: 49, floor: [[0, 0, 5, 12, 'basalt'], [23.4, 0, 6, 12, 'basalt'], [46, 0, 3, 12, 'basalt']], solids: [[7.4, -.6, 2.8, 6, 'piston', { move: [0, 2.6, 4.2, 0] }], [12.6, -.6, 2.8, 6, 'piston', { move: [0, 2.6, 4.2, 1.4] }], [17.8, -.6, 2.8, 6, 'piston', { move: [0, 2.6, 4.2, 2.8] }],
-      [31.6, 1.4, 2.4, 5, 'rockc', { crumble: 1.5 }], [35.8, 3, 2.4, 6, 'rockc', { crumble: 1.5 }], [40.4, 1.6, 2.6, 5, 'rockc', { crumble: 1.5 }]],
+      [31.4, 1.4, 2.8, 5, 'rockc', { crumble: 1.5 }], [35.7, 3, 2.8, 6, 'rockc', { crumble: 1.5 }], [40.4, 1.6, 2.6, 5, 'rockc', { crumble: 1.5 }]],
     guns: [[26.4, 0, 'glove'], [37, 3, 'sniper']], signs: [[3.6, 2.6, 'r'], [28.2, 2.6, 'ur']], old: [[29, 2, 'r'], [40.4, 2.6, 'r'], [68.6, 2.6, 'r']] },
   // Up through the yards of the galleon and down the long rope to the beach, or barrel by barrel over the water.
   'Pirate cove': { at: 80.5, by: 52, floor: [[43.6, 0, 8.5, 12, 'sand']], solids: [[3.4, .6, 23, 3.2, 'deck'], [8.6, 3.4, 5, .2, 'yard', { one: 1 }], [16.4, 6, 5, .2, 'yard', { one: 1 }], [8.6, 8.4, 5, .2, 'yard', { one: 1 }],
@@ -74,3 +74,8 @@ for (const m of MAPS) { const q = MORE[m.name]; if (!q) continue; const C = m.cu
   m.rooms = [...(m.rooms || []), ...(q.rooms || []).map(([a, b, ...r]) => [a + C, b + C, ...r])]; m.look = (m.look || []).map(l => [l[0], l[1], go(l[2]), ...l.slice(3)]);
   m.guns = [...m.guns.map(n => [go(n[0]), n[1], n[2]]), ...q.guns.map(own)]; if (m.posts) m.posts = m.posts.map(go); if (q.posts) m.posts = [...m.posts, ...q.posts.map(x => x + C)]; if (m.trees) m.trees = [...m.trees, ...(q.trees || []).map(x => x + C)];
   if (q.wheel2) m.wheel = [q.wheel2[0] + C, q.wheel2[1]]; m.signs = [...(q.old || []), ...q.signs.map(own)]; }
+
+/* No gun may hide an arrow, or an arrow a gun: the gun moves a step along the floor it lies on. */
+for (const m of MAPS) for (const n of m.guns) { const near = x => (m.signs || []).some(s => Math.abs(s[0] - x) < 1.75 && Math.abs(n[1] + 1.9 - s[1]) < 1.9); if (!near(n[0])) continue;
+  const fits = x => !near(x) && m.solids.some(s => !s[5]?.move && !s[5]?.crumble && Math.abs(s[1] - n[1]) < .02 && x > s[0] + .8 && x < s[0] + s[2] - .8) && !m.solids.some(s => x > s[0] - .7 && x < s[0] + s[2] + .7 && s[1] > n[1] + .1 && s[1] - s[3] < n[1] + 2) && !m.guns.some(o => o !== n && Math.abs(o[0] - x) < 2 && Math.abs(o[1] - n[1]) < 2);
+  for (let d = .2; d < 5; d += .2) { const x = [n[0] - d, n[0] + d].find(fits); if (x !== undefined) { n[0] = Math.round(x*10)/10; break } } }
