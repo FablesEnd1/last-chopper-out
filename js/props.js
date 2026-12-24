@@ -32,21 +32,20 @@ const LOOSE = {
 for (const k in LOOSE) { const [w, h, zip, round, paint] = LOOSE[k], a = document.createElement('canvas'), v = document.createElement('canvas'); a.width = v.width = w + 2; a.height = v.height = h + 2; const x = a.getContext('2d'), y = v.getContext('2d'); paint((p, q, c, d, col) => { x.fillStyle = col; x.fillRect(p + 1, q + 1, c, d) }); // then a dark edge all round, like everything else in the game
   for (const [p, q] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) y.drawImage(a, p, q); y.globalCompositeOperation = 'source-in'; y.fillStyle = '#1d1a22'; y.fillRect(0, 0, w + 2, h + 2); y.globalCompositeOperation = 'source-over'; y.drawImage(a, 0, 0); LOOSE[k] = { w: w/20, h: h/20, zip, round, pic: v } }
 /* Where they lie, map by map: [x, height of the ground, kind, kind, ...]; a second kind stands on top of the first. */
+// Only things that belong to the place, and few of them: the ground should be clear to run on.
 const LITTER = {
-  Downtown: [[4.6, 0, 'box'], [5.5, 0, 'box', 'box'], [17.4, 0, 'cone'], [31.4, 4.2, 'bear'], [42.6, 4.2, 'bear', 'bear'], [44, 4.2, 'ball'], [47, 4.2, 'ball'], [57.4, 7.2, 'bucket'], [61.6, 7.2, 'cone'], [68, 0, 'cone'], [78, 0, 'cone'], [86, 0, 'box', 'box'], [90.4, 0, 'crook']],
-  Rooftops: [[8, 0, 'chair'], [9.2, 0, 'cooler'], [20.4, 0, 'pot'], [32, .8, 'box', 'box'], [33, .8, 'box'], [45.4, .8, 'bucket'], [63, 4, 'pot'], [67.4, 4, 'pot'], [73.4, -.2, 'chair'], [74.6, -.2, 'chair'], [85, .6, 'box'], [90.6, .6, 'crook']],
-  'Freight train': [[5, 0, 'box'], [5.9, 0, 'box', 'box'], [11.2, 0, 'barrel'], [19, 1.3, 'bag'], [34, 0, 'case'], [35.2, 0, 'case2'], [41, 0, 'barrel'], [63.6, 0, 'case2'], [64.6, 0, 'case'], [82.6, 0, 'box'], [94, 0, 'barrel']],
-  'Harbour storm': [[4.6, 0, 'barrel'], [13.2, 0, 'box'], [22.4, 3.6, 'bucket'], [38.6, 3.6, 'barrel'], [44.4, 3.6, 'chair'], [48.8, 3.6, 'chair'], [63.4, 0, 'barrel'], [74, 0, 'cone'], [84.4, 0, 'box', 'box'], [90.4, 0, 'crook']],
-  Airport: [[3.6, 0, 'case'], [4.8, 0, 'case2', 'case'], [12.6, 0, 'wet'], [23, 0, 'case2'], [36, 4.2, 'case'], [47, 4.2, 'chair'], [52.6, 4.2, 'wet'], [63, 7.2, 'pot'], [66.4, 7.2, 'pot'], [82.6, 0, 'case'], [84, 0, 'case2', 'case'], [91, 0, 'cone'], [94, 0, 'cone']],
-  'Ski lift': [[6, 0, 'snowball', 'snowball'], [12, 0, 'sled'], [20.4, 0, 'snowball'], [44, 0, 'cone'], [47.4, 0, 'cone'], [57, .6, 'sled'], [87.4, .6, 'snowball', 'snowball'], [97.6, .6, 'box']],
-  'Moon base': [[6, 0, 'can'], [22, 3, 'rock'], [26.6, 3, 'rock'], [44.6, 3, 'can', 'box'], [54, 3, 'can'], [70, 6.8, 'pot'], [74, 6.8, 'pot'], [88.4, .4, 'rock'], [97.8, .4, 'can'], [100, .4, 'rock'], [106.6, .4, 'crook']],
-  Carnival: [[5, 0, 'bear'], [11, 0, 'ball'], [23.6, 0, 'ball'], [38.6, 0, 'bear'], [44, 0, 'cone'], [52.4, 0, 'ball'], [54, 0, 'ball'], [61.6, 0, 'bear', 'bear'], [67.4, 0, 'cone'], [83.6, 0, 'crook'], [87, 0, 'ball']],
-  'Desert town': [[6.4, 0, 'weed'], [10.6, 0, 'barrel'], [11.8, 0, 'weed'], [34.8, 0, 'crook'], [45, .3, 'barrel', 'box'], [52, .3, 'weed'], [66, 0, 'bucket'], [72, 0, 'barrel'], [79, 1.5, 'weed'], [84, 1.5, 'weed'], [92, 0, 'hay']],
-  'Jungle temple': [[7, 0, 'coconut'], [11, 0, 'coconut'], [17.6, 0, 'vase'], [31.6, 0, 'coconut'], [34.6, 0, 'vase'], [63, 0, 'coconut'], [69.6, 0, 'box'], [84.6, 0, 'coconut'], [87.6, 0, 'vase']],
-  Castle: [[5.6, 0, 'helm'], [11.6, 0, 'hay'], [19.6, 0, 'barrel'], [36, 0, 'helm'], [40, 0, 'barrel', 'helm'], [59.6, 0, 'hay'], [67.6, 1.5, 'bucket'], [76, 1.5, 'barrel'], [84, 0, 'barrel'], [90, 0, 'helm']],
-  'Volcano lair': [[6, 0, 'drum'], [13, 0, 'drum'], [22, 0, 'wet'], [41, 0, 'drum'], [63, 0, 'drum', 'drum'], [64.2, 0, 'drum'], [70, 0, 'rock'], [78, 0, 'rock'], [86, 0, 'drum'], [92, 0, 'crook']],
-  'Pirate cove': [[5.4, 0, 'ball'], [11, 0, 'cooler'], [15, 0, 'chest'], [31, .6, 'barrel'], [35.6, .6, 'bucket'], [46.6, .6, 'barrel'], [55, 0, 'coconut'], [80, 0, 'chest'], [86, 0, 'coconut'], [92, 0, 'ball']],
-  'Haunted manor': [[7, 0, 'pumpkin'], [12, 0, 'pumpkin'], [19.4, 0, 'bucket'], [30.6, .2, 'chair'], [37, .2, 'vase'], [52, 0, 'pumpkin'], [60, 0, 'pumpkin', 'pumpkin'], [67, .3, 'bookp', 'bookp'], [71.6, .3, 'chair'], [82, 0, 'pumpkin'], [90, 0, 'crook']]
+  Downtown: [[17.4, 0, 'cone'], [43.4, 4.2, 'ball'], [61.6, 7.2, 'bucket'], [78, 0, 'cone']],
+  Rooftops: [[9.2, 0, 'cooler'], [32, .8, 'box'], [74.6, -.2, 'chair']],
+  'Freight train': [[11.2, 0, 'barrel'], [35.2, 0, 'case'], [94, 0, 'box']],
+  'Harbour storm': [[4.6, 0, 'barrel'], [38.6, 3.6, 'bucket'], [84.4, 0, 'box']],
+  Airport: [[3.6, 0, 'case'], [12.6, 0, 'wet'], [36, 4.2, 'case2'], [84, 0, 'case']],
+  'Ski lift': [[7, 0, 'snowball'], [27.6, .6, 'sled'], [87.4, .6, 'snowball']],
+  'Moon base': [[6, 0, 'can'], [44.6, 3, 'can'], [97.8, .4, 'can']],
+  Carnival: [[17, 0, 'ball'], [42, 0, 'bear'], [80, 0, 'ball']],
+  'Desert town': [[11.8, 0, 'weed'], [52, .3, 'weed'], [72, 0, 'barrel']],
+  'Jungle temple': [[9, 0, 'coconut'], [33, 0, 'vase'], [86, 0, 'coconut']],
+  Castle: [[14.6, 0, 'helm'], [59.6, 0, 'barrel'], [92, 0, 'hay']],
+  'Volcano lair': [[13, 0, 'drum'], [62, 0, 'drum'], [86, 0, 'drum']],
+  'Pirate cove': [[15, 0, 'coconut'], [35.6, .6, 'bucket'], [86, 0, 'chest']],
+  'Haunted manor': [[9, 0, 'pumpkin'], [30.6, .2, 'chair'], [71.6, .3, 'bookp'], [86, 0, 'pumpkin']]
 };
-// Only a few loose things on each map, one at a time: the ground should be clear to run on.
-for (const k in LITTER) LITTER[k] = LITTER[k].filter((q, i) => q[2] === 'crook' || i % 2 === 0).map(q => q.slice(0, 3));

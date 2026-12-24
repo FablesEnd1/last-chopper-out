@@ -34,7 +34,7 @@ const MAPS = [
   // Wagon after wagon, long and mostly bare, with couplings to clear. The coach can be run through or over.
   { name: 'Freight train', ride: 'loco', shout: 'Get to the engine!', len: 101.4, goal: 97, theme: 'train', start: 1.8, snap: 61,
     solids: [[-1, 0, 15, .7, 'flat'], [15, 1.3, 14.4, 2, 'boxcar'], [30.8, 0, 13.2, .7, 'flat'], [45.4, 0, 13.6, .7, 'flat'], [46.8, 1.5, 10.8, 1.5, 'tank'],
-      [60.4, 0, 12.6, .7, 'coach'], [61.8, 3.1, 8, .3, 'coachroof'], [74, 0, 14, .7, 'flat'], [75.2, 2.7, 7.4, .25, 'cardeck', { one: 1 }], [86, 5, 1.6, 5, 'bulk'], [89.4, 0, 7.6, .7, 'flat'], [97, 0, 5, .7, 'hide'], [101.4, 6, 2, 6, 'hide']],
+      [60.4, 0, 12.6, .7, 'coach'], [61.8, 3.1, 8, .3, 'coachroof'], [74, 0, 14, .7, 'flat'], [75.2, 2.7, 7.4, .25, 'cardeck', { one: 1 }], [86, 5, 1.6, 5, 'crates'], [89.4, 0, 7.6, .7, 'flat'], [97, 0, 5, .7, 'hide'], [101.4, 6, 2, 6, 'hide']],
     look: [[37.6, 50.35, 60.3]],
     climbs: [[74.4, 86, 5, [[81.4, 2.7], [86.8, 5]]]],
     guns: [[8, 0, 'pistol'], [22.4, 1.3, 'bomb'], [37.4, 0, 'hook'], [52.2, 1.5, 'rocket'], [66.4, 0, 'shotgun'], [68, 3.1, 'jetpack'], [78.4, 2.7, 'freeze'], [91.4, 0, 'shield']] },
@@ -65,7 +65,7 @@ const MAPS = [
     solids: [[-3, 6, 3, 18, 'cliff'], [0, 0, 26, 12, 'snow'], [15, .55, 1.9, .55, 'drift', { bounce: 9 }], [26, .6, 14, 12.6, 'snow'], [29, .62, 7.4, .2, 'ice', { ice: 1 }],
       [38.6, 2.2, 1.7, .16, 'chair', { one: 1, move: [13, 1.6, 11, 0] }], [38.6, 2.2, 1.7, .16, 'chair', { one: 1, move: [13, 1.6, 11, 5.5] }],
       [42.2, 0, 7, 12, 'snow'], [50.2, .3, 3.2, .35, 'icebr', { crumble: 2.2 }], [54.6, .6, 10, 13, 'snow'], [64.6, 3, 12.4, 15, 'snow'],
-      [67, 7.5, 7.4, 4.5, 'lodgef'], [61.2, 5, 3, .2, 'lookout', { one: 1, leg: 3.9 }], [77, .6, 32.8, 13, 'snow'], [108.6, 7, 14, 20, 'cliff']],
+      [67, 7.5, 7.4, 4.5, 'lodgef'], [61.2, 5, 3, .2, 'lstation', { one: 1, leg: 3.9 }], [77, .6, 32.8, 13, 'snow'], [108.6, 7, 14, 20, 'cliff']],
     look: [[2.3, 5.2, 4.4], [62.95, 66, 18.6, .6], [26.9, 45, 36.9], [46, 48.9, 85], [56.2, 62.6, 97.4]],
     climbs: [[58.5, 67, 7.5, [[62.8, 5], [69, 7.5]]]],
     guns: [[9, 0, 'pistol'], [23, 0, 'shotgun'], [37.4, .6, 'freeze'], [45, 0, 'uzi'], [58, .6, 'bomb'], [76, 3, 'shield'], [70.8, 7.5, 'jetpack'], [84, .6, 'rocket'], [94, .6, 'bat']] },
@@ -91,10 +91,10 @@ const MAPS = [
 
   // A wagon, a mine cart over the canyon, then through the mine or over the mesa.
   { name: 'Desert town', ramps: [[88.4, 1.5, 92, 0]], ride: 'ufo', shout: 'Jump in the beam!', len: 105, goal: 98, theme: 'desert', safe: [29.6], snap: 20,
-    solids: [[-3, 7, 3, 20, 'mesa'], [0, 0, 36, 12, 'sand'], [19.4, 1.05, 2.5, 1.05, 'wagon'], [14.4, 3.9, 3.6, .2, 'porch', { one: 1, leg: 3.9 }], [22.1, 5.7, 5.6, 5.7, 'front'], [27.7, 4.7, 3.4, 4.7, 'front'], [31.1, 4.2, 2.9, 4.2, 'front'], [36.4, .3, 3.6, .7, 'minecart', { move: [1.8, 0, 3.8, 0] }],
+    solids: [[-3, 7, 3, 20, 'mesa'], [0, 0, 36, 12, 'sand'], [19.4, 1.05, 2.5, 1.05, 'wagon'], [14.4, 3.9, 3.6, .2, 'wtower', { one: 1, leg: 3.9 }], [22.1, 5.7, 5.6, 5.7, 'front'], [27.7, 4.7, 3.4, 4.7, 'front'], [31.1, 4.2, 2.9, 4.2, 'front'], [36.4, .3, 3.6, .7, 'minecart', { move: [1.8, 0, 3.8, 0] }],
       [42.2, .3, 13.8, 12.3, 'sand'], [56, 0, 21.4, 12, 'sand'], [77.4, 1.5, 11, 13.5, 'sand'], [88.4, 0, 27.6, 12, 'sand'], [57.6, 1.8, 2.6, 1.8, 'rockd'], [63, 4.4, 12.4, 1.5, 'mass'], [105.4, 7, 14, 20, 'mesa']],
     rooms: [[63, 75.4, 0, 2.9, 'MINE', ['beam', 'lamp', 'beam', 'lamp', 'beam']]],
-    look: [[.6, 1.75, 5], [3.8, 5, 11], [19.4, 31.25, 22], [31, 38, 36, 0, .2], [3.8, 5, 50], [10, 11.1, 82], [52.8, 57.6, 90], [57.6, 63.3, 97.2]],
+    look: [[19.4, 27.9, 22], [27.9, 31.25, 30.5, 0, 4.7], [31, 38, 36, 0, .2], [57.6, 63.3, 97.2]],
     climbs: [[11, 22.1, 5.7, [[20.6, 1.05], [16.6, 3.9], [23.6, 5.7]]]],
     guns: [[6, 0, 'pistol'], [25, 5.7, 'banana'], [29.4, 4.7, 'glove'], [48.6, .3, 'shotgun'], [69, 0, 'medkit'], [69.4, 4.4, 'rocket'], [80.4, 1.5, 'uzi'], [86, 1.5, 'swap']] },
 
@@ -110,19 +110,19 @@ const MAPS = [
   // Over the moat on the moving bridge, through the great hall, over the outer wall.
   { name: 'Castle', ramps: [[58.6, 0, 62, 1.5], [80, 1.5, 83.4, 0]], ride: 'dragon', shout: 'Get to the dragon!', len: 106.4, goal: 98, theme: 'castle', snap: 45,
     solids: [[-3, 7.6, 3, 20, 'keep'], [0, 0, 26, 12, 'cobble'], [27, -.1, 4.2, .4, 'draw', { move: [1.8, 0, 5, 0] }], [32.4, 0, 29.6, 12, 'cobble'], [62, 1.5, 18, 13.5, 'cobble'], [80, 0, 35, 12, 'cobble'],
-      [46, 6.3, 11.4, 6.3, 'gatef'], [43.2, 2.4, 2.8, .2, 'mason', { one: 1, leg: 2.4 }], [38.6, 4.6, 3.8, .2, 'mason', { one: 1, leg: 4.6 }], [69.6, 3.1, 3.4, 1.6, 'rampart']],
-    look: [[0, 12.05, 1], [52.8, 58.3, 92.2], [59, 78, 98.4]],
+      [46, 6.3, 11.4, 6.3, 'gatef'], [43.2, 2.4, 2.6, .3, 'siege', { one: 1 }], [38.6, 4.6, 3.8, .3, 'siege', { one: 1 }], [69.6, 3.1, 3.4, 1.6, 'banquet']],
+    look: [[52.8, 58.3, 92.2], [59, 78, 98.4]],
     climbs: [[35, 46, 6.3, [[44.6, 2.4], [40.4, 4.6], [47.6, 6.3]]]],
     guns: [[8, 0, 'pistol'], [22, 0, 'hook'], [37, 0, 'shotgun'], [52, 6.3, 'bomb'], [76, 1.5, 'rocket'], [59.6, 0, 'medkit'], [65.6, 1.5, 'uzi'], [71.3, 3.1, 'glove'], [86, 0, 'freeze']] },
 
   // Two geysers over the lava, the laboratory, and one last crack in the floor.
   { name: 'Volcano lair', ride: 'drill', shout: 'Get to the drill!', len: 106, goal: 98, theme: 'lava', water: -1.5, snap: 47,
     solids: [[-3, 7.4, 3, 20, 'lairw'], [0, 0, 30, 12, 'basalt'], [33.2, -.1, 2.2, .5, 'raftl', { crumble: 1.4 }], [38.6, 0, 34, 12, 'basalt'],
-      [50, 7.6, 9.8, 7.6, 'labf'], [42.4, 5.7, 4.5, .2, 'gantry', { one: 1, leg: 5.7 }], [73.9, 0, 43.3, 12, 'basalt']],
-    winds: [[30.2, 33, .3, 1.4, 3, 62, 2.6, 1.3], [35.6, 38.4, .3, 1.4, 3, 62, 2.6, 1.3], [47.2, 49.6, 0, 1.95, 0, 62, 2.6, 1.3]],
+      [50, 8.3, 9.8, 8.3, 'labf'], [42.4, 5.7, 4.5, .2, 'ctank', { one: 1, leg: 5.7 }], [73.9, 0, 43.3, 12, 'basalt']],
+    winds: [[30.2, 33, .3, 1.4, 3, 62, 2.6, 1.3], [35.6, 38.4, .3, 1.4, 3, 62, 2.6, 1.3], [47.1, 49.1, 0, 1.95, 0, 62, 2.6, 1.3]],
     look: [[0, 11.8, 2], [52.8, 80, 91.8]],
-    climbs: [[41, 50, 7.6, [[48.4, 0, 'vent'], [44.6, 5.7], [51.6, 7.6]]]],
-    guns: [[12, 0, 'pistol'], [25, 0, 'hook'], [34.3, -.1, 'shield'], [43, 0, 'freeze'], [62, 0, 'medkit'], [54.6, 7.6, 'swap'], [67, 0, 'shotgun'], [80, 0, 'uzi'], [89, 0, 'bomb']] },
+    climbs: [[41, 50, 8.3, [[47.9, 0, 'vent'], [44.6, 5.7], [51.6, 8.3]]]],
+    guns: [[12, 0, 'pistol'], [25, 0, 'hook'], [34.3, -.1, 'shield'], [43, 0, 'freeze'], [62, 0, 'medkit'], [54.6, 8.3, 'swap'], [67, 0, 'shotgun'], [80, 0, 'uzi'], [89, 0, 'bomb']] },
 
   // The beach, a rowing boat, the whole length of a ship's deck, and a galleon run aground.
   { name: 'Pirate cove', ride: 'whale', shout: 'Get to the whale!', len: 105, goal: 98, theme: 'cove', water: -1.5, snap: 63,
@@ -136,10 +136,10 @@ const MAPS = [
   // Through the graveyard and the old hall, over the drop on the chandelier, then the library.
   { name: 'Haunted manor', ride: 'coach', shout: 'Get to the ghost coach!', len: 109, goal: 101, theme: 'manor', snap: 27,
     solids: [[-3, 8, 3, 20, 'manorw'], [0, 0, 26, 12, 'grave'], [26, .2, 15.6, 12.2, 'manorf'], [44.4, 6, 2.8, .4, 'chand', { move: ['swing', 5.7, .42, 4.6] }],
-      [49.2, 0, 15.4, 12, 'grave'], [64.6, .3, 14, 12.3, 'manorf'], [64.6, 8.2, 14, 1.2, 'mass'], [68, 2.3, 2.8, .3, 'books', { one: 1, move: [0, .5, 4.2, 0] }], [72.8, 3.7, 3, .3, 'books', { one: 1, move: [0, .5, 5, 2] }], [77.4, 4.3, 1.2, 4.1, 'sill'], [78.6, 0, 40, 12, 'grave']],
-    rooms: [[64.6, 78.6, .3, 7, 'LIBRARY', ['books', 'window', 'books', 'window', 'books']]],
+      [49.2, 0, 15.4, 12, 'manorf'], [64.6, .3, 14, 12.3, 'manorf'], [64.6, 11.6, 14, 1.2, 'mass'], [74.4, 2.5, 2.8, .3, 'books', { one: 1 }], [69.8, 4.7, 3.4, .3, 'books', { one: 1, move: [0, .3, 5, 0] }], [77.4, 6.5, 1.2, 6.3, 'sill'], [78.6, 0, 40, 12, 'grave']],
+    rooms: [[64.6, 78.6, .3, 10.4, 'LIBRARY', ['books', 'window', 'books', 'window', 'books']]],
     look: [[.9, 4.6, 5], [13.3, 38, 25.3], [53.9, 66.1, 94.9]],
-    climbs: [[65, 77.4, 4.3, [[69.4, 2.3, 'ride'], [74.3, 3.7, 'ride'], [78, 4.3]]]],
+    climbs: [[65, 77.4, 6.5, [[75.8, 2.5], [71.8, 4.7, 'ride'], [78, 6.5]]]],
     guns: [[10, 0, 'pistol'], [22, 0, 'banana'], [34, .2, 'shotgun'], [39.6, .2, 'hook'], [56, 0, 'uzi'], [70.4, .3, 'bomb'], [82, 0, 'rocket'], [74.6, .3, 'medkit'], [88, 0, 'freeze'], [93.6, 0, 'swap']] }
 ];
 
