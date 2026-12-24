@@ -41,7 +41,7 @@ const LITTER = {
   'Ski lift': [[6, 0, 'snowball', 'snowball'], [12, 0, 'sled'], [20.4, 0, 'snowball'], [44, 0, 'cone'], [47.4, 0, 'cone'], [57, .6, 'sled'], [87.4, .6, 'snowball', 'snowball'], [97.6, .6, 'box']],
   'Moon base': [[6, 0, 'can'], [22, 3, 'rock'], [26.6, 3, 'rock'], [44.6, 3, 'can', 'box'], [54, 3, 'can'], [70, 6.8, 'pot'], [74, 6.8, 'pot'], [88.4, .4, 'rock'], [97.8, .4, 'can'], [100, .4, 'rock'], [106.6, .4, 'crook']],
   Carnival: [[5, 0, 'bear'], [11, 0, 'ball'], [23.6, 0, 'ball'], [38.6, 0, 'bear'], [44, 0, 'cone'], [52.4, 0, 'ball'], [54, 0, 'ball'], [61.6, 0, 'bear', 'bear'], [67.4, 0, 'cone'], [83.6, 0, 'crook'], [87, 0, 'ball']],
-  'Desert town': [[6.4, 0, 'weed'], [10.6, 0, 'barrel'], [20.4, 0, 'weed'], [34.8, 0, 'crook'], [45, .3, 'barrel', 'box'], [52, .3, 'weed'], [66, 0, 'bucket'], [72, 0, 'barrel'], [79, 1.5, 'weed'], [84, 1.5, 'weed'], [92, 0, 'hay']],
+  'Desert town': [[6.4, 0, 'weed'], [10.6, 0, 'barrel'], [11.8, 0, 'weed'], [34.8, 0, 'crook'], [45, .3, 'barrel', 'box'], [52, .3, 'weed'], [66, 0, 'bucket'], [72, 0, 'barrel'], [79, 1.5, 'weed'], [84, 1.5, 'weed'], [92, 0, 'hay']],
   'Jungle temple': [[7, 0, 'coconut'], [11, 0, 'coconut'], [17.6, 0, 'vase'], [31.6, 0, 'coconut'], [34.6, 0, 'vase'], [63, 0, 'coconut'], [69.6, 0, 'box'], [84.6, 0, 'coconut'], [87.6, 0, 'vase']],
   Castle: [[5.6, 0, 'helm'], [11.6, 0, 'hay'], [19.6, 0, 'barrel'], [36, 0, 'helm'], [40, 0, 'barrel', 'helm'], [59.6, 0, 'hay'], [67.6, 1.5, 'bucket'], [76, 1.5, 'barrel'], [84, 0, 'barrel'], [90, 0, 'helm']],
   'Volcano lair': [[6, 0, 'drum'], [13, 0, 'drum'], [22, 0, 'wet'], [41, 0, 'drum'], [63, 0, 'drum', 'drum'], [64.2, 0, 'drum'], [70, 0, 'rock'], [78, 0, 'rock'], [86, 0, 'drum'], [92, 0, 'crook']],

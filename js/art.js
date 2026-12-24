@@ -88,7 +88,7 @@ const level = m => paintLevel(m);
 function paintLevel(m) { // back layer, then the solid layer with shadows, all baked into one picture
   const W = Math.ceil((m.len - X0 + 14)*T), [c, g, p] = cv(W, (Y0 + 7)*T), X = x => Math.round((x - X0)*T), Y = h => Math.round((Y0 - h)*T); seed = m.len*77 + 5; const px = (x, h, w, d, k) => p(X(x), Y(h), w, d, k);
   if (m.look) { const old = whole(m.theme); for (const [a, b, to, down = 0, from = Y0] of m.look) { const t = Y(from); g.drawImage(old, X(a), t, X(b) - X(a), old.height - t, X(to), t + Math.round(down*T), X(b) - X(a), old.height - t) } PAINT.stage?.(m, p, g, X, Y, px) } else backdrop(m, p, g, X, Y, px);
-  for (const [x, h, w, d, k, o] of m.solids) if (!live(o) && !['road', 'one', 'hide', 'coachroof', 'roof', 'wing', 'solar', 'pier', 'ice', 'ceiling', 'awning', 'front', 'awn', 'toyshelf', 'cardeck', 'mason', 'porch', 'gantry', 'lookout'].includes(k) && d < 5) { p(X(x) + w*T, Y(h) + 4, 4, d*T - 4, '#00000030') } // shadows on whatever is behind
+  for (const [x, h, w, d, k, o] of m.solids) if (!live(o) && !['road', 'one', 'hide', 'coachroof', 'roof', 'wing', 'solar', 'pier', 'ice', 'ceiling', 'awning', 'front', 'awn', 'toyshelf', 'cardeck', 'mason', 'porch', 'gantry', 'lookout', 'arch'].includes(k) && d < 5) { p(X(x) + w*T, Y(h) + 4, 4, d*T - 4, '#00000030') } // shadows on whatever is behind
   PAINT.supports?.(m, p, X, Y);
   for (const [x, h, w, d, k, o] of m.solids) if (!live(o)) PAINT[k]?.(p, X(x), Y(h), w*T, d*T, m.theme, o, g); if (m.look) { marks(m, p, g, X, Y, px); PAINT.finish?.(m, p, g, X, Y, px) } else { extras(m, p, g, X, Y, px); EXTRA[m.theme]?.(p, g, X, Y, px, m) } return c;
 }
