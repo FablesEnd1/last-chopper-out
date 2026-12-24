@@ -22,9 +22,9 @@ const MORE = {
     rooms: [[33.4, 47.8, 0, 3.8, 'SHED 4', ['crates', 'lamp', 'window', 'lamp', 'crates']]], posts: [3, 50.6],
     guns: [[12.75, 1.3, 'bat'], [44.6, .5, 'uzi'], [40.6, 5, 'hook']], signs: [[4, 2.6, 'r'], [29.4, 2.6, 'ur']], old: [[13, 2.4, 'ur'], [40.6, 7.8, 'r'], [65.4, 2.6, 'ur']] },
   // The baggage machine: three belts one above the other, each running the other way, and the chute out.
-  Airport: { at: 92.6, by: 48, solids: [[5, 9.4, 1, 6.4, 'machw'], [5, 10.4, 26, 1, 'machw'], [6, .3, 25, .3, 'beltw', { belt: 1.8 }], [9.4, 2.95, 18.2, .4, 'beltw', { belt: -1.8 }], [13, 5.8, 18, .4, 'beltw', { belt: 1.8 }], [31, 5.8, 1, 5.8, 'machw'], [41.6, 1.2, 2.4, 1.2, 'bags']],
-    ramps: [[32, 5.8, 39.6, 0, 5, 'chute']], rooms: [[6, 31, 0, 9.4, '', ['lamp', 'screen', 'lamp', 'screen', 'lamp', 'screen']]], climbs: [[5, 31, 5.8, [[26.4, 2.95], [14.2, 5.8]]]],
-    guns: [[18, 2.95, 'glove'], [22, 5.8, 'rocket'], [44.8, 0, 'shield']], signs: [[3.4, 2.6, 'r'], [29.6, 2.2, 'u'], [18.4, 4.5, 'l'], [7.4, 5.4, 'u'], [27, 7.8, 'r']], old: [[13.6, 2.4, 'r'], [52.4, 7, 'ur'], [79.6, 2.6, 'r']] },
+  Airport: { at: 92.6, by: 48, solids: [[5, 9.4, 1, 6.4, 'machw'], [5, 10.4, 26, 1, 'machw'], [6, .3, 25, .3, 'beltw', { belt: 1.8 }], [9.4, 2.8, 18.2, .4, 'beltw', { belt: -1.8 }], [13, 5.4, 18, .4, 'beltw', { belt: 1.8 }], [31, 5.4, 1, 5.4, 'machw'], [41.6, 1.2, 2.4, 1.2, 'bags']],
+    ramps: [[32, 5.4, 39.6, 0, 5, 'chute']], rooms: [[6, 31, 0, 9.4, '', ['lamp', 'screen', 'lamp', 'screen', 'lamp', 'screen']]], climbs: [[5, 31, 5.4, [[26.4, 2.8], [14.2, 5.4]]]],
+    guns: [[18, 2.8, 'glove'], [22, 5.4, 'rocket'], [44.8, 0, 'shield']], signs: [[3.4, 2.6, 'r'], [29.6, 2.2, 'u'], [18.4, 3.95, 'l'], [7.4, 5.4, 'u'], [27, 7.8, 'r']], old: [[13.6, 2.4, 'r'], [52.4, 7, 'ur'], [79.6, 2.6, 'r']] },
   // Up the snow steps, down the ski jump and off its lip, then over the drifting ice.
   'Ski lift': { at: 94, by: 54, floor: [[0, .6, 5, 13, 'snow'], [37.6, .6, 5.6, 12.6, 'snow'], [51.4, .6, 2.6, 12.6, 'snow']], solids: [[5, 2.8, 4, 15.2, 'snow'], [9, 5, 4, 17.4, 'snow'], [13, 7.2, 3.6, 19.6, 'snow'], [16.6, 2.2, 14, 14.6, 'snow'], [44.4, .4, 2.4, .35, 'icebr', { crumble: 1.6 }], [48, .4, 2.4, .35, 'icebr', { crumble: 1.6 }]],
     ramps: [[16.6, 7.2, 27.2, 2.2, 7, 'run'], [27.2, 2.2, 30.6, 3.1, 7, 'run']], climbs: [[3, 13, 7.2, [[7, 2.8], [11, 5], [14.4, 7.2]]]],
@@ -52,7 +52,7 @@ const MORE = {
   // Three great pistons that rise out of the lava and sink again, then a stair of sinking rock.
   'Volcano lair': { at: 91.7, by: 49, floor: [[0, 0, 5, 12, 'basalt'], [23.4, 0, 6, 12, 'basalt'], [46, 0, 3, 12, 'basalt']], solids: [[7.1, .1, 3.2, 6, 'piston', { move: [0, 1.7, 4.2, 0] }], [12.3, .1, 3.2, 6, 'piston', { move: [0, 1.7, 4.2, 1.4] }], [17.5, .1, 3.2, 6, 'piston', { move: [0, 1.7, 4.2, 2.8] }],
       [31.4, 1.4, 2.8, 5, 'rockc', { crumble: 1.5 }], [35.7, 3, 2.8, 6, 'rockc', { crumble: 1.5 }], [40.4, 1.6, 2.6, 5, 'rockc', { crumble: 1.5 }]],
-    guns: [[26.4, 0, 'glove'], [37, 3, 'sniper']], signs: [[3.6, 2.6, 'r'], [28.2, 2.6, 'ur']], old: [[29, 2, 'r'], [40.4, 2.6, 'r'], [68.6, 2.6, 'r']] },
+    guns: [[26.4, 0, 'glove'], [37, 3, 'sniper']], signs: [[3.6, 2.6, 'r'], [28.2, 2.6, 'ur']], old: [[28.4, 1.6, 'r'], [40.4, 2.6, 'ur'], [68.6, 2.6, 'r']] },
   // Up through the yards of the galleon and down the long rope to the beach, or barrel by barrel over the water.
   'Pirate cove': { at: 80.5, by: 52, floor: [[43.6, 0, 8.5, 12, 'sand']], solids: [[3.4, .6, 23, 3.2, 'deck'], [8.6, 3.4, 5, .2, 'yard', { one: 1 }], [16.4, 6, 5, .2, 'yard', { one: 1 }], [8.6, 8.4, 5, .2, 'yard', { one: 1 }],
       [28.4, -.7, 2.4, .7, 'float', { move: [0, .3, 3.2, 0] }], [32.6, -.7, 2.4, .7, 'float', { move: [0, .3, 3.2, 1] }], [36.8, -.7, 2.4, .7, 'float', { move: [0, .3, 3.2, 2] }], [40.4, -.7, 1.6, .7, 'float', { move: [0, .3, 3.2, .5] }], [48.4, 1.7, 2.2, 1.7, 'crates']],
