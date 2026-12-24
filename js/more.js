@@ -33,7 +33,7 @@ const MORE = {
   'Moon base': { at: 99, by: 50, floor: [[0, .4, 17, 12.4, 'moon'], [41.6, .4, 8.4, 12.4, 'moon']], solids: [[5.6, 5.2, 4.6, 5.2, 'rim'], [12.4, 10.2, 4.6, 10.2, 'rim'], [25, 3.4, 3.4, .3, 'hover', { one: 1, move: [5, 0, 7, 0] }]],
     climbs: [[2, 12.4, 10.2, [[7.6, 5.2], [14, 10.2]]]], guns: [[7.9, 5.2, 'glove'], [14.7, 10.2, 'rocket'], [45, .4, 'uzi']], signs: [[3.6, 2.8, 'ur'], [16, 12.4, 'r']], old: [[11, 2.6, 'ur'], [29.4, 7.4, 'u'], [56, 5.6, 'ur'], [79.4, 9, 'r']] },
   // Four trampolines in a row over the ball pit, one great bounce up the helter skelter and down its slide.
-  Carnival: { at: 92.8, by: 48, floor: [[0, 0, 5.4, 12, 'fair'], [24.6, 0, 23.4, 12, 'fair']], solids: [[7.4, .5, 2.6, 12, 'bouncer', { bounce: 11.5 }], [12, 1, 2.6, 12, 'bouncer', { bounce: 11.5 }], [16.6, 1.5, 2.6, 12, 'bouncer', { bounce: 11.5 }], [21, 1, 2, 12, 'bouncer', { bounce: 11 }],
+  Carnival: { at: 92.8, by: 48, floor: [[0, 0, 5.4, 12, 'fair'], [24.6, 0, 23.4, 12, 'fair']], solids: [[7.1, .5, 3, 12, 'bouncer', { bounce: 11.5 }], [11.8, 1, 3, 12, 'bouncer', { bounce: 11.5 }], [16.4, 1.5, 3, 12, 'bouncer', { bounce: 11.5 }], [21, 1, 2, 12, 'bouncer', { bounce: 11 }],
       [28.4, .5, 2, .5, 'tramp', { bounce: 17.5 }], [31.8, 5.4, 3.4, 5.4, 'helter']], ramps: [[35.2, 5.4, 43.2, 0, 6, 'slide']], climbs: [[25.4, 31.8, 5.4, [[29.4, 3, 'hop'], [33.4, 5.4]]]],
     guns: [[27.4, 0, 'uzi'], [33.4, 5.4, 'swap'], [45, 0, 'bomb']], signs: [[4.2, 2.6, 'r'], [25.6, 2.8, 'u'], [34.6, 7.6, 'dr']], old: [[26.6, 2.6, 'r'], [46.2, 2.8, 'r'], [69, 2.6, 'r']] },
   // The rope bridge gives way behind you; then from rock to rock over the deep canyon.
@@ -50,7 +50,7 @@ const MORE = {
     rooms: [[6.4, 18, 0, 12.6, 'WATCH TOWER', ['banner', 'fire', 'banner']]], climbs: [[5.4, 18, 7.8, [[15.6, 2.7], [9.4, 5.3], [15, 7.8]]], [27.6, 32.4, 6.6, [[30, 3.4], [33.6, 6.6]]]],
     guns: [[15.5, 2.7, 'uzi'], [30.2, 3.4, 'shield'], [38.6, 6.6, 'hook']], signs: [[3.6, 2.6, 'r'], [16, 4.9, 'ul'], [8.4, 7.4, 'ur'], [40.6, 9, 'dr']], old: [[25, 2.6, 'r'], [41.6, 3, 'u'], [60.4, 3, 'r']] },
   // Three great pistons that rise out of the lava and sink again, then a stair of sinking rock.
-  'Volcano lair': { at: 91.7, by: 49, floor: [[0, 0, 5, 12, 'basalt'], [23.4, 0, 6, 12, 'basalt'], [46, 0, 3, 12, 'basalt']], solids: [[7.4, -.6, 2.8, 6, 'piston', { move: [0, 2.6, 4.2, 0] }], [12.6, -.6, 2.8, 6, 'piston', { move: [0, 2.6, 4.2, 1.4] }], [17.8, -.6, 2.8, 6, 'piston', { move: [0, 2.6, 4.2, 2.8] }],
+  'Volcano lair': { at: 91.7, by: 49, floor: [[0, 0, 5, 12, 'basalt'], [23.4, 0, 6, 12, 'basalt'], [46, 0, 3, 12, 'basalt']], solids: [[7.1, .1, 3.2, 6, 'piston', { move: [0, 1.7, 4.2, 0] }], [12.3, .1, 3.2, 6, 'piston', { move: [0, 1.7, 4.2, 1.4] }], [17.5, .1, 3.2, 6, 'piston', { move: [0, 1.7, 4.2, 2.8] }],
       [31.4, 1.4, 2.8, 5, 'rockc', { crumble: 1.5 }], [35.7, 3, 2.8, 6, 'rockc', { crumble: 1.5 }], [40.4, 1.6, 2.6, 5, 'rockc', { crumble: 1.5 }]],
     guns: [[26.4, 0, 'glove'], [37, 3, 'sniper']], signs: [[3.6, 2.6, 'r'], [28.2, 2.6, 'ur']], old: [[29, 2, 'r'], [40.4, 2.6, 'r'], [68.6, 2.6, 'r']] },
   // Up through the yards of the galleon and down the long rope to the beach, or barrel by barrel over the water.
