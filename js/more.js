@@ -14,8 +14,8 @@ const MORE = {
     guns: [[19.1, 3.8, 'shotgun'], [34.6, 2.4, 'freeze'], [44, .6, 'glove']], signs: [[4.6, 3, 'ur'], [35, 4.8, 'r']], old: [[13, 2.4, 'r'], [37, 3.2, 'ur'], [44, 2.6, 'r']] },
   // An open wagon to climb out of, a loose wagon that rolls to and fro, and a wagon of silos.
   'Freight train': { at: 88.8, by: 47.6, bare: 1, solids: [[.6, 0, 13.4, .7, 'flat'], [.6, 1.7, .4, 1.7, 'wagw'], [13.6, 2.5, .4, 2.5, 'wagw'], [11.2, 1.2, 2.4, 1.2, 'crates'], [16.7, 0, 9.4, .7, 'flat', { move: [1.8, 0, 6.4, 0] }],
-      [31, 0, 15.8, .7, 'flat'], [32.6, 2.3, 3, 2.3, 'silo'], [37.6, 4.7, 3, 4.7, 'silo'], [42.6, 2.3, 3, 2.3, 'silo']], climbs: [[31, 37.6, 4.7, [[34.6, 2.3], [38.4, 4.7]]]],
-    guns: [[12.2, 1.2, 'uzi'], [39.1, 4.7, 'sniper'], [44.1, 2.3, 'bomb']], signs: [[8.6, 2.8, 'ur'], [31.7, 2.6, 'ur']], old: [[28.4, 3.2, 'r'], [74.9, 1.9, 'ur']] },
+      [31, 0, 15.8, .7, 'flat'], [39, 3.4, 1.4, 3.4, 'logs'], [42.4, 1.5, 1.4, 1.5, 'crates'], [43.8, 3.2, 3, 3.2, 'silo']], ramps: [[33, 0, 39, 3.4, 0, 'logs']],
+    guns: [[12.2, 1.2, 'uzi'], [45.3, 3.2, 'sniper']], signs: [[8.6, 2.8, 'ur'], [31.7, 2.6, 'ur']], old: [[28.4, 3.2, 'r'], [74.9, 1.9, 'ur']] },
   // Pile to pile over the water, a barge, then the warehouse: along the belt that runs against you, or up over the roof.
   'Harbour storm': { at: 92.5, by: 53, floor: [[0, 0, 5, .7, 'pier'], [28.8, 0, 24.2, .7, 'pier']], solids: [[6.7, .5, 2.9, 5, 'pile'], [11.3, 1.3, 2.9, 6, 'pile'], [15.9, .7, 2.9, 5, 'pile'], [20.6, -.3, 5.6, .9, 'barge', { move: [0, .3, 4.4, 0] }],
       [33.4, 5, 14.4, 1.2, 'mass'], [34.4, .5, 12.4, .5, 'beltw', { belt: -2.4 }], [30.6, 2.2, 1.9, 2.2, 'crates'], [39.6, 1.7, 1.6, 1.2, 'crates'], [49.4, 1.25, 2.3, 1.25, 'crates'], [49.8, 2.5, 1.5, 1.25, 'crates']],
@@ -51,8 +51,8 @@ const MORE = {
     guns: [[15.5, 2.7, 'uzi'], [30.2, 3.4, 'shield'], [38.6, 6.6, 'hook']], signs: [[3.6, 2.6, 'r'], [16, 4.9, 'ul'], [8.4, 7.4, 'ur'], [40.6, 9, 'dr']], old: [[25, 2.6, 'r'], [41.6, 3, 'u'], [60.4, 3, 'r']] },
   // Three great pistons that rise out of the lava and sink again, then a stair of sinking rock.
   'Volcano lair': { at: 91.7, by: 49, floor: [[0, 0, 5, 12, 'basalt'], [23.4, 0, 6, 12, 'basalt'], [46, 0, 3, 12, 'basalt']], solids: [[7.1, .1, 3.2, 6, 'piston', { move: [0, 1.7, 4.2, 0] }], [12.3, .1, 3.2, 6, 'piston', { move: [0, 1.7, 4.2, 1.4] }], [17.5, .1, 3.2, 6, 'piston', { move: [0, 1.7, 4.2, 2.8] }],
-      [31.1, .9, 3.2, 5, 'rockc', { crumble: 1.5 }], [35.7, 2.5, 3, 6, 'rockc', { crumble: 1.5 }], [40.4, 1.6, 2.6, 5, 'rockc', { crumble: 1.5 }]],
-    guns: [[26.4, 0, 'glove'], [37.2, 2.5, 'sniper']], signs: [[3.6, 2.6, 'r'], [28.2, 2.6, 'ur']], old: [[28.4, 1.6, 'r'], [40.4, 2.6, 'ur'], [68.6, 2.6, 'r']] },
+      [29.9, .3, 3.7, .9, 'orebkt', { one: 1, c: 0, move: [3.8, 0, 7, 0] }], [41.8, .3, 3.7, .9, 'orebkt', { one: 1, c: 1, move: [-3.8, 0, 7, 0] }]],
+    guns: [[26.4, 0, 'glove'], [49, 0, 'sniper']], signs: [[3.6, 2.6, 'r'], [24.4, 2.6, 'r']], old: [[28.4, 1.6, 'r'], [40.4, 2.6, 'ur'], [68.6, 2.6, 'r']] },
   // Up through the yards of the galleon and down the long rope to the beach, or barrel by barrel over the water.
   'Pirate cove': { at: 80.5, by: 52, floor: [[43.6, 0, 8.5, 12, 'sand']], solids: [[3.4, .6, 23, 3.2, 'deck'], [8.6, 3.4, 5, .2, 'yard', { one: 1 }], [16.4, 6, 5, .2, 'yard', { one: 1 }], [8.6, 8.4, 5, .2, 'yard', { one: 1 }],
       [28.4, -.7, 2.4, .7, 'float', { move: [0, .3, 3.2, 0] }], [32.6, -.7, 2.4, .7, 'float', { move: [0, .3, 3.2, 1] }], [36.8, -.7, 2.4, .7, 'float', { move: [0, .3, 3.2, 2] }], [40.4, -.7, 1.6, .7, 'float', { move: [0, .3, 3.2, .5] }], [48.4, 1.7, 2.2, 1.7, 'crates']],
