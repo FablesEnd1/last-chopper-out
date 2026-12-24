@@ -40,6 +40,10 @@ PAINT.porch = (p, x, y, w) => { for (const i of [3, w - 6]) post(p, x + i, y + 4
 PAINT.front = () => {};
 /* temple columns, broken off at different heights */
 PAINT.column = (p, x, y, w, h) => { p(x + 3, y, w - 6, h, '#93a288'); each(5, w - 5, 5, i => p(x + i, y, 2, h, '#74836c')); p(x + 3, y, 1, h, '#c4d0b2'); p(x + w - 4, y, 1, h, '#4f5e4c'); each(18, h - 8, 18, j => p(x + 3, y + j, w - 6, 1, '#4f5e4c')); p(x, y, w, 7, '#a9b89c'); p(x, y, w, 2, '#6fae54'); p(x, y + 7, w, 1, '#4f5e4c'); p(x + 5, y + 2, 4, 3, '#6fae54'); p(x + w - 11, y + 2, 5, 5, '#6fae54'); p(x, y + h - 6, w, 6, '#a9b89c'); p(x, y + h - 6, w, 1, '#c4d0b2') };
+/* the wooden lookout on the slope below the ski lodge */
+PAINT.lookout = (p, x, y, w, h, th, o) => { PAINT.mason(p, x, y, w, h, th, o); p(x, y - 1, w, 3, '#eaf4ff'); p(x, y + 2, w, 1, '#a8c4e8'); each(3, w - 6, 11, i => p(x + i, y + 3, 5, 2, '#eaf4ff')) };
+/* steel walkway on legs over the steam vent, where the lab crew look down it */
+PAINT.gantry = (p, x, y, w) => { const H = Math.round(5*T); for (const i of [0, w - 6]) { p(x + i, y + 4, 6, H - 4, O); p(x + i + 1, y + 4, 4, H - 4, '#777283'); p(x + i + 1, y + 4, 1, H - 4, '#aaa6b8'); p(x + i - 2, y + H - 4, 10, 4, O); p(x + i - 1, y + H - 3, 8, 3, '#8a8694') } p(x - 2, y, w + 4, 6, O); each(0, w + 2, 8, i => p(x - 1 + i, y + 1, Math.min(4, w + 2 - i), 4, '#f2c230')); p(x - 1, y + 1, w + 2, 1, '#fff0a0') };
 /* masons' scaffolding against the castle wall */
 PAINT.mason = (p, x, y, w, h, th, o = {}) => { const H = Math.round((o.leg || 2)*T); for (const i of [4, w - 12]) post(p, x + i, y + 4, H - 4, 3, '#6d4626', '#a5703c'); for (let i = 0; i < w - 20; i++) p(x + 7 + i, y + H - 4 - Math.round(i*(H - 12)/(w - 20)), 1, 2, '#8a5630'); p(x, y, w, 5, '#a5703c'); p(x, y, w, 1, '#dba868'); p(x, y + 4, w, 1, '#5d3c1e'); each(9, w, 14, i => p(x + i, y + 1, 1, 3, '#6d4626')) };
 /* the wreck's fallen mast, from the sand up to the bow */

@@ -16,10 +16,10 @@ const MAPS = [
   // Past the shops, up the escalator into the toy shop, out over the building site on the crane, then the last block.
   { name: 'Downtown', ramps: [[22, 0, 28.6, 4.2, 1.5]], ride: 'truck', shout: 'Get to the truck!', len: 100.5, goal: 94, theme: 'street', snap: 34,
     solids: [[-3, 12, 3, 24, 'cream'], [0, 0, 40, 12, 'road'], [10.4, .75, 3.9, .75, 'car'], [11.2, 1.35, 2, .6, 'cabin'], [28.6, 4.2, 30, 16.2, 'store'],
-      [55.2, 7.2, 8.8, 19.2, 'deck2'], [55.2, 10.6, 1.6, 3.4, 'shopw'], [52.4, 6.2, 2.8, .25, 'toyshelf', { one: 1, wall: 1 }], [49.2, 8.4, 3.2, .25, 'toyshelf', { one: 1, leg: 4.2 }], [65, 7, 3, .3, 'girder', { one: 1, move: [1.2, .9, 5, 0] }],
+      [55.2, 7.2, 8.8, 19.2, 'deck2'], [55.2, 10.9, 1.6, 3.7, 'shopw'], [52.4, 6.2, 2.8, .25, 'toyshelf', { one: 1, wall: 1 }], [48.8, 8.4, 3.2, .25, 'toyshelf', { one: 1, leg: 4.2 }], [65, 7, 3, .3, 'girder', { one: 1, move: [1.2, .9, 5, 0] }],
       [66, 0, 48.4, 12, 'road'], [70, 4.8, 6, .25, 'planks', { one: 1 }], [70, 7.7, 6, .25, 'planks', { one: 1 }], [80.4, 1.3, 4.2, 1.3, 'sitehut']],
     look: [[36.42, 37.35, 9.4], [36.42, 37.35, 91.6]],
-    climbs: [[45, 55.2, 10.6, [[53.8, 6.2], [51.2, 8.4], [56, 10.6]]]],
+    climbs: [[45, 55.2, 10.9, [[53.8, 6.2], [50.9, 8.4], [56, 10.9]]]],
     guns: [[7.4, 0, 'pistol'], [12.2, 1.35, 'bat'], [19.6, 0, 'uzi'], [32.6, 4.2, 'shotgun'], [50.2, 8.4, 'rocket'], [43, 4.2, 'medkit'], [59, 7.2, 'blower'], [73, 7.7, 'sniper'], [73, 4.8, 'shield'], [72, 0, 'hook'], [82.4, 1.3, 'freeze'], [88, 0, 'bomb']] },
 
   // Four wide roofs with alleys between them; one has a stair hut and a cable, one a winter garden.
@@ -65,10 +65,10 @@ const MAPS = [
     solids: [[-3, 6, 3, 18, 'cliff'], [0, 0, 26, 12, 'snow'], [15, .55, 1.9, .55, 'drift', { bounce: 9 }], [26, .6, 14, 12.6, 'snow'], [29, .62, 7.4, .2, 'ice', { ice: 1 }],
       [38.6, 2.2, 1.7, .16, 'chair', { one: 1, move: [13, 1.6, 11, 0] }], [38.6, 2.2, 1.7, .16, 'chair', { one: 1, move: [13, 1.6, 11, 5.5] }],
       [42.2, 0, 7, 12, 'snow'], [50.2, .3, 3.2, .35, 'icebr', { crumble: 2.2 }], [54.6, .6, 10, 13, 'snow'], [64.6, 3, 12.4, 15, 'snow'],
-      [67, 7.1, 7.4, 4.1, 'lodgef'], [64.8, 5.1, 2.2, .2, 'loft', { one: 1 }], [77, .6, 32.8, 13, 'snow'], [108.6, 7, 14, 20, 'cliff']],
+      [67, 7.5, 7.4, 4.5, 'lodgef'], [61.2, 5, 3, .2, 'lookout', { one: 1, leg: 3.9 }], [77, .6, 32.8, 13, 'snow'], [108.6, 7, 14, 20, 'cliff']],
     look: [[2.3, 5.2, 4.4], [62.95, 66, 18.6, .6], [26.9, 45, 36.9], [46, 48.9, 85], [56.2, 62.6, 97.4]],
-    climbs: [[62, 67, 7.1, [[65.9, 5.1], [70, 7.1]]]],
-    guns: [[9, 0, 'pistol'], [23, 0, 'shotgun'], [37.4, .6, 'freeze'], [45, 0, 'uzi'], [58, .6, 'bomb'], [76, 3, 'shield'], [70.8, 7.1, 'jetpack'], [84, .6, 'rocket'], [94, .6, 'bat']] },
+    climbs: [[58.5, 67, 7.5, [[62.8, 5], [69, 7.5]]]],
+    guns: [[9, 0, 'pistol'], [23, 0, 'shotgun'], [37.4, .6, 'freeze'], [45, 0, 'uzi'], [58, .6, 'bomb'], [76, 3, 'shield'], [70.8, 7.5, 'jetpack'], [84, .6, 'rocket'], [94, .6, 'bat']] },
 
   // Low gravity: up the crater rim, over the drop, through the base and out of its garden deck.
   { name: 'Moon base', ramps: [[13, 0, 19.4, 3], [57.4, 3, 63.8, 6.8, 1.7]], ride: 'rocket', shout: 'Get to the rocket!', len: 118, goal: 110, theme: 'moon', grav: .52, high: 13, snap: 45,
@@ -80,9 +80,9 @@ const MAPS = [
 
   // A big wheel over the first drop, the fun house, and the swinging ship over the second.
   { name: 'Carnival', ride: 'coaster', shout: 'Get on the coaster!', len: 105.6, goal: 98, theme: 'fair', snap: 2, wheel: [31.4, 2.4], ship: [73.2, 5.2],
-    solids: [[-3, 8, 3, 20, 'fairwall'], [0, 0, 27, 12, 'fair'], [14, .5, 1.8, .5, 'tramp', { bounce: 10.5 }],
-      ...[0, 1, 2, 3, 4, 5].map(c => [30.5, 2.4, 1.8, .4, 'gondola', { one: 1, c, move: ['wheel', 3.1, 13, c/6] }]),
-      [34.8, 0, 35.2, 12, 'fair'], [47, 6.8, 3.6, 1, 'mass'], [54.6, 6.8, 3.8, 1, 'mass'], [57.5, 5.8, .9, 5.8, 'mirrorw'], [48.4, .5, 1.8, .5, 'tramp', { bounce: 10 }], [53.9, 2.5, 3.6, .2, 'loft', { one: 1 }], [50.4, 4.4, 2.8, .2, 'loft', { one: 1 }],
+    solids: [[-3, 8, 3, 20, 'fairwall'], [0, 0, 27.6, 12, 'fair'], [14, .5, 1.8, .5, 'tramp', { bounce: 10.5 }],
+      ...[0, 1, 2, 3, 4, 5].map(c => [30.3, 2.4, 2.2, .4, 'gondola', { one: 1, c, move: ['wheel', 3.1, 13, c/6] }]),
+      [34.2, 0, 35.8, 12, 'fair'], [47, 6.8, 3.6, 1, 'mass'], [54.6, 6.8, 3.8, 1, 'mass'], [57.5, 5.8, .9, 5.8, 'mirrorw'], [48.4, .5, 1.8, .5, 'tramp', { bounce: 10 }], [53.9, 2.5, 3.6, .2, 'loft', { one: 1 }], [50.4, 4.4, 2.8, .2, 'loft', { one: 1 }],
       [71.2, 5.2, 4, .5, 'pirate', { move: ['swing', 4.7, .3, 4.8] }], [76.4, 0, 34, 12, 'fair']],
     rooms: [[47, 58.4, 0, 5.8, '', ['mirror', 'lamp', 'mirror', 'lamp', 'mirror']]],
     look: [[0, 6.35, 3], [17.2, 22.95, 28.6], [25.1, 30.6, 38], [38.2, 44.9, 69.8], [55.3, 58, 94.8], [58.05, 72, 97.65]],
@@ -109,7 +109,7 @@ const MAPS = [
 
   // Over the moat on the moving bridge, through the great hall, over the outer wall.
   { name: 'Castle', ramps: [[58.6, 0, 62, 1.5], [80, 1.5, 83.4, 0]], ride: 'dragon', shout: 'Get to the dragon!', len: 106.4, goal: 98, theme: 'castle', snap: 45,
-    solids: [[-3, 7.6, 3, 20, 'keep'], [0, 0, 26, 12, 'cobble'], [27.4, -.1, 3.4, .4, 'draw', { move: [1.8, 0, 5, 0] }], [33, 0, 29, 12, 'cobble'], [62, 1.5, 18, 13.5, 'cobble'], [80, 0, 35, 12, 'cobble'],
+    solids: [[-3, 7.6, 3, 20, 'keep'], [0, 0, 26, 12, 'cobble'], [27, -.1, 4.2, .4, 'draw', { move: [1.8, 0, 5, 0] }], [32.4, 0, 29.6, 12, 'cobble'], [62, 1.5, 18, 13.5, 'cobble'], [80, 0, 35, 12, 'cobble'],
       [46, 6.8, 11.4, 6.8, 'gatef'], [42.2, 2.4, 3.8, .2, 'mason', { one: 1, leg: 2.4 }], [42.2, 4.7, 3.8, .2, 'mason', { one: 1, leg: 2.3 }], [69.6, 3.1, 3.4, 1.6, 'rampart']],
     look: [[0, 12.05, 1], [52.8, 58.3, 92.2], [59, 78, 98.4]],
     climbs: [[39, 46, 6.8, [[44, 2.4], [44, 4.7], [49, 6.8]]]],
@@ -118,11 +118,11 @@ const MAPS = [
   // Two geysers over the lava, the laboratory, and one last crack in the floor.
   { name: 'Volcano lair', ride: 'drill', shout: 'Get to the drill!', len: 106, goal: 98, theme: 'lava', water: -1.5, snap: 47,
     solids: [[-3, 7.4, 3, 20, 'lairw'], [0, 0, 30, 12, 'basalt'], [33.2, -.1, 2.2, .5, 'raftl', { crumble: 1.4 }], [38.6, 0, 34, 12, 'basalt'],
-      [49.4, 7.2, 10.4, 7.2, 'labf'], [74.6, 0, 42.6, 12, 'basalt']],
-    winds: [[30.2, 33, .3, 3.4, 6, 62, 2.6, 1.3], [35.6, 38.4, .3, 3.4, 6, 62, 2.6, 1.3], [44.2, 47, 0, 5.4, 9, 62, 2.6, 1.3]],
+      [50, 7, 9.8, 7, 'labf'], [43.4, 5, 3.6, .2, 'gantry', { one: 1 }], [73.9, 0, 43.3, 12, 'basalt']],
+    winds: [[30.2, 33, .3, 3.4, 6, 62, 2.6, 1.3], [35.6, 38.4, .3, 3.4, 6, 62, 2.6, 1.3], [44.2, 47, 0, 4.2, 0, 62, 2.6, 1.3]],
     look: [[0, 11.8, 2], [52.8, 80, 91.8]],
-    climbs: [[41, 49.4, 7.6, [[45.6, 0, 'vent'], [53, 7.2]]]],
-    guns: [[12, 0, 'pistol'], [25, 0, 'hook'], [34.3, -.1, 'shield'], [43, 0, 'freeze'], [62, 0, 'medkit'], [54.6, 7.2, 'swap'], [67, 0, 'shotgun'], [80, 0, 'uzi'], [89, 0, 'bomb']] },
+    climbs: [[41, 50, 7, [[45.6, 0, 'vent'], [45.2, 5], [52.6, 7]]]],
+    guns: [[12, 0, 'pistol'], [25, 0, 'hook'], [34.3, -.1, 'shield'], [43, 0, 'freeze'], [62, 0, 'medkit'], [54.6, 7, 'swap'], [67, 0, 'shotgun'], [80, 0, 'uzi'], [89, 0, 'bomb']] },
 
   // The beach, a rowing boat, the whole length of a ship's deck, and a galleon run aground.
   { name: 'Pirate cove', ramps: [[55, 0, 60.3, 2.15, 0, 'mast']], ride: 'whale', shout: 'Get to the whale!', len: 105, goal: 98, theme: 'cove', water: -1.5, snap: 63,
