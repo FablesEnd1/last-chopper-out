@@ -37,9 +37,9 @@ const MORE = {
       [28.4, .5, 2, .5, 'tramp', { bounce: 17.5 }], [31.8, 5.4, 3.4, 5.4, 'helter']], ramps: [[35.2, 5.4, 43.2, 0, 6, 'slide']], climbs: [[25.4, 31.8, 5.4, [[29.4, 3, 'hop'], [33.4, 5.4]]]],
     guns: [[27.4, 0, 'uzi'], [33.4, 5.4, 'swap'], [45, 0, 'bomb']], signs: [[4.2, 2.6, 'r'], [25.6, 2.8, 'u'], [34.6, 7.6, 'dr']], old: [[26.6, 2.6, 'r'], [46.2, 2.8, 'r'], [69, 2.6, 'r']] },
   // The rope bridge gives way behind you; then from rock to rock over the deep canyon.
-  'Desert town': { at: 92.5, by: 52, floor: [[0, 0, 6, 12, 'sand'], [27, 0, 4, 12, 'sand'], [48.4, 0, 3.6, 12, 'sand']], solids: [...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => [6.1 + i*2.1, -.02 - Math.sin((i + .5)/10*Math.PI)*.5, 1.95, .25, 'rope', { crumble: 1 }]),
-      [33.6, 2, 3, 14, 'butte'], [39, 4.2, 3, 16, 'butte'], [44.2, 2, 2.6, 14, 'butte']],
-    guns: [[30, 0, 'freeze'], [40.5, 4.2, 'sniper']], signs: [[4.6, 2.6, 'r'], [30, 2.6, 'ur']], old: [[17.4, 2.6, 'ur'], [34.8, 2.4, 'r'], [60.8, 2.8, 'ur']] },
+  'Desert town': { at: 92.5, by: 52, floor: [[0, 0, 6, 12, 'sand'], [27, 0, 9.5, 12, 'sand'], [41, 0, 11, 12, 'sand']], solids: [...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => [6.1 + i*2.1, -.02 - Math.sin((i + .5)/10*Math.PI)*.5, 1.95, .25, 'rope', { crumble: 1 }]),
+      [35.3, 2.6, 1.2, 2.6, 'dunes'], [41, 3.4, 1.6, 3.4, 'dunes']], ramps: [[30.6, 0, 35.3, 2.6, 0, 'dune'], [42.6, 3.4, 49.6, 0, 1.6, 'dune']],
+    guns: [[30, 0, 'freeze'], [41.8, 3.4, 'sniper']], signs: [[4.6, 2.6, 'r'], [30, 2.6, 'ur']], old: [[17.4, 2.6, 'ur'], [34.8, 2.4, 'r'], [60.8, 2.8, 'ur']] },
   // Up from branch to branch and through the treetops, or over the stones in the swamp below, which sink.
   'Jungle temple': { at: 93.5, by: 50, floor: [[0, 0, 12, 12, 'jung'], [36.4, 0, 13.6, 12, 'jung']], solids: [[8.6, 2.7, 3.8, .3, 'bough', { one: 1 }], [3.4, 5.2, 3.8, .3, 'bough', { one: 1 }], [8.8, 7.6, 5, .3, 'bough', { one: 1 }], [17.4, 7, 5.6, .3, 'bough', { one: 1 }], [26.6, 6.2, 5.6, .3, 'bough', { one: 1 }], [35, 3.4, 4, .3, 'bough', { one: 1 }], [42.4, 1.2, 3.2, 1.2, 'ruin'], [43, 2.5, 2, 1.3, 'ruin'],
       ...[14, 18.4, 22.8, 27.2, 31.6].map(x => [x, -.1, 2.4, .8, 'stonec', { crumble: 1.1 }])], trees: [8, 20.2, 29.4, 38.6],
