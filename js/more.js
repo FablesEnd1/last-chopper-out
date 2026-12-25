@@ -17,10 +17,10 @@ const MORE = {
       [31, 0, 15.8, .7, 'flat'], [39, 3.4, 1.4, 3.4, 'logs'], [42.4, 1.5, 1.4, 1.5, 'crates'], [43.8, 3.2, 3, 3.2, 'silo']], ramps: [[33, 0, 39, 3.4, 0, 'logs']],
     guns: [[12.2, 1.2, 'uzi'], [45.3, 3.2, 'sniper']], signs: [[8.6, 2.8, 'ur'], [31.7, 2.6, 'ur']], old: [[28.4, 3.2, 'r'], [74.9, 1.9, 'ur']] },
   // Pile to pile over the water, a barge, then the warehouse: along the belt that runs against you, or up over the roof.
-  'Harbour storm': { at: 92.5, by: 53, floor: [[0, 0, 5, .7, 'pier'], [28.8, 0, 24.2, .7, 'pier']], solids: [[6.7, .5, 2.9, 5, 'pile'], [11.3, 1.3, 2.9, 6, 'pile'], [15.9, .7, 2.9, 5, 'pile'], [20.6, -.3, 5.6, .9, 'barge', { move: [0, .3, 4.4, 0] }],
+  'Harbour storm': { at: 92.5, by: 53, floor: [[0, 0, 5, .7, 'pier'], [28.8, 0, 24.2, .7, 'pier']], solids: [[6.4, 0, 12.4, .6, 'liftb', { move: [0, 2.6, 6.4, 0] }], [20.6, -.3, 5.6, .9, 'barge', { move: [0, .3, 4.4, 0] }],
       [33.4, 5, 14.4, 1.2, 'mass'], [34.4, .5, 12.4, .5, 'beltw', { belt: -2.4 }], [30.6, 2.2, 1.9, 2.2, 'crates'], [39.6, 1.7, 1.6, 1.2, 'crates'], [49.4, 1.25, 2.3, 1.25, 'crates'], [49.8, 2.5, 1.5, 1.25, 'crates']],
     rooms: [[33.4, 47.8, 0, 3.8, 'SHED 4', ['crates', 'lamp', 'window', 'lamp', 'crates']]], posts: [3, 52.3],
-    guns: [[12.75, 1.3, 'bat'], [44.6, .5, 'uzi'], [40.6, 5, 'hook']], signs: [[4, 2.6, 'r'], [29.4, 2.6, 'ur']], old: [[13, 2.4, 'ur'], [40.6, 7.8, 'r'], [65.4, 2.6, 'ur']] },
+    guns: [[31.5, 2.2, 'bat'], [44.6, .5, 'uzi'], [40.6, 5, 'hook']], signs: [[4, 2.6, 'r'], [29.4, 2.6, 'ur']], old: [[13, 2.4, 'ur'], [40.6, 7.8, 'r'], [65.4, 2.6, 'ur']] },
   // The baggage machine: three belts one above the other, each running the other way, and the chute out.
   Airport: { at: 92.6, by: 48, solids: [[5, 9.4, 1, 6.4, 'machw'], [5, 10.4, 26, 1, 'machw'], [6, .3, 25, .3, 'beltw', { belt: 1.8 }], [6, 2.8, 21.6, .4, 'beltw', { belt: -1.1 }], [13, 5.4, 18, .4, 'beltw', { belt: 1.8 }], [31, 5.4, 1, 5.4, 'machw'], [41.6, 1.2, 2.4, 1.2, 'bags']],
     ramps: [[32, 5.4, 39.6, 0, 5, 'chute']], rooms: [[6, 31, 0, 9.4, '', ['lamp', 'screen', 'lamp', 'screen', 'lamp', 'screen']]], climbs: [[5, 31, 5.4, [[26.4, 2.8], [14.2, 5.4]]]],
