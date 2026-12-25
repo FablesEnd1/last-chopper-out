@@ -15,7 +15,7 @@ const CHIPS = { barrel: ['#c8372d', '#8f1f1c', '#ffcf3f'], glass: ['#d8f4fc', '#
 const FX = {
   snd: (n, x, v) => play(n, x, v),
   dust: (x, y, n) => spray(n, x, y, ['#ffffffcc', '#e8e0d4cc'], (i, k) => bit(x + R(-.25, .25), y - .05, R(-2, 2), R(-1.4, -.2), k, R(1.5, 3), R(.25, .45), 2)),
-  hit: (x, y, d) => { spray(12, x, y, ['#e0483c', '#a92820', '#ff8a7a'], (i, k) => bit(x, y, d*R(0, 6), R(-5, 1), k, R(1.5, 3), .7, 14, { floor: 1 })); if (near(x)) hold = Math.max(hold, .035) },
+  hit: (x, y, d, f = 1) => { if (f > 1.2) { spray(10, x, y, ['#fff', '#fff3b0', '#ffd23e'], (i, k) => bit(x, y, Math.cos(i*.63)*9, Math.sin(i*.63)*9, k, 3, .13, 0)); light(x, y, 2.6, '#fff0c0', .1); if (near(x)) shake = Math.max(shake, .16) } spray(Math.round(3 + 9*Math.min(1, f)), x, y, ['#e0483c', '#a92820', '#ff8a7a'], (i, k) => bit(x, y, d*R(0, 6), R(-5, 1), k, R(1.5, 3), .7, 14, { floor: 1 })); if (near(x) && f > .4) hold = Math.max(hold, .035*Math.min(1.8, f)) },
   ko: (x, y) => { spray(22, x, y, ['#e0483c', '#a92820', '#fff'], (i, k) => bit(x, y, R(-5, 5), R(-8, 0), k, R(2, 3.5), .9, 14, { floor: 1 })); light(x, y, 2.4, '#ff8a7a', .15); if (near(x)) { hold = Math.max(hold, .09); shake = Math.max(shake, .18) } },
   spark: (x, y) => { spray(6, x, y, ['#ffd97a', '#fff'], (i, k) => bit(x, y, R(-4, 4), R(-4, 2), k, 1.5, .25)); light(x, y, .9, '#ffd97a', .08) },
   flash: (x, y, a) => { spray(8, x, y, ['#fff3b0', '#ffb52e'], (i, k) => bit(x, y, Math.cos(a + R(-.4, .4))*R(3, 11), Math.sin(a + R(-.4, .4))*R(3, 11), k, 3, .1, 0)); light(x, y, 3, '#ffd070', .07); if (near(x)) shake = Math.max(shake, .06) },
