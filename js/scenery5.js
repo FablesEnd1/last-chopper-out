@@ -99,7 +99,7 @@ BACK.manor = (p, g, X, Y, px) => {
   portrait(p, g, X(18.7), Y(4.4), 'gent'); portrait(p, g, X(21.6), Y(2.7), 'gent'); 
   px(24, 1.9, 44, 34, O); px(24.05, 1.85, 42, 33, '#7d7f94'); px(24.4, 1.4, 28, 24, '#1c1420'); px(23.9, 2.05, 48, 4, '#b4b6ca'); // fireplace
   each(0, 3, 1, k => { const sx = 40.6 + k*2.7; px(sx, 2.6, 44, 46, '#4a2a1e'); each(0, 3, 1, r => { let i = 2, n = k*3 + r; while (i < 38) { const w = 3 + n*5 % 4, h = 9 + n*3 % 4; p(X(sx) + i, Y(2.6) + 3 + r*15 + 12 - h, w, h, ['#c8506a', '#4d8ac8', '#5fa86a', '#d8a83c', '#8a6ad0', '#e8dcc8'][n % 6]); i += w + 1; n++ } p(X(sx), Y(2.6) + 15 + r*15, 44, 2, '#8a5236') }) });
-  if (!Art.plain) for (const x of [20.7, 25.8]) px(x, 3, 3, 56, '#4a2a1e'); px(29.6 + .05, 6.6, 8.4*T, 7, '#3a2636'); px(29.6, 6.6, 8.4*T, 2, '#6d4a5c');
+  if (!Art.plain) for (const x of [20.7, 25.8]) px(x, 3, 3, 56, '#4a2a1e'); if (Art.plain) { px(29.6 + .05, 6.6, 8.4*T, 7, '#3a2636'); px(29.6, 6.6, 8.4*T, 2, '#6d4a5c') }
   if (Art.plain) rails(54, 6); else rails(57, 4); tree(63, 70, -1); px(57.9, 2.3, 4, 46, '#3a2e28'); px(57, 2.4, 46, 14, O); px(57.05, 2.35, 44, 12, '#8a7a94'); words(g, 'LAST RIDE', X(57.15), Y(1.9), '#241c30', 40, 7); if (!Art.plain) g.clearRect(0, 0, X(31.4), 9999);
 };
 EXTRA.manor = (p, g, X, Y, px) => { for (const [x, h] of [[3.6, 0], [10.2, 0], ...(Art.plain ? [[55.2, 0]] : []), [58.4, 0]]) { px(x, h + .5, 13, 10, O); px(x + .05, h + .45, 11, 9, '#f08a2a'); px(x + .05, h + .45, 3, 9, '#ffb050'); px(x + .15, h + .35, 2, 2, '#fff2a0'); px(x + .4, h + .35, 2, 2, '#fff2a0'); px(x + .2, h + .2, 6, 2, '#fff2a0'); px(x + .25, h + .6, 3, 3, '#5fa044') } for (const [x, h] of [[14.2, 6.4], [28.8, 6.4], [38.2, 5.6]]) { each(0, 14, 2, i => p(X(x), Y(h) + i, 14 - i, 1, '#d8d4e855')) } };

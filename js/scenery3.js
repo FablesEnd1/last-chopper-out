@@ -67,7 +67,7 @@ BACK.castle = (p, g, X, Y, px) => {
   for (const [x, h, k] of [[1, 10.2, '#c23b4a'], [10.7, 10.6, '#c23b4a'], [24.4, 11.8, '#4a5ac0'], [29.7, 8.8, '#ffcf3f'], [41.2, 10.8, '#4a5ac0'], [49, 11.4, '#4a5ac0'], [57.2, 4.9, '#ffcf3f']]) flag(p, X(x), Y(h), k, '#fff');
   for (const x of [3, 8.4, 42.6, 49.6, 53.6]) torch(px, x, x > 41 && x < 51 ? 2.5 : 2.1); if (!Art.plain) for (const [x, h] of [[9.1, 2.8], [11.7, 2.8], [44.1, 2.9], [47.7, 2.9]]) { px(x, h, 3, h*T, '#6d4224'); px(x, h, 1, h*T, '#a5703c') }
   // the chandelier's beam between the towers, the training dummy, the kitchen fire, the royal notice board
-  px(31, 6.3, 9.2*T, 7, '#5d3c1e'); px(31, 6.3, 9.2*T, 2, '#a5703c'); px(35.95, 6, 8, 5, '#6d7484');
+
   px(2.2 - .5, 1.5, 3, 30, '#8a5630'); px(1.4, 1.2, 15, 3, '#8a5630'); px(1.55, 1.75, 9, 9, '#ecc060'); px(1.5, 1.3, 11, 14, '#c4923a'); px(1.65, 1.15, 5, 5, '#d0453a');
   px(56, 1.7, 40, 24, '#5d3c1e'); px(56.05, 1.65, 38, 22, '#f0dcb0'); words(g, 'DRAGON', X(56.05) + 6, Y(1.1) + 3, '#8f3a22', 26, 8); px(56.3, .5, 3, 10, '#5d3c1e'); px(57.6, .5, 3, 10, '#5d3c1e');
 };
