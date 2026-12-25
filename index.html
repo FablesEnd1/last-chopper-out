@@ -29,7 +29,7 @@ button:hover,button:focus{transform:scale(1.09)}button:active{transform:scale(.9
 #best{display:flex;gap:1.6vmin}#podium{margin-top:1vh}#results .head{top:7vh}#results .foot{display:flex;gap:2.4vmin;align-items:center}#stand{bottom:23vh}
 #pb{position:fixed;left:0;top:0;width:60px;height:44px;display:none}.on #pb{display:block}#pb canvas{position:absolute;left:4px;top:4px}
 #touch{position:fixed;inset:auto 0 0;display:none;justify-content:space-between;padding:10px 8px}#touch span{display:flex;gap:4px}#touch button{width:58px;height:58px;display:grid;place-items:center;background:#f0483e;border:3px solid #0d0b14;box-shadow:inset 0 -6px 0 #0004}#touch span+span button{background:#4b7df0}
-.touch.on #touch{display:flex}.touch #ptr{display:none}
+.touch.on:not(.brawling) #touch{display:flex}.touch #ptr{display:none}
 @media(max-aspect-ratio:1/1){#games{grid-auto-flow:row;gap:3vh}#hows{flex-direction:column;top:16vh;gap:2vh}.head{top:9vh}.pick{top:20vh}#ptr{display:none}#results .foot{flex-direction:column}#stand{bottom:36vh}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>

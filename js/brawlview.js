@@ -10,10 +10,10 @@ const sfx = (n, v = 1, r = 1) => { if (sound === 2) return; const a = voice(n); 
 /* ---------- starting, pausing, ending ---------- */
 function begin() {
   const n = count(), who = sel.slice(0, n), used = new Set(who.slice(0, Math.max(2, people2()))); for (let i = Math.max(2, people2()); i < n; i++) { let k = Math.floor(Math.random()*F.length); while (used.has(k)) k = (k + 1) % F.length; used.add(k); who[i] = sel[i] = k }
-  G = Brawl.start({ who, cpu: who.map((_, i) => i < people2() ? 0 : skill || .5), stage: at, lives }); on = true; S.mode = 0; paused = false; acc = 0; cam = null; ended = 0; slowmo = jolt = white = 0; bits = []; beams = []; pop = []; save(); show(''); document.body.classList.add('on'); music(); if (!seenHow) { seenHow = true; readyUp = [0, 0]; paused = true; show('bhow') }
+  G = Brawl.start({ who, cpu: who.map((_, i) => i < people2() ? 0 : skill || .5), stage: at, lives }); on = true; S.mode = 0; paused = false; document.body.classList.add('brawling'); acc = 0; cam = null; ended = 0; slowmo = jolt = white = 0; bits = []; beams = []; pop = []; save(); show(''); document.body.classList.add('on'); music(); if (!seenHow) { seenHow = true; readyUp = [0, 0]; paused = true; show('bhow') }
 }
 const save = () => Save.put({ brawl: { sel: [...sel], at, extras, lives } });
-function leave() { on = false; G = null; paused = false }
+function leave() { document.body.classList.remove('brawling'); on = false; G = null; paused = false }
 function pause() { if (!on || ended > 1.6) return; paused = !paused; for (const f of G.F) if (!f.cpu) for (const k in f.in) f.in[k] = 0; if (paused) { $('redo').hidden = false; write('pinfo', ST[at].name + ', ' + lives + (lives > 1 ? ' lives each' : ' life each')); show('paused') } else { show(''); document.body.classList.add('on') } music() }
 const label = i => i < people2() ? people2() > 1 ? 'Player ' + (i + 1) : 'You' : F[G.F[i].who].n;
 function finish() {
