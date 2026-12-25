@@ -10,7 +10,7 @@ html,body{height:100%}body{margin:0;overflow:hidden;background:#1fb4ee;color:#ff
 canvas{image-rendering:pixelated;display:block}#c{position:fixed;inset:0;width:100%;height:100%}h1,h2,p{margin:0;font-weight:400}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;position:relative;display:block;transition:transform .08s}button:focus{outline:none}
 button:hover,button:focus{transform:scale(1.09)}button:active{transform:scale(.97)}
-#games:has(#md:focus,#md:hover) #mr:not(:hover),#games:has(#mr:focus,#mr:hover) #md:not(:hover){filter:brightness(.7)}
+#games:has(button:focus,button:hover) button:not(:focus):not(:hover){filter:brightness(.7)}
 #menu,.screen{position:fixed;inset:0}.screen{overflow:hidden}
 /* every line of lettering is a little canvas put in by js/ui.js */
 .mid{position:absolute;left:50%;translate:-50%;display:grid;justify-items:center}
@@ -39,7 +39,7 @@ button:hover,button:focus{transform:scale(1.09)}button:active{transform:scale(.9
 <main id="menu">
 <section class="screen" id="title"><h1 class="sr">Last chopper out</h1><button class="mid" id="set" data-t="Settings" data-s="4" data-e="2"></button><button class="mid" id="play" data-first aria-label="Play"></button></section>
 <section class="screen" id="modes" hidden><button class="x"></button><div class="mid head"><h2 data-t="Choose game" data-c="green" data-s="6" data-e="2"></h2></div>
-<div class="mid" id="games"><button id="mr" data-first aria-label="Race"></button><button id="md" aria-label="Duel"></button></div>
+<div class="mid" id="games"><button id="mr" data-first aria-label="Race"></button><button id="md" aria-label="Duel"></button><button id="mw" aria-label="Brawl"></button></div>
 <div class="mid foot" id="who"><button id="mp" data-b="blue" data-s="3"></button><button id="mt" data-t="Time trial" data-b="orange" data-s="3"></button></div></section>
 <section class="screen" id="maps" hidden><button class="x"></button><div class="mid head"><h2 data-t="Choose map" data-c="green" data-s="6" data-e="2"></h2><p id="mname" data-s="4" data-e="2"></p></div>
 <button class="arrow" id="mleft" style="left:2vw" data-t="&lt;" data-s="6" data-e="2" aria-label="Previous map"></button><button class="arrow" id="mright" style="right:2vw" data-t="&gt;" data-s="6" data-e="2" aria-label="Next map"></button>
@@ -48,8 +48,11 @@ button:hover,button:focus{transform:scale(1.09)}button:active{transform:scale(.9
 <div class="side pick" id="side0"><p id="n0" data-s="4" data-e="2"></p></div><div class="side pick" id="side1"><p id="n1" data-s="4" data-e="2"></p></div>
 <div class="side low" id="low0"><p id="k0"></p><button id="ok0"></button></div><div class="side low" id="low1" style="left:50%"><p id="k1"></p><button id="ok1"></button></div>
 <button class="mid foot" id="go" data-first data-t="Play" data-b="green" data-s="4"></button></section>
+<section class="screen" id="fighters" hidden><button class="x"></button><div class="mid head"><h2 data-t="Choose fighter" data-c="green" data-s="5" data-e="2"></h2></div><button class="mid" id="bcpu" style="bottom:2.2vh" data-b="orange" data-s="2.4"></button></section>
+<section class="screen" id="stages" hidden><button class="x"></button><div class="mid head"><h2 data-t="Choose stage" data-c="green" data-s="6" data-e="2"></h2></div></section>
+<section class="screen" id="bhow" hidden><div class="mid head"><h2 data-t="Controls" data-c="green" data-s="6" data-e="2"></h2></div></section>
 <section class="screen" id="settings" hidden><button class="x"></button><div class="mid head"><h2 data-t="Settings" data-c="green" data-s="6" data-e="2"></h2></div><div class="mid stack">
-<button id="bots" data-first data-t="Computer racers" data-s="4"></button><button id="need" data-t="Win a race at" data-s="4"></button><button id="needd" data-t="Win a duel at" data-s="4"></button><button id="tw" data-t="Duel twists" data-s="4"></button><button id="mb" data-t="Sound" data-s="4"></button></div></section>
+<button id="bots" data-first data-t="Computer racers" data-s="4"></button><button id="need" data-t="Win a race at" data-s="4"></button><button id="needd" data-t="Win a duel at" data-s="4"></button><button id="tw" data-t="Duel twists" data-s="4"></button><button id="bl" data-t="Brawl lives" data-s="4"></button><button id="mb" data-t="Sound" data-s="4"></button></div></section>
 <section class="screen dim" id="how" hidden><div class="mid head"><h2 data-t="Controls" data-c="green" data-s="6" data-e="2"></h2></div><div class="mid" id="hows"></div><div class="mid foot" id="goal"></div></section>
 <section class="screen dim" id="paused" hidden><div class="mid stack"><h2 data-t="Paused" data-c="yellow" data-s="7" data-e="2"></h2><p id="pinfo" data-s="3"></p>
 <button id="res" data-first data-t="Resume" data-c="green" data-s="5" data-e="2"></button><button id="redo" data-t="Restart" data-c="yellow" data-s="5" data-e="2" hidden></button><button id="pset" data-t="Settings" data-s="5" data-e="2"></button><button id="quit" data-t="Quit" data-c="red" data-s="5" data-e="2"></button></div></section>
@@ -82,5 +85,8 @@ button:hover,button:focus{transform:scale(1.09)}button:active{transform:scale(.9
 <script src="js/replay.js"></script>
 <script src="js/trial.js"></script>
 <script src="js/title.js"></script>
+<script src="js/brawl.js"></script>
+<script src="js/brawlart.js"></script>
+<script src="js/brawlview.js"></script>
 <script src="js/ui.js"></script>
 </body></html>
