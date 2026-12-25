@@ -23,7 +23,7 @@ A, D, S and the arrow keys work too. Esc pauses and M changes the sound.
 
 - **Race:** fourteen maps, first to 3. The first crook aboard sets the ride moving straight away, and anyone quick enough to catch it scores too. A tie is played on until somebody is ahead.
 - **Duel:** ten arenas, first to 5. Knock the other player off.
-- **Brawl:** a platform fighter for one keyboard. Ten fighters with their own special moves, six stages, 2 to 4 fighters. The more damage somebody has, the further they fly. Player 1: WASD, F attack, G special, H shield. Player 2: arrow keys, K, L and ;
+- **Brawl:** a platform fighter for one keyboard. Ten fighters with their own special moves, six stages, 2 to 4 fighters. The more damage somebody has, the further they fly. Player 1: WASD, F attack, G special, H shield. Player 2: arrow keys, K, L and ; On a phone or tablet there is a stick and four buttons on the screen.
 
 Both targets can be changed in Settings.
 

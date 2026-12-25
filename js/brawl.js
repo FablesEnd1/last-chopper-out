@@ -162,7 +162,7 @@ function step(f) {
   if (f.held) return; // somebody has hold of them
   let grav = 40*(s.low || 1)*(c.fallK || 1), top = 15.5*(c.fallK || 1), drag = 60, move = 0; const st = f.st;
   if (st === 'free') { if (!choose(f)) move = 1; if (f.st !== 'free') move = 0 } else if (st === 'fall') move = .75;
-  else if (st === 'squat') { f.t += DT; move = 1; if (f.pr.b > 0 || f.pr.a > 0) { set(f, 'free'); f.in.u ? choose(f) : (f.in.u = 1, choose(f), f.in.u = 0) } else if (f.t > .06) { free(f); leave(f, -c.jump*(i.u ? 1 : .74)*Math.sqrt(s.low ? .9 : 1)); f.vx = clamp(f.vx, -c.air*1.15, c.air*1.15); say('jump', f.x, f.y) } }
+  else if (st === 'squat') { f.t += DT; move = 1; if ((f.pr.b > 0 || f.pr.a > 0) && !i.j) { set(f, 'free'); f.in.u ? choose(f) : (f.in.u = 1, choose(f), f.in.u = 0) } else if (f.t > .06) { free(f); leave(f, -c.jump*(i.u || i.j ? 1 : .74)*Math.sqrt(s.low ? .9 : 1)); f.vx = clamp(f.vx, -c.air*1.15, c.air*1.15); say('jump', f.x, f.y) } }
   else if (st === 'charge') { f.t += DT; f.power = clamp((f.t - .14)/.8, 0, 1); if (!f.ground) free(f); else if (!i.a || f.t > 1.3) { const k = f.want, hard = f.t > .14, pw = f.power; free(f); const m = c.m[hard ? k[0].toUpperCase() + k.slice(1) : k]; begin(f, hard ? { ...m, more: m.d*.4 } : m, hard ? pw : 0) } }
   else if (st === 'atk' && !f.cpu && f.t < .06 && !f.hit.length && ['jab', 'nair', 'spn'].includes(f.m.id) && f.wind < .06 && (h || i.u || i.d) && !(f.m.sp && f.fired)) { const k = f.m.sp ? 'b' : 'a'; free(f); f.combo = 0; f.pr[k] = .1; if (i.u) f.pr.u = 0; choose(f) } // the direction came a blink after the button: it still counts
   else if (st === 'atk') { attacking(f); if (f.st === 'atk' && !f.ground && !f.m.sp) move = .8; drag = f.m?.sp ? 18 : 46 }
@@ -240,9 +240,9 @@ function think(f) {
   let to = vuln ? foe.x + b.aim - Math.sign(dx)*(reach*.6) : f.x - Math.sign(dx)*2; to = clamp(to, s.x0 + 1, s.x1 - 1); go(Math.abs(to - f.x) > .5 ? to - f.x : 0); if (dy < -1.6 && X < 5 && Math.abs(foe.x) < s.x1 + 1) { if (f.ground ? b.r < .5 : f.vy > 0 && f.jumps && b.r < .35) if (!f.old.u) press('u') } else if (b.r < .1 && f.ground && X < 6) press('u'); if (f.old.u && !f.ground && f.vy < 0 && f.st === 'free') press('u'); if (dy > 1.6 && f.ground && f.ground !== s) press('d');
   use(f, i);
 }
-const KEYS = ['l', 'r', 'u', 'd', 'a', 'b', 's'];
+const KEYS = ['l', 'r', 'u', 'd', 'a', 'b', 's', 'j']; // j: a jump button of its own, for touch screens
 function use(f, i) { for (const k of KEYS) hold(f, k, i[k]); f.old = { ...i } }
-function hold(f, k, v) { v = v ? 1 : 0; if (v && !f.in[k] && k in f.pr) f.pr[k] = .13; f.in[k] = v }
+function hold(f, k, v) { v = v ? 1 : 0; const p = k === 'j' ? 'u' : k; if (v && !f.in[k] && p in f.pr) f.pr[p] = .13; f.in[k] = v }
 
 /* ---------- a match ---------- */
 /* who: which fighters, cpu: 0 for a person, else how good the computer is (.5, 1, 2) */
