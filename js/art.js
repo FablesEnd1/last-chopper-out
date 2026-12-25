@@ -120,7 +120,7 @@ const bag = (p, x, y) => { p(x, y - 9, 11, 9, '#2f3038'); p(x + 2, y - 11, 6, 2,
 const plant = (p, x, y) => { p(x, y - 7, 9, 7, '#a8603c'); p(x, y - 7, 9, 2, '#c97e54'); for (let i = 0; i < 7; i++) p(x - 2 + i*2, y - 12 - (i*5) % 7, 3, 6 + (i*5) % 7, i % 2 ? '#4f8748' : '#62a058') };
 const cone = (p, x, y) => { p(x, y - 2, 9, 2, '#bd6413'); p(x + 2, y - 7, 5, 5, '#f08a24'); p(x + 3, y - 11, 3, 4, '#f08a24'); p(x + 2, y - 6, 5, 2, '#fff') };
 
-const BACK = {}, EXTRA = {}, live = o => o && (o.move || o.hp || o.crumble || o.glass); // live things are drawn by themselves, not baked into the map
+const BACK = {}, EXTRA = {}, live = o => o && (o.move || o.fling || o.hp || o.crumble || o.glass); // live things are drawn by themselves, not baked into the map
 /* What you can touch is full colour with a dark edge; everything else is pushed back into the haze. The shape comes straight from the hitboxes, so the picture can't lie. */
 const HAZE = { street: ['#b9e2f2', .5], roofs: ['#d9775a', .5], train: ['#b5dcea', .42], dock: ['#46587f', .5], airport: ['#cfe6f0', .5], snow: ['#4a63a8', .46], moon: ['#3b4166', .5], fair: ['#6b3a72', .5], desert: ['#efc79c', .52], jungle: ['#8ccab4', .5], castle: ['#b4bbea', .5], lava: ['#5e2420', .5], cove: ['#a9def0', .5], manor: ['#3d2c63', .46] };
 const UNDER = { flat: .75, coach: .75, boxcar: .75 }; // wheels belong to the wagon above them

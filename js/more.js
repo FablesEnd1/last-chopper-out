@@ -33,7 +33,7 @@ const MORE = {
   'Moon base': { at: 99, by: 50, floor: [[0, .4, 17, 12.4, 'moon'], [41.6, .4, 8.4, 12.4, 'moon']], solids: [[5.6, 5.2, 4.6, 5.2, 'rim'], [12.4, 10.2, 4.6, 10.2, 'rim'], [25, 3.4, 3.4, .3, 'hover', { one: 1, move: [5, 0, 7, 0] }]],
     climbs: [[2, 12.4, 10.2, [[7.6, 5.2], [14, 10.2]]]], guns: [[7.9, 5.2, 'glove'], [14.7, 10.2, 'rocket'], [45, .4, 'uzi']], signs: [[3.6, 2.8, 'ur'], [16, 12.4, 'r']], old: [[11, 2.6, 'ur'], [29.4, 7.4, 'u'], [56, 5.6, 'ur'], [79.4, 9, 'r']] },
   // Four trampolines in a row over the ball pit, one great bounce up the helter skelter and down its slide.
-  Carnival: { at: 92.8, by: 48, floor: [[0, 0, 5.4, 12, 'fair'], [24.6, 0, 23.4, 12, 'fair']], solids: [[6.8, .5, 3.7, 12, 'bouncer', { bounce: 11.5 }], [11.7, 1, 3.7, 12, 'bouncer', { bounce: 11.5 }], [16.6, 1.5, 3.3, 12, 'bouncer', { bounce: 11.5 }], [21, 1, 2.4, 12, 'bouncer', { bounce: 11 }],
+  Carnival: { at: 92.8, by: 48, floor: [[0, 0, 5.4, 12, 'fair'], [24.6, 0, 23.4, 12, 'fair']], solids: [[7.1, .5, 3, 12, 'bouncer', { bounce: 11.5 }], [11.8, 1, 3, 12, 'bouncer', { bounce: 11.5 }], [16.4, 1.5, 3, 12, 'bouncer', { bounce: 11.5 }], [21, 1, 2, 12, 'bouncer', { bounce: 11 }],
       [28.4, .5, 2, .5, 'tramp', { bounce: 17.5 }], [31.8, 5.4, 3.4, 5.4, 'helter']], ramps: [[35.2, 5.4, 43.2, 0, 6, 'slide']], climbs: [[25.4, 31.8, 5.4, [[29.4, 3, 'hop'], [33.4, 5.4]]]],
     guns: [[27.4, 0, 'uzi'], [33.4, 5.4, 'swap'], [45, 0, 'bomb']], signs: [[4.2, 2.6, 'r'], [25.6, 2.8, 'u'], [34.6, 7.6, 'dr']], old: [[26.6, 2.6, 'r'], [46.2, 2.8, 'r'], [69, 2.6, 'r']] },
   // The rope bridge gives way behind you; then from rock to rock over the deep canyon.
@@ -46,9 +46,9 @@ const MORE = {
     guns: [[5.2, 5.2, 'shotgun'], [20.2, 7, 'jetpack'], [29.4, 6.2, 'sniper'], [44, 2.5, 'bomb']], signs: [[7, 2.4, 'ur'], [11, 9.4, 'r'], [37.8, 5.2, 'dr']], old: [[22.6, 2.6, 'r'], [43, 2.6, 'ur'], [69.4, 2.6, 'r']] },
   // Up the inside of the round tower, landing by landing, then along the broken wall and down.
   Castle: { at: 91.6, by: 50, solids: [[5.4, 12.6, 1, 9.4, 'mass'], [5.4, 13.6, 13.6, 1, 'mass'], [18, 7.8, 1, 7.8, 'mass'], [13, 2.7, 5, .3, 'landing', { one: 1 }], [6.4, 5.3, 5, .3, 'landing', { one: 1 }], [13, 7.8, 5, .3, 'landing', { one: 1 }],
-      [19, 6.6, 9, 6.6, 'mass'], [28, 3.4, 4.4, 3.4, 'mass'], [32.4, 6.6, 9.4, 6.6, 'mass'], [22.6, 7.6, 1.2, 1, 'mass'], [36, 7.6, 1.2, 1, 'mass']],
-    rooms: [[6.4, 18, 0, 12.6, 'WATCH TOWER', ['banner', 'fire', 'banner']]], climbs: [[5.4, 18, 7.8, [[15.6, 2.7], [9.4, 5.3], [15, 7.8]]], [27.6, 32.4, 6.6, [[30, 3.4], [33.6, 6.6]]]],
-    guns: [[15.5, 2.7, 'uzi'], [30.2, 3.4, 'shield'], [38.6, 6.6, 'hook']], signs: [[3.6, 2.6, 'r'], [16, 4.9, 'ul'], [8.4, 7.4, 'ur'], [40.6, 9, 'dr']], old: [[25, 2.6, 'r'], [41.6, 3, 'u'], [60.4, 3, 'r']] },
+      [19, 6.6, 6.6, 6.6, 'mass'], [27.2, .9, 3, .9, 'catap', { bounce: 19.5, fling: 3.8 }], [32.4, 6.6, 9.4, 6.6, 'mass'], [36, 7.6, 1.2, 1, 'mass']],
+    rooms: [[6.4, 18, 0, 12.6, 'WATCH TOWER', ['banner', 'fire', 'banner']]], climbs: [[5.4, 18, 7.8, [[15.6, 2.7], [9.4, 5.3], [15, 7.8]]], [25.8, 32.4, 6.6, [[28.7, 3, 'hop'], [34, 6.6]]]],
+    guns: [[15.5, 2.7, 'uzi'], [22.4, 6.6, 'shield'], [38.6, 6.6, 'hook']], signs: [[3.6, 2.6, 'r'], [16, 4.9, 'ul'], [8.4, 7.4, 'ur'], [40.6, 9, 'dr']], old: [[25, 2.6, 'r'], [41.6, 3, 'u'], [60.4, 3, 'r']] },
   // Three great pistons that rise out of the lava and sink again, then a stair of sinking rock.
   'Volcano lair': { at: 91.7, by: 49, floor: [[0, 0, 5, 12, 'basalt'], [23.4, 0, 6, 12, 'basalt'], [46, 0, 3, 12, 'basalt']], solids: [[7.1, .1, 3.2, 6, 'piston', { move: [0, 1.7, 4.2, 0] }], [12.3, .1, 3.2, 6, 'piston', { move: [0, 1.7, 4.2, 1.4] }], [17.5, .1, 3.2, 6, 'piston', { move: [0, 1.7, 4.2, 2.8] }],
       [29.9, .3, 3.7, .9, 'orebkt', { one: 1, c: 0, move: [3.8, 0, 7, 0] }], [41.8, .3, 3.7, .9, 'orebkt', { one: 1, c: 1, move: [-3.8, 0, 7, 0] }]],
