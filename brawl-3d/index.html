@@ -3,7 +3,7 @@
 <meta name="claude:search" content="A test version of a two-player platform fighting game in real 3D. A ninja and a viking fight on a city rooftop at sunset, two players on one keyboard or one against the computer. Arena brawler with shields, specials and ultimates.">
 <style>
 @font-face{font-family:Lilita;src:url(font.woff2) format('woff2')}
-*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#2c2348;color:#fff;font-family:Lilita,Impact,sans-serif;user-select:none;-webkit-user-select:none}
+body{touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#2c2348;color:#fff;font-family:Lilita,Impact,sans-serif;user-select:none;-webkit-user-select:none}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .o{text-shadow:-2px -2px 0 #1c1430,2px -2px 0 #1c1430,-2px 2px 0 #1c1430,2px 2px 0 #1c1430,0 3px 0 #1c1430}
 #hud{transition:opacity .15s;position:fixed;left:0;right:0;bottom:1.6vh;display:flex;justify-content:center;gap:16vw;pointer-events:none;font-size:clamp(10px,1.35vw,22px)}
@@ -20,13 +20,18 @@ button{font:inherit;color:#fff;border:0;border-radius:.5em;padding:.42em 1.1em .
 .row{display:flex;gap:1.2vw;align-items:center;justify-content:center;flex-wrap:wrap}#fight{--b:#38b54a;font-size:min(5vh,5vw)}
 .keys{display:flex;gap:4vw;font-size:min(2.35vh,1.9vw);margin-top:2vh}.keys div{background:#1c1430c4;border-radius:.6em;padding:.7em 1.1em}.keys b{font-weight:400;color:var(--k)}
 #pause,#end{justify-content:center;gap:4vh;background:#1c143099}#end{background:none;justify-content:flex-start;gap:2vh}#load{position:fixed;inset:0;display:grid;place-items:center;font-size:5vh;background:#2c2348}
+#pad{position:fixed;inset:0;pointer-events:none}#pad i,#pad b{position:absolute;left:0;top:0;border-radius:50%}#pad i{background:#1c143057;border:3px solid #ff4a52}#pad i.knob{background:#ffffffc8;border:0}#pad b{display:grid;place-items:center;font-weight:400;background:var(--k);border:3px solid #1c1430d0;opacity:.82;text-shadow:0 1px 2px #0009}#pad b.on{opacity:1;filter:brightness(1.25)}
+#pz{position:fixed;right:10px;top:10px;width:46px;height:46px;padding:0;display:none;z-index:2}.pad #pz:not([hidden]){display:grid;place-items:center}#pz::before{content:'';width:14px;height:18px;border:solid #fff;border-width:0 5px}
+.pad #hud{bottom:auto;top:clamp(8px,2vh,16px);gap:5vw;font-size:clamp(9px,min(1.5vw,3.2vh),18px)}.pad .card .tip{top:auto;bottom:-1.1em}.pad button{min-height:44px}
+@media(max-aspect-ratio:1/1){.pad #hud{font-size:2.35vw;gap:3vw;top:64px}.side{width:42vw}.side .nm{font-size:8vw}.side .tg{font-size:3.6vw}button{font-size:4.6vw}#fight{font-size:7vw}.sub{font-size:4vw}h1{font-size:11vw}.keys{font-size:3.7vw;flex-direction:column;gap:1vh;text-align:center}#ult{bottom:30vh;font-size:11vw}#big{font-size:20vw}.scr{padding:9vh 4vw 5vh}}
 </style></head><body>
 <canvas id="c" aria-label="Two fighters on a rooftop at sunset"></canvas>
 <div id="hud" hidden></div><div id="big" class="o" aria-live="polite"></div><div id="ult" class="o"></div>
+<div id="pad" hidden></div><button id="pz" aria-label="Pause" hidden></button>
 <div class="scr" id="menu" hidden><div style="text-align:center"><h1 class="o">Rooftop brawl</h1><div class="sub o">3D test: two fighters, one stage</div></div>
 <div class="pick"><div class="side" style="--b:#e8474f"><div class="nm o" id="n0"></div><div class="tg o" id="t0"></div><button id="s0">Switch</button></div><div class="side" style="--b:#3f86f0"><div class="nm o" id="n1"></div><div class="tg o" id="t1"></div><button id="s1">Switch</button></div></div>
 <div class="row"><button id="mode"></button><button id="fight">Fight</button></div>
-<div class="keys"><div style="--k:#ff8a8f">Player 1: <b>A D</b> run, <b>W</b> jump, <b>S</b> drop, <b>F</b> attack, <b>G</b> special, <b>H</b> shield, <b>F + G</b> ultimate</div><div style="--k:#8ab8ff" id="k2">Player 2: <b>arrows</b> move and jump, <b>K</b> attack, <b>L</b> special, <b>;</b> shield, <b>K + L</b> ultimate</div></div></div>
+<div class="keys"><div style="--k:#ff8a8f" id="kt" hidden>Left thumb: <b>move</b>. Right thumb: <b>hit, special, jump, shield</b>. Hold the stick a way for a different move</div><div style="--k:#ff8a8f" id="k1">Player 1: <b>A D</b> run, <b>W</b> jump, <b>S</b> drop, <b>F</b> attack, <b>G</b> special, <b>H</b> shield, <b>F + G</b> ultimate</div><div style="--k:#8ab8ff" id="k2">Player 2: <b>arrows</b> move and jump, <b>K</b> attack, <b>L</b> special, <b>;</b> shield, <b>K + L</b> ultimate</div></div></div>
 <div class="scr" id="pause" hidden><h1 class="o">Paused</h1><div class="row"><button id="resume" style="--b:#38b54a">Keep playing</button><button id="quit">Pick fighters</button></div></div>
 <div class="scr" id="end" hidden><h1 class="o" id="won"></h1><div class="row" style="margin-top:auto"><button id="again" style="--b:#38b54a">Again</button><button id="back">Pick fighters</button></div></div>
 <div id="load" class="o">Sculpting the fighters</div>
