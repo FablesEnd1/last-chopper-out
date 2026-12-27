@@ -133,7 +133,7 @@ function menuKey(e) {
   if (screen === 'lineup' && k && !enter) { e.preventDefault(); const p = players > 1 ? +k[0] : 0; if (e.code === 'ArrowUp') return; if (k[1] === 'F') { if (!repeat) lock(p) } else move(p, k[1] === 'L' ? -1 : 1); return }
   if (screen === 'maps' && k && !enter) { e.preventDefault(); if (e.code === 'ArrowUp') return; if (k[1] === 'F') { if (!repeat) $('mgo').click() } else turn(k[1] === 'L' ? -1 : 1); return }
   if (enter && !$(screen).contains(document.activeElement)) { e.preventDefault(); if (!repeat) $(screen).querySelector('[data-first],button:not(.x)').click(); return }
-  if (!k || enter) return; e.preventDefault(); const list = [...$(screen).querySelectorAll('button:not(.x)')].filter(b => b.offsetParent), at = list.indexOf(document.activeElement), step = { ArrowUp: -1, ArrowDown: 1 }[e.code] || (k[1] === 'L' ? -1 : k[1] === 'R' ? 1 : 0);
+  if (!k || enter) return; e.preventDefault(); const list = [...$(screen).querySelectorAll('button:not(.x)')].filter(b => b.offsetParent), at = list.indexOf(document.activeElement), step = { ArrowUp: -1, ArrowDown: 1 }[e.code] || (k[1] === 'L' ? -1 : k[1] === 'R' ? 1 : 0); if (!list.length) return;
   if (!step) { if (!repeat) (list[at] || $(screen).querySelector('[data-first]') || list[0]).click(); return } list[at < 0 ? 0 : (at + step + list.length) % list.length].focus(); blip();
 }
 addEventListener('pointerdown', () => { touched = true; Replay.stop(); if (screen) tune() });
