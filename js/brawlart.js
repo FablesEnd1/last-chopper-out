@@ -147,7 +147,7 @@ function sprite(x, who, p, { flash = 0, flashK = '#fff', edge = INK, alpha = 1, 
   wx.setTransform(1, 0, 0, 1, 0, 0); wx.clearRect(0, 0, 256, 256); wx.imageSmoothingEnabled = false; wx.setTransform(2, 0, 0, 2, 128, 172); figure(wx, who, p, o); wx.setTransform(1, 0, 0, 1, 0, 0); if (flash > 0) { wx.globalCompositeOperation = 'source-atop'; wx.globalAlpha = Math.min(1, flash); wx.fillStyle = flashK; wx.fillRect(0, 0, 256, 256); wx.globalAlpha = 1; wx.globalCompositeOperation = 'source-over' }
   lx.clearRect(0, 0, 256, 256); for (const [a, b] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) lx.drawImage(work, a, b); lx.globalCompositeOperation = 'source-in'; lx.fillStyle = edge; lx.fillRect(0, 0, 256, 256); lx.globalCompositeOperation = 'source-over'; lx.drawImage(work, 0, 0); const a = x.globalAlpha; x.globalAlpha = a*alpha; x.drawImage(line, -64, -86, 128, 128); x.globalAlpha = a;
 }
-const still = (who, t = 0, o = {}) => pose({ i: 0, who, c: F[who], x: 0, y: 0, vx: 0, vy: 0, ground: 1, in: {}, st: 'free', ...o }, t);
+const still = (who, t = 0, o = {}) => pose({ i: 0, who, dir: 1, land: 0, flip: 0, t: 0, c: F[who], x: 0, y: 0, vx: 0, vy: 0, ground: 1, in: {}, st: 'free', ...o }, t);
 
 /* ---------- the stages. Whatever you can stand on has a bright top edge; everything behind it is darker ---------- */
 const PAD = 5, TOPM = 12, sheets = {};
