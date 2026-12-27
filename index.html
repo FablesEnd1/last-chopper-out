@@ -30,7 +30,7 @@ button:hover,button:focus{transform:scale(1.09)}button:active{transform:scale(.9
 #pb{position:fixed;left:0;top:0;width:60px;height:44px;display:none}.on #pb{display:block}#pb canvas{position:absolute;left:4px;top:4px}
 #touch{position:fixed;inset:auto 0 0;display:none;justify-content:space-between;padding:10px 8px}#touch span{display:flex;gap:4px}#touch button{width:58px;height:58px;display:grid;place-items:center;background:#f0483e;border:3px solid #0d0b14;box-shadow:inset 0 -6px 0 #0004}#touch span+span button{background:#4b7df0}
 .touch.on:not(.brawling) #touch{display:flex}.touch #ptr{display:none}
-@media(max-aspect-ratio:1/1){#games{grid-auto-flow:row;gap:3vh}#hows{flex-direction:column;top:16vh;gap:2vh}.head{top:9vh}.pick{top:20vh}#ptr{display:none}#results .foot{flex-direction:column}#stand{bottom:36vh}}
+@media(max-aspect-ratio:1/1){#games{grid-auto-flow:row;gap:3vh;top:51vh}#hows{flex-direction:column;top:16vh;gap:2vh}.head{top:9vh}.pick{top:20vh}#ptr{display:none}#results .foot{flex-direction:column}#stand{bottom:36vh}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <canvas id="c" role="img" aria-label="Pixel art crooks racing to a getaway"></canvas>
@@ -52,7 +52,7 @@ button:hover,button:focus{transform:scale(1.09)}button:active{transform:scale(.9
 <section class="screen" id="stages" hidden><button class="x"></button><div class="mid head"><h2 data-t="Choose stage" data-c="green" data-s="6" data-e="2"></h2></div></section>
 <section class="screen" id="bhow" hidden><div class="mid head"><h2 data-t="Controls" data-c="green" data-s="6" data-e="2"></h2></div></section>
 <section class="screen" id="settings" hidden><button class="x"></button><div class="mid head"><h2 data-t="Settings" data-c="green" data-s="6" data-e="2"></h2></div><div class="mid stack">
-<button id="bots" data-first data-t="Computer racers" data-s="4"></button><button id="need" data-t="Win a race at" data-s="4"></button><button id="needd" data-t="Win a duel at" data-s="4"></button><button id="tw" data-t="Duel twists" data-s="4"></button><button id="bl" data-t="Brawl lives" data-s="4"></button><button id="bi" data-t="Brawl items" data-s="4"></button><button id="mb" data-t="Sound" data-s="4"></button></div></section>
+<button id="bots" data-first data-t="Computers" data-s="4"></button><button id="need" data-t="Win a race at" data-s="4"></button><button id="needd" data-t="Win a duel at" data-s="4"></button><button id="tw" data-t="Duel twists" data-s="4"></button><button id="bl" data-t="Brawl lives" data-s="4"></button><button id="bi" data-t="Brawl items" data-s="4"></button><button id="mb" data-t="Sound" data-s="4"></button></div></section>
 <section class="screen dim" id="how" hidden><div class="mid head"><h2 data-t="Controls" data-c="green" data-s="6" data-e="2"></h2></div><div class="mid" id="hows"></div><div class="mid foot" id="goal"></div></section>
 <section class="screen dim" id="paused" hidden><div class="mid stack"><h2 data-t="Paused" data-c="yellow" data-s="7" data-e="2"></h2><p id="pinfo" data-s="3"></p>
 <button id="res" data-first data-t="Resume" data-c="green" data-s="5" data-e="2"></button><button id="redo" data-t="Restart" data-c="yellow" data-s="5" data-e="2" hidden></button><button id="pset" data-t="Settings" data-s="5" data-e="2"></button><button id="quit" data-t="Quit" data-c="red" data-s="5" data-e="2"></button></div></section>

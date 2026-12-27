@@ -1,7 +1,7 @@
 /* Brawl: how the fighters, what they hold, what they throw and the six stages are painted. One unit is a twentieth of a metre, like everywhere else. */
 const BrawlArt = (() => {
-const cv = Art.cv, INK = '#1a171c', lerp = (a, b, k) => a + (b - a)*k, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), out = k => 1 - (1 - k)*(1 - k), F = Brawl.FIGHTERS;
-const parts = F.map(c => Art.person(c.look || Art.CAST[c.art]));
+const cv = Art.cv, INK = '#1a171c', lerp = (a, b, k) => a + (b - a)*k, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), out = k => 1 - (1 - k)*(1 - k), F = { ...Brawl.FIGHTERS };
+const parts = Object.assign({}, Brawl.FIGHTERS.map(c => Art.person(c.look || Art.CAST[c.art]))), CROOK = 100; Art.CAST.forEach((_, i) => { parts[CROOK + i] = people[i]; F[CROOK + i] = { n: '', arm: 'none', m: {}, sp: {} } });
 
 /* ---------- what they hold, painted pointing down from the hand, two pixels to the unit. The sharp side is on the left ---------- */
 const HOLD = {}; { const make = (n, w, h, ox, oy, f) => { const [c, , p] = cv(w, h); f(p); HOLD[n] = { im: c, ox, oy, len: (h - oy)/2 } }, W = '#8a5630', S = '#dfe5ee', D = '#a3adbd';
@@ -15,6 +15,7 @@ const HOLD = {}; { const make = (n, w, h, ox, oy, f) => { const [c, , p] = cv(w,
   make('glove', 16, 16, 8, 4, p => { p(2, 0, 12, 4, '#fff'); p(0, 4, 16, 10, '#d8332e'); p(2, 14, 12, 2, '#a3221f'); p(0, 4, 16, 2, '#ff7a6c'); p(12, 6, 4, 6, '#b52a26') });
   make('bat', 14, 58, 7, 5, p => { p(5, 0, 4, 4, '#4a3224'); p(5, 4, 4, 14, '#c0392b'); p(5, 8, 4, 2, '#fff'); p(4, 18, 6, 12, '#d9a45c'); p(3, 28, 8, 26, '#e0ae68'); p(3, 28, 2, 26, '#f6d29a'); p(9, 28, 2, 26, '#b07f40'); p(4, 54, 6, 2, '#b07f40') });
   make('bomb', 22, 26, 11, 2, p => { p(3, 7, 16, 14, '#2b2d36'); p(5, 5, 12, 18, '#2b2d36'); p(6, 8, 4, 4, '#7b8292'); p(9, 2, 4, 4, '#6d7484'); p(10, 0, 3, 3, '#ffcf3f') });
+  for (const n in Art.GUN) { const G = Art.GUN[n][0], w = G.width, h = G.height, [c2] = cv(h*2, w*2), x = c2.getContext('2d'); x.imageSmoothingEnabled = false; x.translate(h*2, 0); x.rotate(Math.PI/2); x.drawImage(G, 0, 0, w*2, h*2); HOLD['gun_' + n] = { im: c2, ox: h*.9, oy: 6, len: w } }
   make('fist', 14, 14, 7, 3, p => { p(1, 0, 12, 13, '#4b566b'); p(1, 0, 12, 2, '#8d99ad'); p(1, 9, 12, 2, '#2b3344') });
 }
 const cloth = new Set(['glove', 'fist']);
@@ -22,7 +23,7 @@ const cloth = new Set(['glove', 'fist']);
    Arm A is in front, B behind; leg a in front, b behind. 0 hangs straight down, -1.57 points ahead, -3.1 points up.
    kA, kB bend the elbows (negative: forearm forward), na, nb the knees (positive: shin back). w turns what is held. hx shifts the whole body. */
 const REST = { A: -.5, kA: -.9, B: -.35, kB: -.7, la: -.3, na: .38, lb: .32, nb: .34, lean: .06, w: 0, head: 0, spin: 0, turn: 1, hx: 0, up: 0, sx: 1, sy: 1 }, KEYSP = Object.keys(REST);
-const GRIP = { blade: [-.35, -1.3, .1], axe: [-.25, -1.5, -1.5], staff: [-.55, -.75, -1.8], gun: [-.5, -.7, .1], cutlass: [-.5, -1, -.9], sword: [-.45, -.95, -1], pan: [-.45, -1.2, -.7], glove: [-.75, -1.4, 0], fist: [-.7, -1.3, 0] };
+const GRIP = { none: [-.2, -.35, 0], blade: [-.35, -1.3, .1], axe: [-.25, -1.5, -1.5], staff: [-.55, -.75, -1.8], gun: [-.5, -.7, .1], cutlass: [-.5, -1, -.9], sword: [-.45, -.95, -1], pan: [-.45, -1.2, -.7], glove: [-.75, -1.4, 0], fist: [-.7, -1.3, 0] };
 const cr = { la: -.75, na: 1.35, lb: .5, nb: 1.15 }, lunge = { la: -.85, na: .5, lb: .75, nb: .12 }, stand = { la: -.2, na: .25, lb: .25, nb: .3 };
 /* For every kind of attack: wound up, at the first moment of the hit, at the last. limb: what leaves the trail. */
 const L3 = (w, h0, h1, limb = 'A', o = {}) => ({ w, h0, h1: { ...h0, ...h1 }, limb, ...o });
@@ -88,7 +89,7 @@ const arms = w => cloth.has(w) || w === 'gun';
 function base(f, t) { // how they stand, run and fall
   const c = f.c, gr = GRIP[c.arm], p = { ...REST, A: gr[0], kA: gr[1], w: gr[2], face: 'head' }, run = Math.abs(f.vx), beat = Math.sin(t*4.2 + f.i*2);
   if (cloth.has(c.arm)) { p.B = -.95; p.kB = -1.1; p.lean = .1 } p.A += beat*.05; p.kA -= beat*.05; p.na += .1 + beat*.09; p.nb += .1 + beat*.09; p.lean += beat*.015; if ((t*.31 + f.i*.37) % 1 < .035) p.face = 'blink';
-  if (f.ground && run > .8) { const k = Math.min(1, run/7), ph = f.x*f.dir*1.42, s = Math.sin(ph), q = Math.cos(ph), back = f.vx*f.dir < -1; const r = { la: s*1.02 - .12, na: .2 + Math.max(0, -q)*1.55, lb: -s*1.02 - .12, nb: .2 + Math.max(0, q)*1.55, A: -s*.75 - .1, kA: -1.25, B: s*.95, kB: -1.25, lean: .3 + run*.012, up: Math.abs(s)*2.6, head: -.08 }; if (cloth.has(c.arm) || c.arm === 'gun') Object.assign(p, mixP(p, r, k)); else { const w0 = p.w, A0 = p.A; Object.assign(p, mixP(p, r, k)); p.A = A0 + (-s*.35 + .25)*k; p.kA = gr[1]; p.w = w0 + .2*k } if (back) p.lean = -.32 }
+  if (f.ground && run > .8) { const k = Math.min(1, run/7), ph = f.x*f.dir*1.42, s = Math.sin(ph), q = Math.cos(ph), back = f.vx*f.dir < -1; const r = { la: s*1.02 - .12, na: .2 + Math.max(0, -q)*1.55, lb: -s*1.02 - .12, nb: .2 + Math.max(0, q)*1.55, A: -s*.75 - .1, kA: -1.25, B: s*.95, kB: -1.25, lean: .3 + run*.012, up: Math.abs(s)*2.6, head: -.08 }; if (cloth.has(c.arm) || c.arm === 'gun' || c.arm === 'none') Object.assign(p, mixP(p, r, k)); else { const w0 = p.w, A0 = p.A; Object.assign(p, mixP(p, r, k)); p.A = A0 + (-s*.35 + .25)*k; p.kA = gr[1]; p.w = w0 + .2*k } if (back) p.lean = -.32 }
   if (!f.ground) { const v = clamp(f.vy/14, -1, 1), u = { la: -1.05, na: 1.5, lb: .3, nb: .75, B: .7, kB: -.7, lean: .12, A: p.A + .3 }, d = { la: -.55, na: .75, lb: .25, nb: .95, B: -2.1, kB: -.5, lean: -.02, A: Math.min(p.A - .75, -1.2), kA: -.6 }; Object.assign(p, mixP(mixP(p, u, 1), d, clamp(v*.8 + .5, 0, 1))); if (f.fast) { p.la = -.2; p.na = .3; p.lb = .1; p.nb = .3; p.B = -2.8 } if (f.flip > 0) { const k = 1 - f.flip/.4; p.spin = snap(k)*6.283; p.la = -1.6; p.na = 2; p.lb = -1.3; p.nb = 2.1 } }
   return p;
 }
@@ -115,7 +116,7 @@ function pose(f, t) {
   if (st === 'hurt' || f.reel) { const big = f.tumble || f.reel, k = Math.sin(t*30)*.25; Object.assign(p, big ? { A: -2.2 + k, kA: -.4, B: 2.1 - k, kB: .3, la: -1 + k, na: .5, lb: .3 - k, nb: .7, lean: -.25, spin: -t*12 % 6.283 } : { A: -1.9, kA: -.5, B: .9, kB: -.5, la: -.7, na: .35, lb: .1, nb: .6, lean: -.5, hx: -3 }); p.face = 'out'; p.w = -.8; p.fast = 1 }
   if (st === 'ice') Object.assign(p, { face: 'yell', A: -2, kA: -.6, B: 1, kB: -.8, la: -.5, na: .4, lb: .4, nb: .5, spin: 0 }); if (st === 'down') Object.assign(p, { spin: -1.55, up: -15, face: 'out', A: -.5, kA: -.3, B: .5, kB: 0, la: -.1, na: .3, lb: .2, nb: .2, lean: 0, flat: 1 }); if (st === 'dizzy') Object.assign(p, { lean: Math.sin(t*5)*.28, face: 'out', A: .3, kA: -.3, B: -.3, kB: -.3, w: 0, head: Math.sin(t*5 + 1)*.3 });
   if (st === 'ledge') Object.assign(p, { A: -3, kA: -.15, B: -2.85, kB: -.15, la: Math.sin(t*3)*.12 - .1, na: .4, lb: .15, nb: .5, up: -3, w: 1.6, lean: 0 }); if (st === 'climb') Object.assign(p, { A: -2.2, kA: -.9, B: -2, kB: -.9, la: -1.6, na: 1.9, lb: .2, nb: .3, lean: .4, w: 1.2 }); if (st === 'back') Object.assign(p, { la: -.12, lb: .15, na: .2, nb: .2 });
-  if (f.won) { const s = Math.sin(t*8), kind = cloth.has(c.arm) ? f.who === 7 ? 2 : 0 : f.who % 3; Object.assign(p, kind === 0 ? { A: -2.85 + s*.15, kA: -.2, B: .7, kB: -1.9, w: 0, up: Math.max(0, s)*6, la: -.2, na: .2 + Math.max(0, -s)*.5, lb: .3, nb: .2 + Math.max(0, -s)*.5 } : kind === 1 ? { A: -2.7 + s*.25, B: 2.7 - s*.25, kA: -.3, kB: .3, w: 0, up: Math.max(0, s)*5 } : { A: -1.9 + s*.3, kA: -1.6, B: -1.7 - s*.3, kB: -1.7, lean: s*.08, w: -.5, up: Math.max(0, s)*3 }); p.face = 'yell' }
+  if (f.won) { const s = Math.sin(t*8), kind = cloth.has(c.arm) ? f.who === 7 ? 2 : 0 : f.who % 3; Object.assign(p, kind === 0 ? { A: -2.85 + s*.15, kA: -.2, B: .7, kB: -1.9, w: 0, up: Math.max(0, s)*6, la: -.2, na: .2 + Math.max(0, -s)*.5, lb: .3, nb: .2 + Math.max(0, -s)*.5 } : kind === 1 ? { A: -2.3 + s*.25, B: 2.3 - s*.25, kA: -.3, kB: .3, w: 0, up: Math.max(0, s)*5 } : { A: -1.9 + s*.3, kA: -1.6, B: -1.7 - s*.3, kB: -1.7, lean: s*.08, w: -.5, up: Math.max(0, s)*3 }); p.face = 'yell' }
   return p;
 }
 /* What was on screen a moment ago pulls towards what should be: no limb ever jumps. */
@@ -130,7 +131,7 @@ function figure(x, who, p0, { bare = 0, item = '' } = {}) {
   const upper = f => { x.save(); x.translate(0, -HIP); x.rotate(p.lean); f(); x.restore() };
   upper(() => { if (P.tail) { const [k, tw, th, a] = P.tail; x.save(); x.translate(-5, -11); x.rotate(-a*.6 - (p.flap || 0)); x.fillStyle = k; x.fillRect(-tw/2, 0, tw, th*.55); x.translate(0, th*.5); x.rotate((p.flap || 0)*-.8 + .12); x.fillRect(-tw/2, 0, tw, th*.55); x.restore() } arm('armB', -2, -11, p.B, p.kB, both && !(bare && c.arm === 'fist')) });
   limb(P.legB[0], 0, -HIP, 7, 3, p.lb, p.nb, 11, 3)(); limb(P.leg[0], 0, -HIP, 7, 3, p.la, p.na, 11, 3)();
-  upper(() => { x.drawImage(P.body[0], -7, -13.5, P.body[0].width/2, P.body[0].height/2); x.save(); x.translate(0, -15.5); x.rotate((p.head || 0) - p.lean*.45); const H = P[p.face || 'head'][0]; x.drawImage(H, -8, -9.5, H.width/2, H.height/2); x.restore(); if (!bare && !both) armW(p.A, p.kA); arm('arm', 0, -11, p.A, p.kA, both && !bare);
+  upper(() => { x.drawImage(P.body[0], -7, -13.5, P.body[0].width/2, P.body[0].height/2); x.save(); x.translate(0, -15.5); x.rotate((p.head || 0) - p.lean*.45); const H = P[p.face || 'head'][0]; x.drawImage(H, -8, -9.5, H.width/2, H.height/2); x.restore(); if (!bare && !both && w) armW(p.A, p.kA); arm('arm', 0, -11, p.A, p.kA, both && !bare);
     if (p.wall) { const r = (a, b, w, h, k) => { x.fillStyle = k; x.fillRect(a, b, w, h) }; r(12, -20, 4, 28, '#8f99aa'); r(13, -22, 5, 32, '#c3cbd8'); r(14, -20, 3, 28, '#2f7d5c'); r(13, -22, 1, 32, '#fff'); r(14, -8, 4, 5, '#ffe27a') } });
   x.restore();
 }
@@ -216,5 +217,5 @@ const MEAT = orb(96, (a, b) => { const n = Math.sin(a*17 + b*7)*Math.sin(b*19 - 
 /* What drops from the sky, standing on its lower edge. */
 function item(x, q, t) { const r = (a, b, w, h, k) => { x.fillStyle = k; x.fillRect(a, b, w, h) }, b = q.fresh ? 0 : Math.sin(t*4 + q.x)*1.5 - 3; if (q.t > 11 && t*10 % 1 < .4) return; x.save(); x.translate(q.x*20, q.y*20 + b); if (q.fresh) { r(-16, -52, 32, 6, '#e0584a'); r(-12, -57, 24, 6, '#fff'); r(-6, -60, 12, 4, '#e0584a'); r(-15, -46, 1, 20, '#fff'); r(14, -46, 1, 20, '#fff') }
   if (q.k === 'burger') { r(-12, -20, 24, 20, INK); r(-10, -22, 20, 24, INK); r(-10, -18, 20, 7, '#e09a3a'); r(-8, -20, 16, 3, '#f2b85a'); r(-10, -11, 20, 2, '#5bb84a'); r(-10, -9, 20, 4, '#7a3f24'); r(-10, -5, 20, 2, '#ffcf3f'); r(-10, -3, 20, 3, '#e09a3a'); for (const [a, c] of [[-5, -18], [1, -19], [5, -16]]) r(a, c, 2, 1, '#fff2c8') } else if (q.k === 'orb') { const k = 1 + Math.sin(t*8)*.08; x.globalAlpha = .35; r(-15*k, -24*k, 30*k, 24*k, '#ffcf3f'); r(-11*k, -28*k, 22*k, 32*k, '#ffcf3f'); x.globalAlpha = 1; r(-9, -20, 18, 16, INK); r(-7, -22, 14, 20, INK); r(-7, -19, 14, 14, '#ff9a3a'); r(-5, -17, 10, 10, '#ffe27a'); r(-4, -17, 5, 5, '#fff') } else { const h = HOLD[q.k]; if (q.k === 'bat') { x.translate(0, -5); x.rotate(-1.2); x.drawImage(h.im, -4, -14, h.im.width*.55, h.im.height*.55) } else x.drawImage(h.im, -9, -22, 18, 22) } x.restore() }
-return { item, mixP, parts, HOLD, LOOK, pose, ease, figure, sprite, tip, still, sheet, deck, thing, PAD, TOPM, INK };
+return { CROOK, item, mixP, parts, HOLD, LOOK, pose, ease, figure, sprite, tip, still, sheet, deck, thing, PAD, TOPM, INK };
 })();
