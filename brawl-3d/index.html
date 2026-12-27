@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Last Chopper Out: 3D brawl test</title>
+<meta name="claude:search" content="A test version of a two-player platform fighting game in real 3D. A ninja and a viking fight on a city rooftop at sunset, two players on one keyboard or one against the computer. Arena brawler with shields, specials and ultimates.">
+<style>
+@font-face{font-family:Lilita;src:url(font.woff2) format('woff2')}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#2c2348;color:#fff;font-family:Lilita,Impact,sans-serif;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.o{text-shadow:-2px -2px 0 #1c1430,2px -2px 0 #1c1430,-2px 2px 0 #1c1430,2px 2px 0 #1c1430,0 3px 0 #1c1430}
+#hud{transition:opacity .15s;position:fixed;left:0;right:0;bottom:1.6vh;display:flex;justify-content:center;gap:16vw;pointer-events:none;font-size:clamp(10px,1.35vw,22px)}
+.card{position:relative;width:17em;height:6.4em}.card .bg{position:absolute;left:2.6em;right:0;bottom:.9em;height:3.7em;background:linear-gradient(100deg,var(--k) 0 34%,#1c1430e6 34.4%);transform:skewX(-14deg);border-radius:.35em}
+.card canvas{position:absolute;left:0;bottom:.55em;width:6.4em;height:6.4em}.card .pc{position:absolute;right:.35em;bottom:.28em;font-size:3.5em;line-height:1;transform-origin:70% 60%}.card .pc small{font-size:.5em}.card .nm{position:absolute;left:6em;bottom:3.9em;font-size:1.12em;letter-spacing:.02em}.card .who{position:absolute;left:7.1em;bottom:3.35em;font-size:.82em}
+.card .lv{position:absolute;left:6.2em;bottom:1.25em;display:flex;gap:.28em}.card .lv i{width:.86em;height:.86em;border-radius:50%;background:var(--k);border:.14em solid #fff}.card .lv i.x{opacity:.2}
+.card .m{position:absolute;left:2.3em;right:.5em;bottom:.12em;height:.6em;background:#1c1430e6;border-radius:.3em;transform:skewX(-14deg);overflow:hidden}.card .m b{display:block;height:100%;width:0;background:#ffb52e}.card.full .m b{background:#fff3b0;animation:f .4s infinite alternate}@keyframes f{to{background:#ffb52e}}.card .tip{position:absolute;right:0;top:-1em;font-size:1.35em;color:#ffe27a;white-space:nowrap}
+#big{position:fixed;left:0;right:0;top:26vh;text-align:center;font-size:13vh;pointer-events:none;line-height:1}#big.go{animation:p .35s cubic-bezier(.2,1.7,.4,1)}@keyframes p{from{transform:scale(1.9);opacity:0}}
+#ult{position:fixed;left:0;right:0;bottom:9vh;text-align:center;font-size:11vh;pointer-events:none;color:#ffe27a}
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4.5vh 4vw 4vh}[hidden]{display:none!important}
+h1{margin:0;font-size:min(9vh,8vw);font-weight:400;line-height:1}.sub{font-size:min(2.9vh,3vw);margin-top:.5em;color:#ffe9c8}
+.pick{display:flex;width:min(1100px,94vw);justify-content:space-between;align-items:flex-end;flex:1;padding-bottom:2vh}.side{text-align:center;width:min(300px,30vw)}.side .nm{font-size:min(6.4vh,5vw);margin-bottom:.12em}.side .tg{font-size:min(2.5vh,2.3vw);color:#ffe9c8;margin-bottom:.7em}
+button{font:inherit;color:#fff;border:0;border-radius:.5em;padding:.42em 1.1em .5em;font-size:min(3.2vh,3vw);cursor:pointer;background:var(--b,#3a3560);box-shadow:0 .2em 0 #1c1430,inset 0 .09em 0 #ffffff50;text-shadow:0 .08em 0 #0005}button:hover{filter:brightness(1.13)}button:active{transform:translateY(.12em);box-shadow:0 .08em 0 #1c1430}button:focus-visible{outline:3px solid #fff}
+.row{display:flex;gap:1.2vw;align-items:center;justify-content:center;flex-wrap:wrap}#fight{--b:#38b54a;font-size:min(5vh,5vw)}
+.keys{display:flex;gap:4vw;font-size:min(2.35vh,1.9vw);margin-top:2vh}.keys div{background:#1c1430c4;border-radius:.6em;padding:.7em 1.1em}.keys b{font-weight:400;color:var(--k)}
+#pause,#end{justify-content:center;gap:4vh;background:#1c143099}#end{background:none;justify-content:flex-start;gap:2vh}#load{position:fixed;inset:0;display:grid;place-items:center;font-size:5vh;background:#2c2348}
+</style></head><body>
+<canvas id="c" aria-label="Two fighters on a rooftop at sunset"></canvas>
+<div id="hud" hidden></div><div id="big" class="o" aria-live="polite"></div><div id="ult" class="o"></div>
+<div class="scr" id="menu" hidden><div style="text-align:center"><h1 class="o">Rooftop brawl</h1><div class="sub o">3D test: two fighters, one stage</div></div>
+<div class="pick"><div class="side" style="--b:#e8474f"><div class="nm o" id="n0"></div><div class="tg o" id="t0"></div><button id="s0">Switch</button></div><div class="side" style="--b:#3f86f0"><div class="nm o" id="n1"></div><div class="tg o" id="t1"></div><button id="s1">Switch</button></div></div>
+<div class="row"><button id="mode"></button><button id="fight">Fight</button></div>
+<div class="keys"><div style="--k:#ff8a8f">Player 1: <b>A D</b> run, <b>W</b> jump, <b>S</b> drop, <b>F</b> attack, <b>G</b> special, <b>H</b> shield, <b>F + G</b> ultimate</div><div style="--k:#8ab8ff" id="k2">Player 2: <b>arrows</b> move and jump, <b>K</b> attack, <b>L</b> special, <b>;</b> shield, <b>K + L</b> ultimate</div></div></div>
+<div class="scr" id="pause" hidden><h1 class="o">Paused</h1><div class="row"><button id="resume" style="--b:#38b54a">Keep playing</button><button id="quit">Pick fighters</button></div></div>
+<div class="scr" id="end" hidden><h1 class="o" id="won"></h1><div class="row" style="margin-top:auto"><button id="again" style="--b:#38b54a">Again</button><button id="back">Pick fighters</button></div></div>
+<div id="load" class="o">Sculpting the fighters</div>
+<script src="out/main.js"></script></body></html>
