@@ -57,6 +57,7 @@ const ROWS = {
   needd: [() => needs[1] + ' points', () => needs[1] = cycle([3, 5, 7], needs[1])],
   tw: [() => S.twists ? 'On' : 'Off', () => S.twists = !S.twists],
   bl: [() => String(Ring.lives), () => Ring.livesNext()],
+  bi: [() => Ring.items ? 'On' : 'Off', () => Ring.itemsNext()],
   mb: [() => ['All', 'No music', 'Off'][sound], () => { sound = (sound + 1) % 3; music() }]
 };
 function rows() { for (const id in ROWS) { $(id).dataset.v = ROWS[id][0](); paint($(id)) } }
