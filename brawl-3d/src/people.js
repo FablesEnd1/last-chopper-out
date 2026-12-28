@@ -1,6 +1,6 @@
 // The fighters: a skeleton, sculpted bodies and clothes, faces, weapons and loose cloth.
 import * as T from 'three';import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { skin as sculpt, len, clamp, mix, step, melt, carve, ball, egg, rod, brick } from './sdf.js';
+import { sample, smooth, blank } from './motion.js';import { skin as sculpt, len, clamp, mix, step, melt, carve, ball, egg, rod, brick } from './sdf.js';
 const tex = (n, f, o = {}) => { const c = document.createElement('canvas'); c.width = c.height = n; f(c.getContext('2d'), n); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4; if (o.r) t.repeat.set(o.r, o.r); if (o.col) t.colorSpace = T.SRGBColorSpace; return t };
 const weave = tex(128, (x, n) => { x.fillStyle = '#808080'; x.fillRect(0, 0, n, n); for (let i = 0; i < n; i += 4) for (let j = 0; j < n; j += 4) { x.fillStyle = (i + j)/4 % 2 ? '#a4a4a4' : '#5c5c5c'; x.fillRect(i, j, 3, 3) } }, { r: 5 }), hide = tex(256, (x, n) => { x.fillStyle = '#888'; x.fillRect(0, 0, n, n); for (let i = 0; i < 900; i++) { const k = 90 + i*37 % 90; x.fillStyle = `rgba(${k},${k},${k},.5)`; x.beginPath(); x.ellipse(i*71 % n, i*i*3 % n, 3 + i % 7, 2 + i % 4, i, 0, 7); x.fill() } }, { r: 1.5 }), rings = tex(128, (x, n) => { x.fillStyle = '#181818'; x.fillRect(0, 0, n, n); x.lineWidth = 6; for (let j = -1; j < 5; j++) for (let i = -1; i < 5; i++) { const X = i*32 + (j & 1)*16, Y = j*32; x.strokeStyle = '#fff'; x.beginPath(); x.arc(X + 16, Y + 16, 12, 0, 7); x.stroke() } }, { r: 3.2 }), strand = tex(128, (x, n) => { for (let i = 0; i < n; i++) { const k = 90 + i*i*13 % 130; x.fillStyle = `rgb(${k},${k},${k})`; x.fillRect(i, 0, 1, n) } }, { r: 2 });
 /* a warm edge of light all round, so nobody drowns in the background */
@@ -147,6 +147,26 @@ export class Person {
   }
   squeeze() { // hundreds of little pieces on the same bone become one, so they cost nothing to draw
     const keep = new Set([...(this.eyes || []).flatMap(e => [e.g, e.look, e.up, e.lo]), ...(this.brow || []), this.mouth, this.teeth]); for (const top of [...this.list, this.weapon, ...(this.braids || [])]) { const by = new Map, gone = [], walk = o => { for (const c of o.children) { if (c.isBone || keep.has(c) || c === this.weapon || c === this.hand || this.braids?.includes(c)) continue; if (c.isMesh) { c.updateMatrix(); (by.get(c.material) || by.set(c.material, []).get(c.material)).push(c); gone.push(c) } walk(c) } }; top.updateMatrixWorld(true); walk(top); const inv = top.matrixWorld.clone().invert(); for (const [m, l] of by) { const gs = l.map(c => { let g = c.geometry.clone().applyMatrix4(inv.clone().multiply(c.matrixWorld)); if (g.index) g = g.toNonIndexed(); if (!m.vertexColors) g.deleteAttribute('color'); return g }); const q = new T.Mesh(gs.length > 1 ? mergeGeometries(gs) : gs[0], m); q.castShadow = q.receiveShadow = true; for (const c of l) c.removeFromParent(); top.add(q) } } this.root.traverse(o => { }) }
+  /* a ready-made move laid over the hand-made pose, for the bones it is meant for. See moves.js. */
+  act(c) {
+    const o = this.mv ||= blank(), q2 = this.mv2 ||= blank(), { b, r } = this; (c.soft ? smooth : sample)(c.n, c.t, c.loop, o); if (c.n2) { (c.soft ? smooth : sample)(c.n2, c.t2, c.loop2 ?? c.loop, q2); o.p.lerp(q2.p, c.k); o.q.forEach((x, i) => x.slerp(q2.q[i], c.k)) }
+    if (c.legs) { sample(c.legs.n, c.legs.t, c.legs.loop, q2); for (let i = 10; i < 16; i++) o.q[i].copy(q2.q[i]) } if (c.n.endsWith('_RM')) o.p.z = 0; const k = c.amt ?? 1;
+    NAMES.forEach((n, i) => { if (!c.hand?.includes(i)) b[n].quaternion.slerp(o.q[i], k) }); b.hips.position.lerp(tipV.set(o.p.x*r.hip, o.p.y*r.hip, clamp(o.p.z, -.6, .6)*r.hip), k);
+    if (c.pin) this.stand(1); if (!this.bare && c.w !== undefined && !c.hand?.includes(6)) this.weapon.rotation.x = c.w;
+  }
+  /* the lowest foot on the floor; all = 0 only lifts feet that sank into it */
+  stand(all) { const { b, r } = this, f = this.root.position.y; this.root.updateMatrixWorld(true); let low = 9; for (const s of 'RL') for (const z of [-.06, .15]) low = Math.min(low, b['ft' + s].localToWorld(tipV.set(0, -(r.hip - .02 - r.th - r.sh), z)).y - f); low -= .005; if (all || low < 0) b.hips.position.y -= low/(this.root.scale.y*this.body.scale.y) }
+  /* Glides out of whatever was on screen into the new move: what is left of the old one dies away like a spring, keeping its speed. */
+  glide(c, dt, ground, quick) {
+    const { b } = this, id = c ? c.id : 'hand', G = this.gl ||= { on: 0, q: NAMES.map(() => new T.Quaternion), w: NAMES.map(() => V()), x: NAMES.map(() => V()), v: NAMES.map(() => V()), p: V(), pw: V(), px: V(), pv: V(), wp: 0, wx: 0, W: 12, id: '', t: 0 }; b.hips.position.z += this.body.position.z; this.body.position.z = 0; if (c) this.act(c); const W = this.weapon;
+    if (!G.on) { G.on = 1; G.id = id; NAMES.forEach((n, i) => G.q[i].copy(b[n].quaternion)); G.p.copy(b.hips.position); G.wp = W.rotation.x; return }
+    const fresh = id !== G.id || c && !c.loop && c.t < G.t - .04; G.t = c ? c.t : 0; G.id = id; if (fresh) { G.W = 4.2/((c && c.in) || quick || .12) }
+    NAMES.forEach((n, i) => { const q = b[n].quaternion, x = G.x[i], v = G.v[i]; if (fresh) { turnOf(gq.copy(q).invert().premultiply(G.q[i]), x); v.copy(G.w[i]).clampLength(0, 14) } fade(x, v, G.W, dt); const a = x.length(); if (a > 1e-4) q.premultiply(gq.setFromAxisAngle(gv.copy(x).divideScalar(a), a)); if (dt > 0) { const far = G.q[i].angleTo(q), top = 55*Math.min(dt, .034); if (far > top) { q.copy(gq.copy(G.q[i]).slerp(q, top/far)) } } if (dt > 0) turnOf(gq.copy(G.q[i]).invert().premultiply(q), G.w[i]).divideScalar(dt); G.q[i].copy(q) });
+    const P = b.hips.position; if (fresh) { G.px.copy(G.p).sub(P); G.pv.copy(G.pw).clampLength(0, 5) } fade(G.px, G.pv, G.W, dt); P.add(G.px); if (dt > 0) G.pw.copy(P).sub(G.p).divideScalar(dt); G.p.copy(P);
+    if (fresh) { let g = (G.wp - W.rotation.x) % 6.2832; if (g > 3.1416) g -= 6.2832; if (g < -3.1416) g += 6.2832; G.wx = g } G.wx *= Math.exp(-G.W*.7*dt); W.rotation.x += G.wx; G.wp = W.rotation.x; if (ground && !(c && c.low) && (c || Math.abs(G.px.y) > .01)) { const y = P.y; this.stand(0); G.lift = P.y - y } if (ground && c && !this.bare) this.keepUp();
+  }
+  /* a blade slides along the floor, never through it */
+  keepUp() { const w = this.weapon, L = this.tip[1], set = w.rotation.x; for (let i = 0; i < 5; i++) { w.updateWorldMatrix(true, false); const low = tipV.set(0, L, 0).applyMatrix4(w.matrixWorld).y - this.root.position.y; if (low > .07) break; const y0 = low; w.rotation.x += .06; w.updateMatrixWorld(true); const up = tipV.set(0, L, 0).applyMatrix4(w.matrixWorld).y - this.root.position.y > y0 ? 1 : -1; w.rotation.x += -.06 + up*Math.min(.4, (.08 - low)*1.1) } const need = w.rotation.x - set; this.up3 = Math.abs(need) > Math.abs(this.up3 || 0) ? need : mix(this.up3 || 0, need, .22); w.rotation.x = set + this.up3 }
   /* the other set of colours, for when both players pick the same fighter */
   alt(on) { if (on !== this.other) { this.other = on; for (const q of this.dye || []) { q[2] ??= q[0].color.getHexString(); q[0].color.set(on ? q[1] : '#' + q[2]) } } }
   flash(k, c) { for (const m of this.mats) if (m.userData.flash) { m.userData.flash.value = k; if (c) m.userData.flashC.value.set(c) } }
@@ -163,6 +183,10 @@ export class Person {
     if (this.braids) for (const [i, q] of this.braids.entries()) { q.rotation.x = clamp(-(p.head || 0)*1.2 - p.lean*.4 + Math.sin(t*3 + i)*.05, -.8, .8); q.rotation.z = Math.sin(t*2.3 + i*2)*.05 }
   }
 }
+/* a turn as an arrow: which way, and how far */
+function turnOf(q, out) { const s = q.w < 0 ? -1 : 1, l = Math.hypot(q.x, q.y, q.z), a = 2*Math.atan2(l, q.w*s); return l < 1e-7 ? out.set(0, 0, 0) : out.set(q.x, q.y, q.z).multiplyScalar(s*a/l) }
+function fade(x, v, w, dt) { if (dt <= 0) return; const e = Math.exp(-w*dt); gv.copy(x).multiplyScalar(w).add(v).multiplyScalar(dt); x.add(gv).multiplyScalar(e); v.addScaledVector(gv, -w).multiplyScalar(e) }
+const gq = new T.Quaternion, gv = new T.Vector3;
 const V = () => new T.Vector3, v1 = V(), v2 = V(), v3 = V();
 /* Loose cloth: points on strings, pulled by gravity and wind, kept out of the body. */
 class Cloth {
