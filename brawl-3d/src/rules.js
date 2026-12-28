@@ -2,7 +2,7 @@
    Metres and seconds. x to the right, y DOWN, the main floor is y = 0 and a fighter's y is their feet. */
 import { SHAPES } from './shapes.js';
 const Brawl = (() => {
-const DT = 1/60, HW = .42, TALL = 1.9, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), away = (v, d) => v > 0 ? Math.max(0, v - d) : Math.min(0, v + d);
+const BEAT = 1/60; let DT = BEAT; /* a launched body runs through its flight faster at first: see tick */ const HW = .42, TALL = 1.9, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), away = (v, d) => v > 0 ? Math.max(0, v - d) : Math.min(0, v + d);
 const ev = [], say = (...a) => { ev.push(a) };
 
 /* ---------- where you fight: one solid floor with open ends, and thin platforms you can jump up through ---------- */
@@ -173,22 +173,26 @@ const set = (f, st, len = 0) => { f.st = st; f.t = 0; f.len = len };
 const free = f => { f.m = null; f.armor = 0; f.gone = 0; f.power = 0; set(f, 'free') };
 
 /* ---------- getting hit ---------- */
-const PUSH = 1.14; // how hard everything launches
+/* Both of them freeze for a moment, longer the harder the blow. Only they do: sparks, shots and everybody else carry on. */
+const stick = (a, v, d, far, n = 0) => { const s = (n || Math.min(17, 3 + d*.72))*BEAT; v.frz = Math.max(v.frz || 0, s); if (!far && a !== v) a.frz = Math.max(a.frz || 0, s) };
+const PUSH = 1.21; // how hard everything launches
 function strike(a, v, m, dir, far = 0, src = null) { // a: who did it, v: who takes it. Says whether it landed
   if (!alive(v) || v.st === 'back' || v.inv > 0 || G.over) return 0; const old = a.stale.filter(s => s === m.id).length, stale = m.id === 'boom' ? 1 : [1, .9, .82, .75, .7, .66][Math.min(5, old)], d = m.d*stale*(1 + (m.more || 0)/(m.d || 1)*(a.m === m ? a.power : 0));
   if (v.m?.counter && v.st === 'atk' && v.t > v.m.s && v.t < v.m.s + v.m.a) { // turned back on whoever threw it
-    const k = v.m.counter; say('counter', v.x, v.y - 1); free(v); v.inv = .5; G.stop = .1; if (!far && a !== v) { v.dir = Math.sign(a.x - v.x) || v.dir; leap(v, a.x + v.dir*1.1 - v.x, a.y - v.y > 1 && v.ground ? 0 : a.y - v.y); v.dir *= -1; v.ground = null; strike(v, a, { d: Math.max(10, d*k), b: 9, g: .25, an: 40, id: 'counter', big: 1 }, v.dir); set(v, 'atk'); v.m = { ...v.c.m.side, d: 0, hw: 0 } } return 1 }
+    const k = v.m.counter; say('counter', v.x, v.y - 1); free(v); v.inv = .5; if (!far && a !== v) { v.dir = Math.sign(a.x - v.x) || v.dir; leap(v, a.x + v.dir*1.1 - v.x, a.y - v.y > 1 && v.ground ? 0 : a.y - v.y); v.dir *= -1; v.ground = null; strike(v, a, { d: Math.max(10, d*k), b: 9, g: .25, an: 40, id: 'counter', big: 1 }, v.dir); set(v, 'atk'); v.m = { ...v.c.m.side, d: 0, hw: 0 } } return 1 }
   if (v.m?.wall && v.st === 'atk' && v.t > v.m.s && v.t < v.m.s + v.m.a && Math.sign((src || a).x - v.x) === v.dir) { say('block', v.x + v.dir*.7, v.y - 1.1); if (!far) { strike(v, a, { d: 6, b: 10, g: .1, an: 30, id: 'wall' }, v.dir) } return 2 }
-  if (v.st === 'shield' && v.t < .1 && !(v.cpu && v.bot.r > v.cpu*.14)) { v.lag = 0; v.pr.s = 0; gain(v, 8); G.stop = Math.max(G.stop, .09); say('parry', v.x - dir*.6, v.y - 1.1, v.i); if (!far && a !== v && a.st === 'atk') { a.t = Math.max(a.t, a.m.s + a.m.a); a.stun = .22 } return 2 }
-  if (v.st === 'shield') { v.shield -= d*1.15; v.lag = .08 + d*.012; v.vx += dir*(3 + d*.35); G.stop = Math.max(G.stop, .03); say('block', v.x - dir*.6, v.y - 1.1); if (v.shield <= 0) { v.shield = 0; set(v, 'dizzy', 2.2); v.vy = -9; v.ground = null; say('crack', v.x, v.y - 1) } return 2 }
+  if (v.st === 'shield' && v.t < .1 && !(v.cpu && v.bot.r > v.cpu*.14)) { v.lag = 0; v.pr.s = 0; gain(v, 8); if (!far) a.frz = .16; say('parry', v.x - dir*.6, v.y - 1.1, v.i); if (!far && a !== v && a.st === 'atk') { a.t = Math.max(a.t, a.m.s + a.m.a); a.stun = .22 } return 2 }
+  if (v.st === 'shield') { v.shield -= d*1.15; v.lag = .08 + d*.012; v.vx += dir*(3 + d*.35); stick(a, v, d*.7, far); say('block', v.x - dir*.6, v.y - 1.1); if (v.shield <= 0) { v.shield = 0; set(v, 'dizzy', 2.2); v.vy = -9; v.ground = null; say('crack', v.x, v.y - 1) } return 2 }
   if (v.st === 'ice') { v.ice = Math.min(v.ice, .02) }
   const linked = v.st === 'hurt' || v.st === 'ice' || v.st === 'dizzy' || v.held; if (a !== v) { if (linked && v.chainBy === a.i) { v.chain++; v.chainD += d } else { v.chain = 1; v.chainD = d; v.chainBy = a.i } if (v.chain > 1) say('combo', v.x, v.y - 2, a.i, v.chain, v.chainD); if (m.id !== 'ult') gain(a, d*.95); gain(v, d*.55) }
   a.stale.unshift(m.id); a.stale.length = Math.min(a.stale.length, 5); if (a !== v) { a.dealt += d; v.last = a.i; v.lastT = 5 } v.pct = Math.min(999, v.pct + d); if (m.freeze && !(v.cold > 0)) { say('ice', v.x, v.y - 1); if (v.m?.off) v.m.off(v); free(v); set(v, 'ice'); v.ice = .75 + Math.min(.75, v.pct*.006); v.cold = v.ice + 3.5; v.vx = dir*2; return 1 }
-  const p = v.pct, V = m.fix ? m.b : (m.b + m.g*(p/10 + p*d/20))*200/(v.c.w + 100)*PUSH; if ((v.armor || v.m?.armor && v.st === 'atk' && v.t < v.m.s + v.m.a) && V < 9) { say('hit', v.x, v.y - 1, d, V, 0); return 1 }
-  let an = m.an*Math.PI/180; if (v.ground && an < 0) an = Math.PI*.45; const di = (v.in.r - v.in.l)*dir; an -= di*.24*Math.sign(Math.cos(an)); if (v.m?.off) v.m.off(v); free(v); v.vx = Math.cos(an)*V*dir; v.vy = -Math.sin(an)*V; if (V > 5 || v.vy > 0) v.ground = null; if (v.held) v.held = 0; v.dir = m.an > 90 ? dir : -dir; set(v, 'hurt', (.1 + Math.min(1.05, V*.021))*(v.chain > 3 && !m.multi && m.id !== 'ult' ? Math.max(.45, 1.3 - v.chain*.1) : 1)); v.launch = V; v.tumble = V > 17; v.fast = 0; v.tie = null; v.lifted = Math.min(v.lifted, 0); if (V > 16 && v.item) dropItem(v);
-  const kill = V > 22 && doomed(v); if (kill) { G.stop = Math.max(G.stop, .16); say('crit', v.x, v.y - 1, a.i, v.i, v.lives < 2 && G.F.filter(q => q.lives > 0).length < 3) }
-  G.stop = Math.max(G.stop, m.multi ? .02 : d < 5 ? 0 : clamp(.004 + d*.003 + (V > 28 ? .04 : 0), 0, .13)); say('hit', v.x, v.y - 1, d, V, dir, m.big ? 1 : 0, m.fx || (far && src?.fx) || (far ? 'hit' : a.c.fx), kill); return 1;
+  const p = v.pct, V = m.fix ? m.b : (m.b + m.g*(p/10 + p*d/20))*200/(v.c.w + 100)*PUSH; if ((v.armor || v.m?.armor && v.st === 'atk' && v.t < v.m.s + v.m.a) && V < 9) { stick(a, v, d, far); say('hit', v.x, v.y - 1, d, V, 0); return 1 }
+  let an = m.an*Math.PI/180; if (v.ground && an < 0) an = Math.PI*.45; if (v.m?.off) v.m.off(v); free(v); v.fly = { V, an, dir }; aimed(v); if (V > 5 || v.vy > 0) v.ground = null; if (v.held) v.held = 0; v.dir = m.an > 90 ? dir : -dir; set(v, 'hurt', (.1 + Math.min(1.05, V*.021))*(v.chain > 3 && !m.multi && m.id !== 'ult' ? Math.max(.45, 1.3 - v.chain*.1) : 1)); v.launch = V; a.best = Math.max(a.best || 0, a === v ? 0 : V); if (a !== v) a.bestChain = Math.max(a.bestChain || 0, v.chain); v.tumble = V > 17; v.fast = 0; v.tie = null; v.lifted = Math.min(v.lifted, 0); if (V > 16 && v.item) dropItem(v);
+  const kill = V > 22 && doomed(v); stick(a, v, d, far, m.multi ? 3 : kill ? 18 : 0); if (kill) { say('crit', v.x, v.y - 1, a.i, v.i, v.lives < 2 && G.F.filter(q => q.lives > 0).length < 3) }
+  say('hit', v.x, v.y - 1, d, V, dir, m.big ? 1 : 0, m.fx || (far && src?.fx) || (far ? 'hit' : a.c.fx), kill); return 1;
 }
+/* Where a hit sends you is settled when the freeze ends, so there is time to lean the way you would rather go. */
+function aimed(v) { const { V, an, dir } = v.fly, q = an - (v.in.r - v.in.l)*dir*.24*Math.sign(Math.cos(an)); v.vx = Math.cos(q)*V*dir; v.vy = -Math.sin(q)*V }
 const gain = (f, n) => { if (f.m?.id === 'ult' || G.over) return; const was = f.meter; f.meter = Math.min(100, f.meter + n*G.charge); if (was < 100 && f.meter >= 100) say('full', f.x, f.y - 1, f.i) };
 /* Follows the flight ahead of time: would this one leave the picture before getting control back? */
 function doomed(v) { let { x, y, vx, vy } = v; const z = G.edge, s = G.stage, g0 = 40*(s.low || 1)*(v.c.fallK || 1)*.62; for (let t = 0; t < v.len + .06; t += DT*2) { vx = away(vx, 13*DT*2); vy += g0*DT*2; x += vx*DT*2; y += vy*DT*2; if (y > 0 && x > s.x0 && x < s.x1) return false; if (Math.abs(x) > z.x || y < z.top || y > z.bot) return true } return false }
@@ -198,14 +202,21 @@ function doomed(v) { let { x, y, vx, vy } = v; const z = G.edge, s = G.stage, g0
    A frame is a list of rods [x, height, x, height, thickness], x counted the way they face. The body that gets hit is a rod too. */
 const segs = (a, b, c, d) => { // how close two short lines come
   const cross = (p, q, r) => (q[0] - p[0])*(r[1] - p[1]) - (q[1] - p[1])*(r[0] - p[0]), near = (p, q, r) => { const x = r[0] - q[0], y = r[1] - q[1], t = clamp(((p[0] - q[0])*x + (p[1] - q[1])*y)/(x*x + y*y || 1), 0, 1); return Math.hypot(p[0] - q[0] - x*t, p[1] - q[1] - y*t) }; if (cross(a, b, c)*cross(a, b, d) < 0 && cross(c, d, a)*cross(c, d, b) < 0) return 0; return Math.min(near(a, c, d), near(b, c, d), near(c, a, b), near(d, a, b)) };
+const ducks = v => v.st === 'free' && v.ground && v.in.d && Math.abs(v.vx) < 1.5;
 const BODY = v => v.c.n === 'Bjorn' ? .36 : v.c.n === 'Shade' ? .28 : HW;
 /* where a body can be hit: from the feet to the hips to the head, moving with it when it lunges or slides */
-function bodyOf(v) { const C = v.st === 'atk' && SHAPES[v.c.n]?.['_' + v.m?.id]; if (!C) return [[[v.x, v.y - .25], [v.x, v.y - TALL + .3]]]; const m = v.m, p = C[clamp(Math.round((v.t - m.s)/DT) + Math.ceil(m.s/DT) + 1, 0, C.length - 1)], hip = [v.x + v.dir*p[0], v.y - p[1]]; return [[[v.x + v.dir*p[0]*.5, v.y - .25], hip], [hip, [v.x + v.dir*p[2], v.y - p[3]]]] }
+function bodyOf(v) { if (ducks(v)) return [[[v.x, v.y - .25], [v.x + v.dir*.12, v.y - TALL*.62]]]; const C = v.st === 'atk' && SHAPES[v.c.n]?.['_' + v.m?.id]; if (!C) return [[[v.x, v.y - .25], [v.x, v.y - TALL + .3]]]; const m = v.m, p = C[clamp(Math.round((v.t - m.s)/DT) + Math.ceil(m.s/DT) + 1, 0, C.length - 1)], hip = [v.x + v.dir*p[0], v.y - p[1]]; return [[[v.x + v.dir*p[0]*.5, v.y - .25], hip], [hip, [v.x + v.dir*p[2], v.y - p[3]]]] }
 function overlap(f, m, v) {
   const S = SHAPES[f.c.n]?.[m.id]; if (!S || m.box) { const x = f.x + f.dir*m.hx, y = f.y - m.hy; return Math.abs(v.x - x) < m.hw + BODY(v) && Math.abs(v.y - TALL/2 - y) < m.hh + TALL/2 }
   const u = (f.t - m.s)/DT + 1, w = BODY(v), n = S.length - 1; for (let k = 0; k <= 4; k++) { const q = clamp(u - 1 + k/4, 0, n), i = Math.min(n - 1, Math.floor(q)), z = q - i, P = S[i], Q = S[i + 1], fx = f.px + (f.x - f.px)*k/4, fy = f.py + (f.y - f.py)*k/4, body = bodyOf(v); for (let j = 0; j < P.length; j++) { const p = P[j], o = Q[j], g = c => p[c] + (o[c] - p[c])*z; const A = [fx + f.dir*g(0), fy - g(1)], B = [fx + f.dir*g(2), fy - g(3)]; for (const [a, b] of body) if (segs(A, B, a, b) < g(4) + w) return true } } return false;
 }
 function begin(f, m, power = 0) { if (m.can && !m.can(f) || m.lift && f.lifted) return 0; f.m = m; f.hit = []; f.fired = 0; f.power = power; f.n = 0; f.wind = 0; set(f, 'atk'); if (m.lift) f.lifted = 1; if (m.back) f.turn = 0; m.on?.(f); say(m.sp ? 'special' : m.big ? 'heavy' : 'swing', f.x, f.y - 1, m, f.i); return 1 }
+/* Two attacks that meet in the air between the fighters: about as strong, both bounce off; else the stronger one goes straight through. */
+function clash(p, q) {
+  const live = f => f.st === 'atk' && f.ground && !f.m.sp && f.m.d && !f.hit.length && !(f.frz > 0) && f.t + DT*2 >= f.m.s && f.t < f.m.s + f.m.a + DT && SHAPES[f.c.n]?.[f.m.id]; const S = live(p), Z = live(q); if (!S || !Z || (q.x - p.x)*p.dir < 0 || (p.x - q.x)*q.dir < 0) return;
+  const rods = (f, S) => S[clamp(Math.round((f.t - f.m.s)/DT) + 1, 0, S.length - 1)].map(r => [[f.x + f.dir*r[0], f.y - r[1]], [f.x + f.dir*r[2], f.y - r[3]], r[4]]);
+  for (const a of rods(p, S)) for (const b of rods(q, Z)) if (segs(a[0], a[1], b[0], b[1]) < a[2] + b[2] + .16) { const gap = p.m.d - q.m.d, x = (a[1][0] + b[1][0])/2, y = (a[1][1] + b[1][1])/2, n = 6 + Math.max(p.m.d, q.m.d)*.5; say('clang', x, y); for (const [f, lose] of [[p, gap < 8], [q, gap > -8]]) { f.frz = n*DT; if (lose) { free(f); set(f, 'lag', .24); f.clang = .24; f.vx = -f.dir*7 } } return }
+}
 const STEP = { jab: 2, jab2: 3, jab3: 4.5, side: 4.5, Side: 6 }; // a step into the blow
 function attacking(f) {
   const m = f.m, was = f.t; if (m.hold && !f.fired) { if (f.t >= m.s*.6 && f.t < m.s && f.in.b && f.wind < m.hold) { f.wind += DT; f.power = clamp(f.wind/m.hold, 0, 1); f.t = m.s*.6; if (f.ground) f.vx *= .8; return } }
@@ -235,13 +246,13 @@ function choose(f) { // what the buttons ask for, while nothing else is going on
   return 0;
 }
 function step(f) {
-  const s = G.stage, i = f.in, h = i.r - i.l, c = f.c; f.px = f.x; f.py = f.y; f.pct = f.pct; for (const k in f.pr) f.pr[k] = Math.max(0, f.pr[k] - DT); for (const k of ['inv', 'cold', 'combo', 'ghost', 'flip', 'nograb', 'drop', 'lastT', 'land']) f[k] = Math.max(0, (f[k] || 0) - DT); if (!f.lastT) f.last = -1; if (f.st !== 'shield') f.shield = Math.min(50, f.shield + 7*DT);
+  const s = G.stage, i = f.in, h = i.r - i.l, c = f.c; f.px = f.x; f.py = f.y; f.still = 0; if (f.frz > 0 && alive(f)) { f.still = 1; if ((f.frz -= DT) <= 1e-6) { f.frz = 0; if (f.st === 'hurt' && f.fly) aimed(f) } if (f.frz > 0) return } for (const k in f.pr) f.pr[k] = Math.max(0, f.pr[k] - DT); for (const k of ['inv', 'cold', 'combo', 'ghost', 'flip', 'nograb', 'drop', 'lastT', 'land', 'zip', 'clang']) f[k] = Math.max(0, (f[k] || 0) - DT); if (!f.lastT) f.last = -1; if (f.st !== 'shield') f.shield = Math.min(50, f.shield + 7*DT);
   if (f.st === 'out') return; if (f.st === 'dead') { if ((f.t += DT) > 1.1) { free(f); set(f, 'back'); f.x = f.px = f.spot; f.y = f.py = -13; f.vx = f.vy = 0; f.dir = f.x > 0 ? -1 : 1; f.ground = null; refresh(f) } return }
   if (f.st === 'back') { f.t += DT; f.y = -13 + Math.min(1, f.t/.7)*5; if (f.t > .8 && (h || i.d || Object.values(f.pr).some(v => v)) || f.t > 4) { free(f); f.inv = 1.6; f.vy = 0 } return }
   if (f.held) return; // somebody has hold of them
   let grav = 40*(s.low || 1)*(c.fallK || 1), top = 15.5*(c.fallK || 1), drag = 60, move = 0; const st = f.st;
   if (st === 'free') { if (!choose(f)) move = 1; if (f.st !== 'free') move = 0 } else if (st === 'fall') move = .75;
-  else if (st === 'squat') { f.t += DT; move = 1; if ((f.pr.b > 0 || f.pr.a > 0) && !i.j) { set(f, 'free'); f.in.u ? choose(f) : (f.in.u = 1, choose(f), f.in.u = 0) } else if (f.t > .01) { free(f); leave(f, -c.jump*Math.sqrt(s.low ? .9 : 1)); f.rise = 1; f.vx = clamp(f.vx, -c.air*1.15, c.air*1.15); say('jump', f.x, f.y) } }
+  else if (st === 'squat') { f.t += DT; move = 1; if ((f.pr.b > 0 || f.pr.a > 0) && !i.j) { set(f, 'free'); f.in.u ? choose(f) : (f.in.u = 1, choose(f), f.in.u = 0) } else if (f.t > .01) { free(f); leave(f, -c.jump*Math.sqrt(s.low ? .9 : 1)); f.rise = 1; f.zip = .1; f.vx = clamp(f.vx, -c.air*1.15, c.air*1.15); say('jump', f.x, f.y) } }
   else if (st === 'charge' && f.meter >= 100 && f.pr.b > 0 && f.t < .12) { free(f); ultra(f) }
   else if (st === 'lag') { f.t += DT; if (f.t > f.len) free(f) }
   else if (st === 'charge') { f.t += DT; f.power = clamp((f.t - .14)/.8, 0, 1); if (!f.ground) free(f); else if (!i.a || f.t > 1.3) { const k = f.want, hard = f.t > .14, pw = f.power; free(f); const m = c.m[hard ? k[0].toUpperCase() + k.slice(1) : k === 'side' && Math.abs(f.vx) > c.run*.72 ? 'dash' : k]; begin(f, hard ? { ...m, more: m.d*.4 } : m, hard ? pw : 0) } }
@@ -260,8 +271,8 @@ function step(f) {
   else if (st === 'ledge') { f.t += DT; f.vx = f.vy = 0; const side = f.dir; if (f.t > .14) { if (f.pr.a > 0) { f.pr.a = 0; f.up = 'hit' } else if (f.pr.u > 0 || i.u || h === side && f.t > .2) f.up = 'climb'; else if (f.pr.s > 0 || i.s) f.up = 'roll'; else if (h === -side || i.d || f.t > 4) { free(f); f.nograb = .45; return } if (f.up) { set(f, 'climb'); f.inv = Math.max(f.inv, .34); f.pr.u = f.pr.s = 0 } } return }
   else if (st === 'climb') { f.t += DT; const k = Math.min(1, f.t/.22), e = f.dir > 0 ? s.x0 : s.x1; f.y = 1.75*(1 - Math.min(1, k*1.5)); f.x = e + f.dir*(k < .5 ? -.45 : -.45 + (k - .5)*2*1.05); if (k >= 1) { f.y = 0; f.ground = s; f.vx = f.vy = 0; refresh(f); const up = f.up; f.up = 0; free(f); if (up === 'hit') begin(f, c.m.ledge); else if (up === 'roll') { set(f, 'roll', .38); f.inv = .28 } } return }
   // running and drifting
-  if (move) { if (f.ground) { if (h) { if (h !== f.was && f.vx*h < c.run*.5) { say(f.vx*h < -3 ? 'skid' : 'dash', f.x, f.y, h); f.vx = h*c.run*1.12 } f.dir = h; f.vx += clamp(h*c.run - f.vx, -90*DT, 90*DT) } else f.vx = away(f.vx, 70*DT); if (i.d && f.ground !== s && (f.hush = (f.hush || 0) + DT) > .13) { f.ground = null; f.drop = .22; f.y += .06; f.vy = 3; f.hush = 0 } else if (!i.d) f.hush = 0 } else { const cap = c.air*move; if (h && Math.abs(f.vx) > cap && Math.sign(f.vx) === h) f.vx = away(f.vx, 8*DT); else if (h) f.vx = clamp(f.vx + h*48*DT*move, -Math.max(cap, Math.abs(f.vx)), Math.max(cap, Math.abs(f.vx))); else f.vx = away(f.vx, 9*DT); if (f.pr.d > 0 && f.vy > -2) { f.pr.d = 0; f.fast = 1 } } } else if (f.ground && !['hurt', 'roll'].includes(f.st)) f.vx = away(f.vx, drag*DT);
-  if (f.rise && (f.ground || f.vy > -5 || f.st === 'hurt')) f.rise = 0; if (f.rise && !(i.u || i.j)) { f.rise = 0; f.vy *= .62 } // let go early for a small jump
+  if (move) { if (f.ground) { if (h) { if (h !== f.was && f.vx*h < c.run*.5) { say(f.vx*h < -3 ? 'skid' : 'dash', f.x, f.y, h); f.vx = h*c.run*1.12 } f.dir = h; f.vx += clamp(h*c.run - f.vx, -90*DT, 90*DT) } else f.vx = away(f.vx, 70*DT); if (i.d && f.ground !== s && (f.hush = (f.hush || 0) + DT) > .13) { f.ground = null; f.drop = .22; f.y += .06; f.vy = 3; f.hush = 0 } else if (!i.d) f.hush = 0 } else { const cap = c.air*move; if (h && Math.abs(f.vx) > cap && Math.sign(f.vx) === h) f.vx = away(f.vx, 8*DT); else if (h) f.vx = clamp(f.vx + h*48*DT*move, -Math.max(cap, Math.abs(f.vx)), Math.max(cap, Math.abs(f.vx))); else f.vx = away(f.vx, 9*DT); if (f.pr.d > 0 && f.vy > -2) { f.pr.d = 0; f.fast = 1; f.vy = Math.max(f.vy, 14); say('fast', f.x, f.y - 1) } } } else if (f.ground && !['hurt', 'roll'].includes(f.st)) f.vx = away(f.vx, drag*DT);
+  if (f.rise && (f.ground || f.vy > -5 || f.st === 'hurt')) f.rise = 0; if (f.rise && !(i.u || i.j)) { f.rise = 0; f.zip = 0; f.vy *= .52 } // let go early for a small jump
   f.runT = f.ground && h && h === f.was && move && Math.abs(f.vx) > c.run*.7 ? (f.runT || 0) + DT : 0; f.was = h; if (f.reel && (f.ground || h || f.st !== 'free')) f.reel = 0;
   const slip = G.shots.find(q => q.kind === 'soup' && q.set && q.f !== f.i && f.ground && Math.abs(q.x - f.x) < q.spill + .2 && Math.abs(q.y - f.y) < .8); if (slip) { f.burn = (f.burn || 0) + DT; if (f.burn > .3) { f.burn = 0; if (!(f.inv > 0) && f.st !== 'shield') { f.pct += slip.d; G.F[slip.f].dealt += slip.d; f.last = slip.f; f.lastT = 5; say('burn', f.x, f.y) } } f.vx *= .93 }
   if (!f.ground) { f.vy += grav*DT; const lim = f.fast ? 23 : top; if (f.vy > lim && f.st !== 'atk') f.vy = Math.max(lim, f.vy - 60*DT); if (f.st === 'atk' && f.vy > 26) f.vy = 26 }
@@ -344,12 +355,14 @@ function tick() {
   if (G.stop > 0) { G.stop -= DT; for (const f of G.F) { f.px = f.x; f.py = f.y } for (const s of G.shots) { s.px = s.x; s.py = s.y } return }
   G.t += DT; if (G.stage.lift !== undefined) { const p = G.plats[G.stage.lift]; p[2] = G.stage.plats[G.stage.lift][2] - 1.5 + Math.cos(G.t*.55)*1.5 } // the lift on the moon
   for (const f of G.F) if (f.cpu && alive(f) && !G.over) think(f); else if (G.over) for (const k of KEYS) f.in[k] = 0;
-  for (const f of G.F) step(f); itemsStep(); for (const s of G.shots) if (!s.gone) s.run ? runShot(s) : fly(s); G.shots = G.shots.filter(s => !s.gone);
+  for (let a = 0; a < G.F.length; a++) for (let b = a + 1; b < G.F.length; b++) clash(G.F[a], G.F[b]);
+  // a hard launch bursts away and then brakes, a jump leaves the floor at once: the path stays the same, only the clock along it changes
+  for (const f of G.F) { if (!(f.frz > 0)) DT = BEAT*(f.st === 'hurt' && f.tumble ? 1 + clamp((f.launch - 15)/12, 0, 1.7)*Math.max(0, 1 - f.t/f.len) : f.st === 'free' && f.zip > 0 && f.vy < 0 ? 1.45 : 1); step(f); DT = BEAT } itemsStep(); for (const s of G.shots) if (!s.gone) s.run ? runShot(s) : fly(s); G.shots = G.shots.filter(s => !s.gone);
   // two people standing in the same place push each other apart
   for (let a = 0; a < G.F.length; a++) for (let b = a + 1; b < G.F.length; b++) { const p = G.F[a], q = G.F[b]; if (![p, q].every(f => alive(f) && f.ground && !f.held && !f.ghost && !['roll', 'hold', 'back'].includes(f.st)) || p.ground !== q.ground) continue; const d = q.x - p.x, o = HW*2 - Math.abs(d); if (o > 0) { const k = (d >= 0 ? 1 : -1)*Math.min(o/2, 6*DT); p.x -= k; q.x += k } }
   if (!G.over) { const left = G.F.filter(f => f.lives > 0); if (left.length < 2) { if (left.length) { G.over = DT; G.winner = left[0].i; say('end', left[0].x, left[0].y, left[0].i) } else { const last = Math.max(...G.F.map(f => f.outAt)); for (const f of G.F) if (f.outAt === last) { f.lives = 1; set(f, 'dead') } say('again') } } } else G.over += DT; // both gone in the same moment: nobody wins on a tie, they get one more life each
 }
-return { bodyOf, DT, STAGES, FIGHTERS, HW, TALL, ev, start, tick, hold, alive, get G() { return G }, stop: () => G = null };
+return { bodyOf, DT: BEAT, STAGES, FIGHTERS, HW, TALL, ev, start, tick, hold, alive, get G() { return G }, stop: () => G = null };
 })();
 
 export { Brawl };

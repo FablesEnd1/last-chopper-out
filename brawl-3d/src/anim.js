@@ -88,7 +88,7 @@ function whirl(f) { const m = f.m; if (f.st !== 'atk' || !m) return 0; const { s
 function pose(f, t) {
   const p = base(f, t), m = f.m, st = f.st, c = f.c, w = c.arm;
   if (st === 'free' && f.ground && f.in.d && Math.abs(f.vx) < 1.5) Object.assign(p, cr, { lean: .3 }); if (st === 'squat' || st === 'lag' || f.land > .03 && f.ground && st === 'free' && Math.abs(f.vx) < 4) Object.assign(p, cr, { lean: st === 'squat' ? .3 : .25, B: .6 });
-  if (st === 'charge') { const up = f.want === 'up', d = f.want === 'down', K = LOOK[(c.m[up ? 'Up' : d ? 'Down' : 'Side'].look)] || LOOK.slash, s = Math.sin(t*60)*Math.min(1, f.t*1.4)*.8; Object.assign(p, mixP(p, K.w, 1)); if (!K.w.la) Object.assign(p, cr); p.hx += s; p.face = f.t > .14 ? 'yell' : 'head' }
+  if (st === 'lag' && f.clang > 0) Object.assign(p, stand, { A: -2.7, kA: -.5, B: .8, kB: -.6, lean: -.35, w: -.5, hx: -3 }); if (st === 'charge') { const up = f.want === 'up', d = f.want === 'down', K = LOOK[(c.m[up ? 'Up' : d ? 'Down' : 'Side'].look)] || LOOK.slash, s = Math.sin(t*60)*Math.min(1, f.t*1.4)*.8; Object.assign(p, mixP(p, K.w, 1)); if (!K.w.la) Object.assign(p, cr); p.hx += s; p.face = f.t > .14 ? 'yell' : 'head' }
   if (st === 'atk' && m) {
     const s = Math.max(.001, m.s), a = m.a, h = f.t < s ? 0 : clamp((f.t - s)/Math.min(a, m.sp && a > .3 ? .16 : a), 0, 1), e = f.t < s + a ? 0 : clamp((f.t - s - a)/m.e, 0, 1), name = m.look === 'drop' && m.sp ? 'drop2' : m.look, K = LOOK[name]; p.face = f.t > s*.5 && e < .6 ? 'yell' : 'head';
     if (K) { // one unbroken curve through every key pose: from wherever the body was, back, through the blow, on past it, and home
