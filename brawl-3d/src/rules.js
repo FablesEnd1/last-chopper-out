@@ -19,21 +19,21 @@ const edge = s => ({ x: Math.max(-s.x0, s.x1) + 10, top: -17, bot: 9 });
 /* ---------- the everyday attacks. s, a, e: wind up, dangerous, recover. d: damage. b, g: launch, and how much it grows. an: angle, 0 away, 90 up ----------
    hx, hy: middle of the dangerous box from the feet, hw, hh: half its size. */
 const BASE = {
-  jab: { s: .05, a: .07, e: .12, d: 2.5, b: 4.8, g: .06, an: 30, hx: .9, hy: 1.15, hw: .6, hh: .35, look: 'jab' },
-  jab2: { s: .05, a: .07, e: .13, d: 2.5, b: 4.8, g: .06, an: 30, hx: .95, hy: 1.15, hw: .65, hh: .35, look: 'jab2' },
+  jab: { s: .05, a: .07, e: .12, d: 2.5, b: 3.4, g: .03, an: 40, link: .12, hx: .9, hy: 1.15, hw: .6, hh: .35, look: 'jab' },
+  jab2: { s: .05, a: .07, e: .13, d: 2.5, b: 3.6, g: .03, an: 45, link: .13, hx: .95, hy: 1.15, hw: .65, hh: .35, look: 'jab2' },
   jab3: { s: .09, a: .09, e: .2, d: 5, b: 10, g: .2, an: 42, hx: 1, hy: 1.1, hw: .75, hh: .45, look: 'side' },
-  side: { s: .075, a: .09, e: .19, d: 8, b: 10, g: .23, an: 36, hx: 1, hy: 1.1, hw: .75, hh: .45, look: 'side' },
-  up: { s: .07, a: .11, e: .16, d: 7, b: 11, g: .19, an: 86, hx: .15, hy: 2.25, hw: .85, hh: .7, look: 'up' },
-  down: { s: .07, a: .08, e: .15, d: 6, b: 9.5, g: .16, an: 74, hx: .95, hy: .3, hw: .85, hh: .32, look: 'low' },
+  side: { s: .075, a: .09, e: .19, d: 8, b: 8, g: .24, an: 40, link: .04, hx: 1, hy: 1.1, hw: .75, hh: .45, look: 'side' },
+  up: { s: .07, a: .11, e: .16, d: 7, b: 8.4, g: .12, an: 86, link: .1, hx: .15, hy: 2.25, hw: .85, hh: .7, look: 'up' },
+  down: { s: .07, a: .08, e: .15, d: 6, b: 7.4, g: .11, an: 78, link: .1, hx: .95, hy: .3, hw: .85, hh: .32, look: 'low' },
   Side: { s: .13, a: .1, e: .28, d: 15, b: 11, g: .275, an: 38, hx: 1.2, hy: 1.1, hw: .95, hh: .55, look: 'side', big: 1 },
   Up: { s: .12, a: .14, e: .27, d: 14, b: 11, g: .27, an: 88, hx: .1, hy: 2.45, hw: 1, hh: .9, look: 'up', big: 1 },
   Down: { s: .11, a: .16, e: .26, d: 12, b: 11, g: .25, an: 28, hx: 0, hy: .4, hw: 1.6, hh: .42, look: 'sweep', big: 1, both: 1 },
-  nair: { s: .05, a: .24, e: .1, d: 6, b: 8.5, g: .17, an: 45, hx: 0, hy: 1, hw: .95, hh: .9, look: 'spin', both: 1 },
+  nair: { s: .05, a: .24, e: .1, d: 6, b: 6.6, g: .12, an: 62, link: .15, hx: 0, hy: 1, hw: .95, hh: .9, look: 'spin', both: 1 },
   fair: { s: .09, a: .1, e: .18, d: 10, b: 9.5, g: .235, an: 40, hx: 1, hy: 1.1, hw: .8, hh: .7, look: 'over' },
   bair: { s: .08, a: .09, e: .18, d: 11, b: 10, g: .25, an: 40, hx: -1, hy: 1, hw: .8, hh: .45, look: 'back', back: 1 },
-  uair: { s: .07, a: .11, e: .17, d: 8, b: 9.5, g: .215, an: 84, hx: 0, hy: 2.3, hw: .8, hh: .65, look: 'up' },
+  uair: { s: .07, a: .11, e: .17, d: 8, b: 8, g: .19, an: 82, link: .14, hx: 0, hy: 2.3, hw: .8, hh: .65, look: 'up' },
   dair: { s: .14, a: .12, e: .24, d: 11, b: 7, g: .2, an: -80, hx: .05, hy: -.05, hw: .6, hh: .6, look: 'stomp' },
-  dash: { s: .08, a: .17, e: .24, d: 9, b: 10, g: .19, an: 60, hx: .85, hy: .95, hw: .75, hh: .65, look: 'lunge', tick: (f, t, m) => { if (t < m.s + m.a) f.vx = f.dir*Math.max(9, f.c.run*1.25) } },
+  dash: { s: .08, a: .17, e: .24, d: 9, b: 8, g: .14, an: 74, link: .08, hx: .85, hy: .95, hw: .75, hh: .65, look: 'lunge', tick: (f, t, m) => { if (t < m.s + m.a) f.vx = f.dir*Math.max(9, f.c.run*1.25) } },
   ledge: { s: .1, a: .1, e: .2, d: 7, b: 9, g: .16, an: 42, hx: 1, hy: .8, hw: .95, hh: .7, look: 'side' }
 };
 const LAND = { nair: .05, fair: .09, bair: .08, uair: .07, dair: .15 };
@@ -59,7 +59,7 @@ const FIGHTERS = [
     side: M('Flash cut', { s: .14, a: .16, e: .3, d: 9, b: 8, g: .22, an: 48, hx: 0, hw: 1.1, hh: .7, look: 'dash', tick: (f, t, m) => { if (t < m.s) { f.vx *= .7; f.vy = Math.min(f.vy, 1) } else if (t < m.s + m.a) { f.vx = f.dir*32; f.vy = 0; f.ghost = .05 } else if (t < m.s + m.a + .06) f.vx = f.dir*7 } }),
     up: M('Smoke jump', { s: .2, a: .1, e: .12, d: 6, b: 8, g: .15, an: 80, hx: 0, hy: 1, hw: .75, hh: .8, look: 'vanish', box: 1, lift: 1, fall: 1, on: f => { say('smoke', f.x, f.y - 1) }, tick: (f, t, m) => { if (t < m.s) { f.vx = f.vy = 0; f.inv = Math.max(f.inv, .05); f.gone = 1 } else f.gone = 0 }, fire: f => { const h = f.in.r - f.in.l, k = h ? .72 : 0; leap(f, h*k*7.4, -(h ? .72 : 1)*7.4); f.vy = -6; f.vx = h*5; say('smoke', f.x, f.y - 1) } }),
     down: M('Shadow counter', { s: .05, a: .5, e: .26, look: 'guard', hw: 0, counter: 1.35 }) } },
-  { n: 'Bjorn', tag: 'Slow and huge hits', art: 12, arm: 'axe', w: 101, run: 7, air: 6, jump: 15.6, kit: { r: .36, p: 1.09, q: 1.24 }, sp: {
+  { n: 'Bjorn', tag: 'Slow and huge hits', art: 12, arm: 'axe', w: 97, run: 7, air: 6, jump: 15.6, kit: { r: .36, p: 1.09, q: 1.24 }, sp: {
     n: M('Axe throw', { s: .16, a: .05, e: .22, look: 'throw', can: f => !mine(f, 'axe').length, fire: f => shot(f, { kind: 'axe', vx: f.dir*15, life: 2.4, back: .5, d: 8, b: 8, gr: .17, r: .5, thru: 1 }) }),
     side: M('Shoulder charge', { s: .2, a: .36, e: .46, d: 12, b: 9, g: .24, an: 40, hx: .6, hy: .95, hw: .6, hh: .8, look: 'ram', armor: 1, stop: 1, tick: (f, t, m) => { f.vx = t < m.s ? f.vx*.7 : t < m.s + m.a ? f.dir*13 : f.vx*.86; if (t > m.s && t < m.s + m.a) f.vy = Math.min(f.vy, 1.5) } }),
     up: M('Axe whirl', { s: .08, a: .5, e: .1, d: 3, b: 5, g: .05, an: 82, hx: 0, hy: 1.1, hw: 1.35, hh: .8, every: .13, last: { d: 5, b: 9, g: .2, an: 60 }, look: 'whirl', lift: 1, fall: 1, both: 1, fire: f => leave(f, -20.5), tick: (f, t, m) => { if (t > m.s) steer(f, 7.5) } }),
@@ -89,7 +89,7 @@ const FIGHTERS = [
     side: M('Jet dash', { s: .12, a: .36, e: .26, d: 9, b: 8, g: .22, an: 44, hx: .7, hy: 1, hw: .7, hh: .7, look: 'ram', stop: 1, tick: (f, t, m) => { if (t > m.s && t < m.s + m.a) { f.vx = f.dir*17; f.vy = (f.in.d - f.in.u)*6; say('flame', f.x - f.dir*.5, f.y - 1) } else if (t > m.s) f.vx *= .9 } }),
     up: M('Rocket pack', { s: .24, a: .36, e: .1, d: 9, b: 8, g: .2, an: 72, hx: 0, hy: 1.2, hw: .8, hh: 1, look: 'fly', lift: 1, fall: 1, both: 1, tick: (f, t, m) => { if (t < m.s) { f.vx *= .8; f.vy = Math.min(f.vy, 0)*.8 } else if (t < m.s + m.a) { say('flame', f.x, f.y); if (f.aim) { f.vx = f.aim[0]*23; f.vy = f.aim[1]*23 } } }, fire: f => { const h = f.in.r - f.in.l; f.aim = h ? [h*.64, -.77] : [0, -1]; if (h) f.dir = h; f.ground = null }, off: f => { f.aim = null; f.vx *= .4; f.vy *= .4 } }),
     down: M('Gravity well', { s: .16, a: .05, e: .26, look: 'cast', can: f => !mine(f, 'well').length, fire: f => shot(f, { kind: 'well', x: f.x + f.dir*2.2, y: f.y - 1.2, life: 1.9, d: 6, b: 9, gr: .14, an: 70, r: .2, still: 1, pull: 4.2, bang: 1.6, safe: 1, kind2: 1 }) }) } },
-  { n: 'Duke', tag: 'Fists only, hits hardest up close', look: { n: 'Duke', build: 'wide', brow: 1, ear: 1, skin: '#a9714a', top: '#a9714a', leg: '#a9714a', shoe: '#f2f2f2', hat: 'boxer', hc: '#c8322e', hair: '#241a1a', shorts: '#2f6fd8', bare: 1, belt: '#f2c230' }, arm: 'glove', w: 113, run: 9.6, air: 7.2, jump: 15.6, kit: { r: -.05, p: 1.23, q: .82 }, sp: {
+  { n: 'Duke', tag: 'Fists only, hits hardest up close', look: { n: 'Duke', build: 'wide', brow: 1, ear: 1, skin: '#a9714a', top: '#a9714a', leg: '#a9714a', shoe: '#f2f2f2', hat: 'boxer', hc: '#c8322e', hair: '#241a1a', shorts: '#2f6fd8', bare: 1, belt: '#f2c230' }, arm: 'glove', w: 113, run: 9.6, air: 7.2, jump: 15.6, kit: { r: -.05, p: 1.17, q: .82 }, sp: {
     n: M('Knockout punch', { s: .12, a: .1, e: .34, hold: 1.1, d: 10, more: 16, b: 9.4, g: .25, an: 34, hx: 1.1, hy: 1.1, hw: .85, hh: .5, look: 'side', big: 1, fire: f => { f.vx = f.dir*(4 + f.power*9) } }),
     side: M('Dash straight', { s: .15, a: .2, e: .4, d: 11.5, b: 8, g: .22, an: 34, hx: .8, hy: 1.1, hw: .8, hh: .5, look: 'ram', armor: 1, stop: 1, tick: (f, t, m) => { if (t > m.s && t < m.s + m.a) { f.vx = f.dir*19; f.vy = Math.min(f.vy, 1) } else if (t > m.s) f.vx *= .84 } }),
     up: M('Rising uppercut', { s: .06, a: .28, e: .16, d: 11, b: 9, g: .22, an: 82, hx: .4, hy: 1.7, hw: .75, hh: 1, look: 'up', lift: 1, fall: 1, fire: f => leave(f, -23.5), tick: (f, t, m) => { if (t > m.s) steer(f, 7) } }),
@@ -187,7 +187,7 @@ function strike(a, v, m, dir, far = 0, src = null) { // a: who did it, v: who ta
   const linked = v.st === 'hurt' || v.st === 'ice' || v.st === 'dizzy' || v.held; if (a !== v) { if (linked && v.chainBy === a.i) { v.chain++; v.chainD += d } else { v.chain = 1; v.chainD = d; v.chainBy = a.i } if (v.chain > 1) say('combo', v.x, v.y - 2, a.i, v.chain, v.chainD); if (m.id !== 'ult') gain(a, d*.95); gain(v, d*.55) }
   a.stale.unshift(m.id); a.stale.length = Math.min(a.stale.length, 5); if (a !== v) { a.dealt += d; v.last = a.i; v.lastT = 5 } v.pct = Math.min(999, v.pct + d); if (m.freeze && !(v.cold > 0)) { say('ice', v.x, v.y - 1); if (v.m?.off) v.m.off(v); free(v); set(v, 'ice'); v.ice = .75 + Math.min(.75, v.pct*.006); v.cold = v.ice + 3.5; v.vx = dir*2; return 1 }
   const p = v.pct, V = m.fix ? m.b : (m.b + m.g*(p/10 + p*d/20))*200/(v.c.w + 100)*PUSH; if ((v.armor || v.m?.armor && v.st === 'atk' && v.t < v.m.s + v.m.a) && V < 9) { stick(a, v, d, far); say('hit', v.x, v.y - 1, d, V, 0); return 1 }
-  let an = m.an*Math.PI/180; if (v.ground && an < 0) an = Math.PI*.45; if (v.m?.off) v.m.off(v); free(v); v.fly = { V, an, dir }; aimed(v); if (V > 5 || v.vy > 0) v.ground = null; if (v.held) v.held = 0; v.dir = m.an > 90 ? dir : -dir; set(v, 'hurt', (.1 + Math.min(1.05, V*.021))*(v.chain > 3 && !m.multi && m.id !== 'ult' ? Math.max(.45, 1.3 - v.chain*.1) : 1)); v.launch = V; a.best = Math.max(a.best || 0, a === v ? 0 : V); if (a !== v) a.bestChain = Math.max(a.bestChain || 0, v.chain); v.tumble = V > 17; v.fast = 0; v.tie = null; v.lifted = Math.min(v.lifted, 0); if (V > 16 && v.item) dropItem(v);
+  let an = m.an*Math.PI/180; if (v.ground && an < 0) an = Math.PI*.45; if (v.m?.off) v.m.off(v); free(v); v.fly = { V, an, dir }; aimed(v); if (V > 5 || v.vy > 0) v.ground = null; if (v.held) v.held = 0; v.dir = m.an > 90 ? dir : -dir; set(v, 'hurt', (.1 + (m.link || 0) + Math.min(1.05, V*.021))*(v.chain > 3 && !m.multi && m.id !== 'ult' ? Math.max(.45, 1.3 - v.chain*.1) : 1)); v.launch = V; a.best = Math.max(a.best || 0, a === v ? 0 : V); if (a !== v) a.bestChain = Math.max(a.bestChain || 0, v.chain); v.tumble = V > 17; v.fast = 0; v.tie = null; v.lifted = Math.min(v.lifted, 0); if (V > 16 && v.item) dropItem(v);
   const kill = V > 22 && doomed(v); stick(a, v, d, far, m.multi ? 3 : kill ? 18 : 0); if (kill) { say('crit', v.x, v.y - 1, a.i, v.i, v.lives < 2 && G.F.filter(q => q.lives > 0).length < 3) }
   say('hit', v.x, v.y - 1, d, V, dir, m.big ? 1 : 0, m.fx || (far && src?.fx) || (far ? 'hit' : a.c.fx), kill); return 1;
 }
@@ -210,7 +210,7 @@ function overlap(f, m, v) {
   const S = SHAPES[f.c.n]?.[m.id]; if (!S || m.box) { const x = f.x + f.dir*m.hx, y = f.y - m.hy; return Math.abs(v.x - x) < m.hw + BODY(v) && Math.abs(v.y - TALL/2 - y) < m.hh + TALL/2 }
   const u = (f.t - m.s)/DT + 1, w = BODY(v), n = S.length - 1; for (let k = 0; k <= 4; k++) { const q = clamp(u - 1 + k/4, 0, n), i = Math.min(n - 1, Math.floor(q)), z = q - i, P = S[i], Q = S[i + 1], fx = f.px + (f.x - f.px)*k/4, fy = f.py + (f.y - f.py)*k/4, body = bodyOf(v); for (let j = 0; j < P.length; j++) { const p = P[j], o = Q[j], g = c => p[c] + (o[c] - p[c])*z; const A = [fx + f.dir*g(0), fy - g(1)], B = [fx + f.dir*g(2), fy - g(3)]; for (const [a, b] of body) if (segs(A, B, a, b) < g(4) + w) return true } } return false;
 }
-function begin(f, m, power = 0) { if (m.can && !m.can(f) || m.lift && f.lifted) return 0; f.m = m; f.hit = []; f.fired = 0; f.power = power; f.n = 0; f.wind = 0; set(f, 'atk'); if (m.lift) f.lifted = 1; if (m.back) f.turn = 0; m.on?.(f); say(m.sp ? 'special' : m.big ? 'heavy' : 'swing', f.x, f.y - 1, m, f.i); return 1 }
+function begin(f, m, power = 0) { if (m.can && !m.can(f) || m.lift && f.lifted) return 0; f.m = m; f.hit = []; f.landed = 0; f.fired = 0; f.power = power; f.n = 0; f.wind = 0; set(f, 'atk'); if (m.lift) f.lifted = 1; if (m.back) f.turn = 0; m.on?.(f); say(m.sp ? 'special' : m.big ? 'heavy' : 'swing', f.x, f.y - 1, m, f.i); return 1 }
 /* Two attacks that meet in the air between the fighters: about as strong, both bounce off; else the stronger one goes straight through. */
 function clash(p, q) {
   const live = f => f.st === 'atk' && f.ground && !f.m.sp && f.m.d && !f.hit.length && !(f.frz > 0) && f.t + DT*2 >= f.m.s && f.t < f.m.s + f.m.a + DT && SHAPES[f.c.n]?.[f.m.id]; const S = live(p), Z = live(q); if (!S || !Z || (q.x - p.x)*p.dir < 0 || (p.x - q.x)*q.dir < 0) return;
@@ -224,7 +224,7 @@ function attacking(f) {
   if (f.stun > 0) { f.stun -= DT; return } f.t += DT; m.tick?.(f, f.t, m); if (f.st !== 'atk' || f.m !== m) return; if (was < m.s && f.t >= m.s && !f.fired) { f.fired = 1; m.fire?.(f); if (STEP[m.id] && f.ground) f.vx = f.dir*Math.max(f.vx*f.dir, STEP[m.id]) }
   if (f.t >= m.s && f.t < m.s + m.a && m.hw && m.d) {
     if (m.every && Math.floor((f.t - m.s)/m.every) > f.n) { f.n++; f.hit = [] } const last = m.last && f.t > m.s + m.a - m.every, now = last ? { ...m, ...m.last } : m.every ? { ...m, multi: 1 } : m;
-    for (const v of G.F) if (v !== f && alive(v) && !f.hit.includes(v.i) && overlap(f, m, v)) { f.hit.push(v.i); let dir = m.back ? -f.dir : f.dir; if (m.both && Math.abs(v.x - f.x) > .15) dir = Math.sign(v.x - f.x); const got = strike(f, v, now, dir); if (got) { if (m.stop) { f.t = Math.max(f.t, m.s + m.a); f.vx = -f.dir*3; f.vy = -4 } else if (m.look === 'rope' && got === 1) v.vx = -f.dir*Math.min(17, Math.abs(v.x - f.x)*3.4); if (m.id === 'dair' && got === 1 && !m.every) { f.vy = m.look === 'dive' ? -13 : -9; if (m.look === 'dive') { free(f); f.jumps = 1 } return } if (m.seize && got === 1) return seize(f, v, m) } }
+    for (const v of G.F) if (v !== f && alive(v) && !f.hit.includes(v.i) && overlap(f, m, v)) { f.hit.push(v.i); let dir = m.back ? -f.dir : f.dir; if (m.both && Math.abs(v.x - f.x) > .15) dir = Math.sign(v.x - f.x); const got = strike(f, v, now, dir); if (got === 1 && v.st === 'hurt') f.landed = f.t; if (got) { if (m.stop) { f.t = Math.max(f.t, m.s + m.a); f.vx = -f.dir*3; f.vy = -4 } else if (m.look === 'rope' && got === 1) v.vx = -f.dir*Math.min(17, Math.abs(v.x - f.x)*3.4); if (m.id === 'dair' && got === 1 && !m.every) { f.vy = m.look === 'dive' ? -13 : -9; if (m.look === 'dive') { free(f); f.jumps = 1 } return } if (m.seize && got === 1) return seize(f, v, m) } }
     for (const s of G.shots) if (!s.gone && s.f !== f.i && Math.abs(s.x - f.x - f.dir*m.hx) < m.hw + s.r && Math.abs(s.y - f.y + m.hy) < m.hh + s.r) { if (s.run) continue; if (m.reflect && !s.still) turnBack(s, f); else if (s.touch) blow(s) }
   }
   if (f.t >= m.s + m.a + m.e) { m.off?.(f); const fall = m.fall && !f.ground; free(f); if (fall) set(f, 'fall') }
@@ -245,6 +245,12 @@ function choose(f) { // what the buttons ask for, while nothing else is going on
   if (p.u > 0) { if (on) { p.u = 0; set(f, 'squat'); return 1 } if (f.jumps > 0) { p.u = 0; f.jumps--; f.vy = -f.c.jump*.94; f.fast = 0; f.flip = .4; if (h) { f.vx = h*Math.max(Math.abs(f.vx)*.6, f.c.air*.85); f.dir = h } say('jump2', f.x, f.y) } }
   return 0;
 }
+/* A blow that landed can be cut short by a jump, a special or a different attack: that is what a combo is made of. Never by the same blow again, and never after the big ones. */
+function linkOn(f, h) {
+  const m = f.m, p = f.pr, i = f.in; if (!f.landed || m.sp || m.big || m.every || m.id === 'ult' || f.t < f.landed + .03) return 0;
+  if (p.u > 0 && (f.ground || f.jumps > 0) || p.b > 0) { free(f); return 1 } if (!(p.a > 0)) return 0;
+  const k = f.ground ? i.u ? 'up' : i.d ? 'down' : h ? 'side' : 'jab' : i.u ? 'uair' : i.d ? 'dair' : h ? h === f.dir ? 'fair' : 'bair' : 'nair', jab = k === 'jab' && m.id.startsWith('jab'); if (k === m.id || k === 'side' && m.id === 'dash' || jab && (m.id === 'jab3' || f.t < f.landed + .06)) return 0; free(f); return 1;
+}
 function step(f) {
   const s = G.stage, i = f.in, h = i.r - i.l, c = f.c; f.px = f.x; f.py = f.y; f.still = 0; if (f.frz > 0 && alive(f)) { f.still = 1; if ((f.frz -= DT) <= 1e-6) { f.frz = 0; if (f.st === 'hurt' && f.fly) aimed(f) } if (f.frz > 0) return } for (const k in f.pr) f.pr[k] = Math.max(0, f.pr[k] - DT); for (const k of ['inv', 'cold', 'combo', 'ghost', 'flip', 'nograb', 'drop', 'lastT', 'land', 'zip', 'clang']) f[k] = Math.max(0, (f[k] || 0) - DT); if (!f.lastT) f.last = -1; if (f.st !== 'shield') f.shield = Math.min(50, f.shield + 7*DT);
   if (f.st === 'out') return; if (f.st === 'dead') { if ((f.t += DT) > 1.1) { free(f); set(f, 'back'); f.x = f.px = f.spot; f.y = f.py = -13; f.vx = f.vy = 0; f.dir = f.x > 0 ? -1 : 1; f.ground = null; refresh(f) } return }
@@ -259,6 +265,7 @@ function step(f) {
   else if (st === 'atk' && f.t < .09 && f.meter >= 100 && f.m.id !== 'ult' && !(f.m.sp && f.fired) && !f.hit.length && (f.pr.a > 0 && i.b || f.pr.b > 0 && i.a)) { free(f); ultra(f) }
   else if (st === 'atk' && !f.cpu && f.t < .06 && !f.hit.length && ['jab', 'nair', 'spn'].includes(f.m.id) && f.wind < .06 && (h || i.u || i.d) && !(f.m.sp && f.fired)) { const k = f.m.sp ? 'b' : 'a'; free(f); f.combo = 0; f.pr[k] = .1; if (i.u) f.pr.u = 0; choose(f) } // the direction came a blink after the button: it still counts
   else if (st === 'atk' && f.grip2 && i.a && f.ground && ['side', 'up', 'down', 'dash'].includes(f.m.id) && f.t >= Math.max(.17, f.m.s + f.m.a)) { free(f); f.grip2 = 0; set(f, 'charge'); f.t = .15; if (h && f.want === 'side') f.dir = h; f.vx = f.want === 'side' ? f.dir*6 : f.vx*.5 }
+  else if (st === 'atk' && linkOn(f, h)) choose(f);
   else if (st === 'atk') { if (!i.a) f.grip2 = 0; attacking(f); if (f.st === 'atk' && !f.ground && !f.m.sp) move = .8; drag = f.m?.sp ? 18 : 30; const m = f.m, q = m && !m.sp && f.ground && (f.t - m.s - m.a)/m.e; if (q > .62 && (h || i.u || f.pr.a > 0 && f.hit.length)) free(f) }
   else if (st === 'shield') { f.t += DT; f.shield -= 9*DT; f.lag = Math.max(0, (f.lag || 0) - DT); if (!f.ground) free(f); else if (f.shield <= 0) { set(f, 'dizzy', 2.2); f.vy = -9; f.ground = null; say('crack', f.x, f.y - 1) } else if (!f.lag) { if (f.pr.a > 0) { f.pr.a = 0; set(f, 'reach') } else if (f.pr.u > 0) { f.pr.u = 0; set(f, 'squat') } else if (h && f.fresh !== h) { set(f, 'roll', .38); f.dir = h; f.inv = .28; f.fresh = h; say('dodge', f.x, f.y - 1) } else if (f.pr.d > 0) { f.pr.d = 0; set(f, 'slip', .4); f.inv = .3; say('dodge', f.x, f.y - 1) } else if (!i.s) free(f) } if (!h) f.fresh = 0 }
   else if (st === 'roll') { f.t += DT; f.vx = f.dir*(f.t < .28 ? 14 : 3); if (f.t > f.len) { f.vx = 0; f.dir *= -1; free(f) } }
@@ -289,7 +296,7 @@ function step(f) {
 }
 function touchDown(f) {
   const v = f.vy; f.vy = 0; refresh(f); f.hung = 0; f.land = .1; if (v > 6) say('land', f.x, f.y);
-  if (f.st === 'slip') { f.len = f.t + .12; f.vx *= 1.05 } if (f.st === 'atk' && f.m.id !== 'ult') { if (!f.m.sp) { const l = f.t > f.m.s ? f.m.l || 0 : .03; free(f); if (l) set(f, 'lag', l) } else if (f.m.lift && f.t > f.m.s + .05) { f.m.off?.(f); free(f) } } else if (f.st === 'fall') free(f); else if (f.st === 'hurt' && f.tumble && f.t > .12) { if (f.tech > 0) { free(f); f.inv = .3; say('dodge', f.x, f.y - 1) } else if (v > 14) { f.vy = -v*.5; f.ground = null; f.vx *= .7; say('bonk', f.x, f.y) } else { free(f); set(f, 'down', .9) } } else if (f.reel) { f.reel = 0; free(f); set(f, 'down', .6) }
+  if (f.st === 'slip') { f.len = f.t + .12; f.vx *= 1.05 } if (f.st === 'atk' && f.m.id !== 'ult') { if (!f.m.sp) { const l = f.landed ? (f.m.l || 0)*.4 : f.t > f.m.s ? f.m.l || 0 : .03; free(f); if (l) set(f, 'lag', l) } else if (f.m.lift && f.t > f.m.s + .05) { f.m.off?.(f); free(f) } } else if (f.st === 'fall') free(f); else if (f.st === 'hurt' && f.tumble && f.t > .12) { if (f.tech > 0) { free(f); f.inv = .3; say('dodge', f.x, f.y - 1) } else if (v > 14) { f.vy = -v*.5; f.ground = null; f.vx *= .7; say('bonk', f.x, f.y) } else { free(f); set(f, 'down', .9) } } else if (f.reel) { f.reel = 0; free(f); set(f, 'down', .6) }
 }
 function out(f) {
   const z = G.edge, x = clamp(f.x, -z.x + 1, z.x - 1), y = clamp(f.y, z.top + 1, z.bot - 1); f.lives--; f.fell++; if (f.last >= 0 && f.last !== f.i) G.F[f.last].kos++; if (f.m?.off) f.m.off(f); for (const v of G.F) if (v.st === 'hold' && v.grip === f.i) free(v); free(f); f.pct = 0; f.held = 0; f.vx = f.vy = 0; f.stale = []; f.shield = 50; f.ice = f.cold = 0; f.reel = f.fast = 0; f.last = -1; f.outAt = G.t; f.item = null; set(f, f.lives > 0 ? 'dead' : 'out'); say('ko', x, y, f.i, f.lives); G.stop = Math.max(G.stop, .06);
