@@ -21,8 +21,8 @@ export function poll() {
     if (hit('start')) { q.was = now; q.on = {}; api.menu(s, 'start'); continue }
     if (!f) { q.on = {}; if (hit('back')) { swap(s) } else for (const k of ['l', 'r', 'u', 'd', 'a', 'b', 'x', 'y']) if (hit(k)) { api.menu(s, k); break } q.was = now; q.held = 1; continue }
     if (q.held && (now.a || now.b || now.x || now.y)) { q.was = now; continue } q.held = 0; /* the button that started the match is not an attack */
-    // the right stick is a direction and an attack in one: a flick is the quick one, holding it charges the big one
-    const cx = ax(2), cy = ax(3), c = Math.hypot(cx, cy) > .55, side = Math.abs(cx) > Math.abs(cy); let want = { l, r, u, d, a: now.a, b: now.b, j: now.x || now.y, s: now.s };
+    // the right stick is a direction and a strong attack in one: a flick lets it go at once, holding it charges
+    const T = performance.now(), out = Math.hypot(ax(2), ax(3)) > .55; if (out) { if (!q.c) q.cT = T; q.c = [ax(2), ax(3)] } else if (T - (q.cT || 0) > 170) q.c = null; const [cx, cy] = q.c || [0, 0], c = !!q.c, side = Math.abs(cx) > Math.abs(cy); let want = { l, r, u, d, a: now.a, b: now.b, j: now.x || now.y, s: now.s };
     if (now.g) { want.s = 1; want.a = 1 } if (c) want = { ...want, l: side && cx < 0 ? 1 : 0, r: side && cx > 0 ? 1 : 0, u: !side && cy < 0 ? 1 : 0, d: !side && cy > 0 ? 1 : 0, a: 1 };
     for (const k of ['l', 'r', 'u', 'd', 's', 'j', 'b', 'a']) { const v = want[k] ? 1 : 0; if (v === (q.on[k] || 0)) continue; q.on[k] = v; if (k === 'u') f.in.u = v; else api.hold(f, k, v) } q.was = now }
 }
