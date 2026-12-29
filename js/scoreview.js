@@ -55,7 +55,7 @@ const RANK = { robbed: 6, spilt: 3, rob: 5, fall: 5, ko: 6, beat: 7, away: 4, st
 function moment(v, r, what, by) { const w = v + (RANK[what] || 0); if (best && w < best.w + .5 && what !== 'end') return; want = { w, r, what, by, c: run2().cast[r.i], b: by >= 0 ? run2().cast[by] : -1, leg: run2().leg, map: S.map.name, wait: 5 } }
 const run2 = () => Heist.run;
 function snap(z, ox, oy, vx, vy, i) { // called while the player's own view is being drawn
-  if (!want || want.wait-- > 0 || S.humans > 1 && want.r.i < 2 && want.r.i !== i) return; const q = want; want = null; const h = Math.round(144*Math.max(1, z*.9)), w = Math.round(h*16/9), X = vx + q.r.x*T*z - ox - w/2, Y = vy + (q.r.y - 1.4)*T*z - oy - h*.55, x = shotOf.getContext('2d'); x.imageSmoothingEnabled = true; x.fillStyle = '#d8c8a0'; x.fillRect(0, 0, 256, 144); const cx = Math.max(0, Math.min(W - w, X)), cy = Math.max(24*z, Math.min(H - h, Y)); x.drawImage(c, cx, cy, w, h, 0, 0, 256, 144); best = q; delete q.r;
+  if (!want || want.wait-- > 0 || S.humans > 1 && split && want.r.i < 2 && want.r.i !== i) return; const q = want; want = null; const h = Math.round(144*Math.max(1, z*.9)), w = Math.round(h*16/9), X = vx + q.r.x*T*z - ox - w/2, Y = vy + (q.r.y - 1.4)*T*z - oy - h*.55, x = shotOf.getContext('2d'); x.imageSmoothingEnabled = true; x.fillStyle = '#d8c8a0'; x.fillRect(0, 0, 256, 144); const cx = Math.max(0, Math.min(W - w, X)), cy = Math.max(24*z, Math.min(H - h, Y)); x.drawImage(c, cx, cy, w, h, 0, 0, 256, 144); best = q; delete q.r;
 }
 const picture = () => shotOf.toDataURL('image/png');
 

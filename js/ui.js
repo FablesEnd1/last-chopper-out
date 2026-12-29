@@ -163,10 +163,10 @@ function waysOn() {
     b.className = 'card'; b.id = 'way' + n; b.append(show1(v, s), line(m.name, 'white', 4, 2), line('Ride: ' + RIDES[m.ride].replace('!', ''), 'white', 2.6), line(Heist.TROUBLE[w.trouble][0], w.trouble === 'quiet' ? 'green' : 'orange', 2.6), line(`${Heist.cash(w.pay)} lying about`, 'yellow', 2.6)); b.setAttribute('aria-label', `${m.name}, ${RIDES[m.ride]} ${Heist.TROUBLE[w.trouble][0]}. ${Heist.cash(w.pay)} on the way`); b.onclick = calmDown(() => { R.way = { map: w.map, trouble: w.trouble }; blip('get', .7); leg() }); return b })); show('ways', 'way0'); if (S.demo) self(() => { const b = $('way' + (Math.random()*2 | 0)); b.focus(); self(() => b.click(), 1100) }, 1500);
 }
 function page() { // the front page: what you really did
-  const R = Heist.run, v = Loot.paper(R), wide = innerWidth > innerHeight, was = Save.d.big || {}, s = Math.max(1, Math.floor(Math.min(innerWidth*.96/v.width, innerHeight*(wide ? .82 : .6)/v.height)*2)/2), demo = S.demo; S.mode = 0; S.demo = false; quiet = performance.now() + 900; if (!demo) Save.put({ run: null, big: { best: Math.max(was.best || 0, R.ending && !['left', 'roof', 'fallen'].includes(R.ending) ? R.bag : 0), runs: (was.runs || 0) + 1 } }); offBig();
+  const R = Heist.run, v = Loot.paper(R), wide = innerWidth > innerHeight, was = Save.d.big || {}, s = Math.max(1, Math.floor(Math.min(innerWidth*.96/v.width, innerHeight*(wide ? .82 : .6)/v.height)*2)/2), demo = S.demo; S.mode = 0; S.demo = false; quiet = performance.now() + 1600; mash = 1; if (!demo) Save.put({ run: null, big: { best: Math.max(was.best || 0, R.ending && !['left', 'roof', 'fallen'].includes(R.ending) ? R.bag : 0), runs: (was.runs || 0) + 1 } }); offBig();
   $('paper').replaceChildren(show1(v, s)); $('paper').setAttribute('aria-label', Loot.headline(R)[0].slice(1).join('. ')); blip('match', .7); show('page'); music(); if (demo) { heist = true; clearTimeout(page.t); page.t = setTimeout(() => { if (screen === 'page') home() }, 9000) }
 }
-const again = f => () => { if (quiet > performance.now()) return; blip('get', .7); f() };
+let mash = 0; const again = f => () => { if (quiet > performance.now()) { if (mash) quiet = Math.max(quiet, performance.now() + 800); return } mash = 0; blip('get', .7); f() }; // still mashing from the ladder? Then the page stays until you have looked at it
 $('pagain').onclick = again(() => newRun(players)); $('pmenu').onclick = again(home);
 
 /* ---------- the results ---------- */
