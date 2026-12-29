@@ -35,6 +35,7 @@ const Input = (() => {
       if (joined) { q.was = now; q.wait = 1; continue } if (q.wait) { if (now.a || now.b || now.start) { q.was = now; continue } q.wait = 0 }
       if (Replay.on) { if (Object.keys(now).some(k => !['l', 'r', 'u', 'd'].includes(k) && hit(k))) Replay.stop(); q.was = now; q.held = 1; continue }
       const ring = Ring.on, live = !screen && !paused && (ring ? !Ring.G.over && !Ring.G.F[i].cpu : S.mode);
+      if (S.demo && !screen && Object.keys(now).some(k => hit(k))) { q.was = now; home(); continue }
       if (live && hit('start')) { free(q, i); q.was = now; pause(); continue }
       if (!live) { if (Object.values(q.on).some(Boolean)) free(q, i); if (screen) { if (hit('back') && !solo()) { const o = 1 - s, t = seats[o]; seats[o] = p.index; seats[s] = t; hand[o] = 'pad'; if (t === null) hand[s] = 'keys'; say(`Controller: player ${o + 1}. Back swaps`); tell() } else for (const k of ['l', 'r', 'u', 'd', 'a', 'b', 'x', 'y', 'start']) if (hit(k) || now[k] && q.rep?.[0] === k && T > q.rep[1]) { q.rep = 'lrud'.includes(k) ? [k, T + (hit(k) ? 380 : 110)] : null; menuPad(i, k); break } } q.was = now; q.held = 1; continue }
       if (q.held) { if (now.a || now.b || now.x || now.y || now.t) { q.was = now; if (!ring) continue; else continue } q.held = 0 } // the button that started the match is not an attack
