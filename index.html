@@ -2,8 +2,9 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Last chopper out: getaway edition</title>
 <meta name="claude:search" content="A pixel art getaway race for one or two players on one keyboard, in split screen with computer racers. Pick a map and two crooks, then hold to lean and let go to leap across fourteen hand-made maps, from city street, train and harbour to jungle temple, castle, moon base and haunted manor. Guns, freeze and swap rays, boxing glove, grapple hook, jetpack. Everyone who gets aboard before the ride is gone scores. A duel mode: ten arenas, knock the other player off. A homage to Getaway Shootout with original art and maps.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap">
 <style>
+@font-face{font-family:Silkscreen;font-weight:400;src:url(lib/silkscreen-400.woff2) format("woff2")}
+@font-face{font-family:Silkscreen;font-weight:700;src:url(lib/silkscreen-700.woff2) format("woff2")}
 :root{color-scheme:dark}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html,body{height:100%}body{margin:0;overflow:hidden;background:#1fb4ee;color:#fff;font:16px Silkscreen,ui-monospace,monospace;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -24,13 +25,13 @@ button:hover,button:focus{transform:scale(1.09)}button:active{transform:scale(.9
 .side{position:absolute;width:50%;display:grid;justify-items:center;gap:1.1vh}#side1{left:50%}.solo .side{width:100%}.solo #side1{display:none}
 .pick{top:18.6vh}.low{top:75vh}
 .arrow{position:absolute;top:50vh;translate:0 -50%;z-index:1}
-#settings .stack{gap:2vh;width:max-content;max-width:96vw}#settings .stack{justify-items:stretch}#settings .stack button{display:flex;gap:6vmin;justify-content:space-between;padding:.6vh 1.4vmin}#settings .stack button:hover,#settings .stack button:focus{transform:none;background:#0d0b1499}
+#settings .stack{gap:2.2vh 7vw;width:max-content;max-width:96vw;justify-items:stretch;top:54%;grid-auto-flow:column;grid-template-rows:repeat(6,auto)}#keylist{grid-auto-flow:column;gap:2vh 8vw;top:21vh;align-items:start}#keylist div{display:grid;grid-template-columns:auto auto auto;gap:.9vh 2vw;align-items:center;justify-items:start}#keylist div p:first-child{grid-column:1/-1}#settings .stack button{display:flex;gap:6vmin;justify-content:space-between;padding:.6vh 1.4vmin}#settings .stack button:hover,#settings .stack button:focus{transform:none;background:#0d0b1499}
 #hows{top:15vh;display:flex;gap:4vw}#hows>div{display:grid;grid-template-columns:repeat(3,auto);gap:1.4vh 2vw;justify-items:center;align-items:end}#hows>div>button{grid-column:1/-1;margin-top:1.5vh}#hows span{display:flex;gap:.6vmin}#goal{gap:1vh;bottom:4vh}
 #best{display:flex;gap:1.6vmin}#podium{margin-top:1vh}#results .head{top:7vh}#results .foot{display:flex;gap:2.4vmin;align-items:center}#stand{bottom:23vh}
 #pb{position:fixed;left:0;top:0;width:60px;height:44px;display:none}.on #pb{display:block}#pb canvas{position:absolute;left:4px;top:4px}
 #touch{position:fixed;inset:auto 0 0;display:none;justify-content:space-between;padding:10px 8px}#touch span{display:flex;gap:4px}#touch button{width:58px;height:58px;display:grid;place-items:center;background:#f0483e;border:3px solid #0d0b14;box-shadow:inset 0 -6px 0 #0004}#touch span+span button{background:#4b7df0}
 .touch.on:not(.brawling) #touch{display:flex}.touch #ptr{display:none}
-@media(max-aspect-ratio:1/1){#games{grid-auto-flow:row;gap:3vh;top:51vh}#hows{flex-direction:column;top:16vh;gap:2vh}.head{top:9vh}.pick{top:20vh}#ptr{display:none}#results .foot{flex-direction:column}#stand{bottom:36vh}}
+@media(max-aspect-ratio:1/1){#settings .stack{grid-auto-flow:row;grid-template-rows:none;gap:1.4vh}#keylist{grid-auto-flow:row;top:19vh}#games{grid-auto-flow:row;gap:3vh;top:51vh}#hows{flex-direction:column;top:16vh;gap:2vh}.head{top:9vh}.pick{top:20vh}#ptr{display:none}#results .foot{flex-direction:column}#stand{bottom:36vh}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <canvas id="c" role="img" aria-label="Pixel art crooks racing to a getaway"></canvas>
@@ -52,14 +53,15 @@ button:hover,button:focus{transform:scale(1.09)}button:active{transform:scale(.9
 <section class="screen" id="stages" hidden><button class="x"></button><div class="mid head"><h2 data-t="Choose stage" data-c="green" data-s="6" data-e="2"></h2></div></section>
 <section class="screen" id="bhow" hidden><div class="mid head"><h2 data-t="Controls" data-c="green" data-s="6" data-e="2"></h2></div></section>
 <section class="screen" id="settings" hidden><button class="x"></button><div class="mid head"><h2 data-t="Settings" data-c="green" data-s="6" data-e="2"></h2></div><div class="mid stack">
-<button id="bots" data-first data-t="Computers" data-s="4"></button><button id="need" data-t="Win a race at" data-s="4"></button><button id="needd" data-t="Win a duel at" data-s="4"></button><button id="tw" data-t="Duel twists" data-s="4"></button><button id="bl" data-t="Brawl lives" data-s="4"></button><button id="bi" data-t="Brawl items" data-s="4"></button><button id="mb" data-t="Sound" data-s="4"></button></div></section>
+<button id="bots" data-first data-t="Computers" data-s="3.4"></button><button id="need" data-t="Win a race at" data-s="3.4"></button><button id="needd" data-t="Win a duel at" data-s="3.4"></button><button id="tw" data-t="Duel twists" data-s="3.4"></button><button id="bl" data-t="Brawl lives" data-s="3.4"></button><button id="bi" data-t="Brawl items" data-s="3.4"></button><button id="lm" data-t="Landing mark" data-s="3.4"></button><button id="mb" data-t="Music" data-s="3.4"></button><button id="se" data-t="Effects" data-s="3.4"></button><button id="sh" data-t="Shake" data-s="3.4"></button><button id="kb" data-t="Keys" data-v="Change" data-s="3.4"></button></div></section>
+<section class="screen" id="keys" hidden><button class="x"></button><div class="mid head"><h2 data-t="Keys" data-c="green" data-s="6" data-e="2"></h2></div><div class="mid" id="keylist"></div><button class="mid foot" id="kreset" data-t="Put them back" data-b="orange" data-s="2.4"></button></section>
 <section class="screen dim" id="how" hidden><div class="mid head"><h2 data-t="Controls" data-c="green" data-s="6" data-e="2"></h2></div><div class="mid" id="hows"></div><div class="mid foot" id="goal"></div></section>
 <section class="screen dim" id="paused" hidden><div class="mid stack"><h2 data-t="Paused" data-c="yellow" data-s="7" data-e="2"></h2><p id="pinfo" data-s="3"></p>
 <button id="res" data-first data-t="Resume" data-c="green" data-s="5" data-e="2"></button><button id="redo" data-t="Restart" data-c="yellow" data-s="5" data-e="2" hidden></button><button id="pset" data-t="Settings" data-s="5" data-e="2"></button><button id="quit" data-t="Quit" data-c="red" data-s="5" data-e="2"></button></div></section>
 <section class="screen dim" id="results" hidden><div class="band" style="top:26vh;bottom:18vh"></div><div class="mid head"><h2 id="head" data-s="7" data-e="2"></h2><p id="lead" data-s="3"></p></div><div class="mid" id="stand"><canvas id="podium" role="img"></canvas></div>
 <div class="mid foot"><button id="again" data-first data-t="Again" data-b="green" data-s="4"></button><button id="change" data-t="Change" data-b="blue" data-s="4"></button><button id="main" data-t="Menu" data-b="red" data-s="4"></button></div></section>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/planck@1.5.0/dist/planck.min.js"></script>
+<script src="lib/planck-1.5.0.min.js"></script>
 <script src="js/maps.js"></script>
 <script src="js/more.js"></script>
 <script src="js/acts.js"></script>
@@ -79,6 +81,7 @@ button:hover,button:focus{transform:scale(1.09)}button:active{transform:scale(.9
 <script src="js/places.js"></script>
 <script src="js/beats.js"></script>
 <script src="js/fx.js"></script>
+<script src="js/input.js"></script>
 <script src="js/critters.js"></script>
 <script src="js/type.js"></script>
 <script src="js/view.js"></script>

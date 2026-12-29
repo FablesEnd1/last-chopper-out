@@ -94,16 +94,16 @@ const blast = (x, y, far, push) => { for (const p of S.props) { const dx = p.x -
 /* ---------- jumping ---------- */
 function leap(r, d) {
   // The push goes the way your head points, on top of the speed you already have. Upright that is a hop; tipped over it is a leap; nearly flat, tap after tap, it is a sprint along the ground.
-  const v = r.rig.getLinearVelocity(), bx = r.base ? r.base.vx : 0, most = S.duel ? 6 : slopeBy(r) ? 10 : SKIM, [px, py] = toward(r.lean), h = Math.abs(r.lean), vx = clamp(v.x - bx + px, -most, most) + bx, vy = Math.max(-JUMP.v, Math.min(0, v.y) + py); r.run = Math.abs(vx);
+  const v = r.rig.getLinearVelocity(), bx = r.base ? r.base.vx : 0, most = S.duel ? 6 : slopeBy(r) ? 10 : SKIM, [px, py] = toward(r.lean, r), h = Math.abs(r.lean), vx = clamp(v.x - bx + px, -most, most) + bx, vy = Math.max(-JUMP.v, Math.min(0, v.y) + py); r.run = Math.abs(vx);
   r.rig.setFixedRotation(false); r.rig.setLinearVelocity(V(vx, vy)); r.rig.setAngularVelocity(h > EVEN ? -r.lean*.956 : 0); r.off = h > EVEN ? .02 : 0; /* the last touch of the floor sets you turning slowly upright */ r.turn = 0;
   if (r.zip) { r.zip = null; r.zipT = .45 } r.touch = 0; r.lock = .12; r.face = d; r.squash = -.13; r.heavy = 0; snd(h > .5 ? 'jump2' : 'jump', r.x, .5); ev('dust', r.x, r.y, 3 + Math.round(h*5)); S.tot[r.i].leap++;
 }
 const slopeBy = r => !S.duel && (S.map.ramps || []).find(([x, h, X, H]) => r.x > x - .6 && r.x < X + .6 && r.foot > -h - (H - h)*clamp((r.x - x)/(X - x), 0, 1) - .8 && r.foot < -Math.min(h, H) + .4); // on a slope or steps, or right at the end of one
 const SKIM = 24; // the fastest you can go along the ground, metres a second
 const EVEN = 7.2/57.3; // closer to upright than this counts as standing
-const power = () => S.duel ? 7.2 : JUMP.v; // duels are fought on platforms: shorter hops there
-const toward = a => [Math.sin(a)*power(), -Math.cos(a)*power()]; // the push for a lean
-const aim = (d, h, from = 0) => { const t = h*JUMP.full; return toward(d*Math.max(from*d, Math.min(JUMP.max, from*d + JUMP.spin*t*t))) }; // the push after holding a key for a part h of the time a full lean takes
+const power = r => S.duel ? 7.2 : JUMP.v*(r?.load ?? 1); // duels are fought on platforms: shorter hops there
+const toward = (a, r) => [Math.sin(a)*power(r), -Math.cos(a)*power(r)]; // the push for a lean
+const aim = (d, h, from = 0, r) => { const t = h*JUMP.full; return toward(d*Math.max(from*d, Math.min(JUMP.max, from*d + JUMP.spin*t*t)), r) }; // the push after holding a key for a part h of the time a full lean takes
 function tilt(r, d, live) {
   r.lean = norm(r.rig.getAngle()); if (r.ice > 0 || r.trip > 0 || r.zip || !live) { if (r.turn) { r.turn = 0; r.rig.setFixedRotation(false) } if (r.ice > 0 || r.zip) { r.lean = 0; return } if (r.trip > 0) return }
   if (r.turn && d !== r.turn) { r.turn = 0; r.rig.setFixedRotation(false) }
@@ -283,6 +283,14 @@ function fly(x, y, d, k, base, from, run = 0) {
     for (const q of near) { const s = ahead(q, wait + i*h); if (x + .2 > s.x && x - .2 < s.x + s.w) { if (vy > 0 && oy <= s.y + .08 && y >= s.y) return { x, y: s.y, hitw, s }; if (!s.one && vy < 0 && y - 1.75 < s.y + s.h && y > s.y + s.h) { y = oy; vy = 0 } } }
     if (y > 4) return null } return null;
 }
+/* Where this racer comes down: if the key were let go now, or from where they are in the air. Same numbers as the leap itself. */
+function lands(r) {
+  const v = r.rig.getLinearVelocity(), up = r.touch > 0 && r.lock <= 0, bx = up && r.base ? r.base.vx : 0, most = S.duel ? 6 : slopeBy(r) ? 10 : SKIM, [px, py] = toward(r.lean, r), h = 1/60, c = r.rig.getWorldCenter(), lie = 1 - Math.max(.34, Math.cos(r.lean)); let vx = up ? clamp(v.x - bx + px, -most, most) + bx : v.x, vy = up ? Math.max(-JUMP.v, Math.min(0, v.y) + py) : v.y, x = c.x, y = c.y + .92*(1 - lie); const near = solids.filter(s => !s.soft && Math.abs(s.x + s.w/2 - x) < 26 + s.w/2), path = [];
+  for (let i = 0; i < 260; i++) { const ox = x, oy = y; vy += S.G*(r.heavy && !up ? 1 : JUMP.g)*h; x += vx*h; if (i % 4 === 0) path.push(x, y - .9);
+    for (const q of near) { if (q.one || q.glass) continue; const s = ahead(q, i*h); if (x + .24 > s.x && x - .24 < s.x + s.w && y > s.y + .12 && y - 1.75 < s.y + s.h) { x = ox; vx = 0; break } } y += vy*h + (i < 54 ? .92*lie/54 : 0); // the body stands up again on the way
+    for (const [a, q, b, u] of S.duel ? [] : S.map.ramps || []) if (vy > 0 && x > a && x < b) { const Y = -q - (u - q)*(x - a)/(b - a); if (oy <= Y + .3 && y >= Y) return { x, y: Y, path, s: null } }
+    for (const q of near) { const s = ahead(q, i*h); if (x + .2 > s.x && x - .2 < s.x + s.w) { if (vy > 0 && oy <= s.y + .1 && y >= s.y) return { x, y: s.y, path, s: q }; if (!s.one && vy < 0 && y - 1.75 < s.y + s.h && y > s.y + s.h) { y = oy; vy = 0 } } }
+    if (y > 4) return { x, y, path, pit: 1 } } return null }
 const walled = (r, d) => solids.some(s => !s.one && !s.move && (d > 0 ? s.x > r.x && s.x < r.x + .5 : s.x + s.w < r.x && s.x + s.w > r.x - .5) && s.y < r.y - 1 && s.y + s.h > r.y - 1); // is there a wall right on side d of him
 function think(r) {
   const b = r.brain, K = r.i, hard = S.skill > 1, easy = S.skill < 1, set = (n, v) => keys[K + n] = v; if (b.hold > 0) { if ((b.hold -= DT) <= 0) { set('L', 0); set('R', 0); b.wait = hard ? rnd(.05, .02) : easy ? rnd(.45, .15) : rnd(.13, .02) } }
@@ -322,5 +330,5 @@ function think(r) {
   const c = best || { d: 1, k: 1 }; b.want = best && best.f; b.hold = Math.max(.03, (c.k + rnd(1, -1)*(hard ? .03 : easy ? .16 : .09))*JUMP.full); set(c.d > 0 ? 'R' : 'L', 1); if (b.stuck > 4) b.stuck = 0;
 }
 function start(humans, skill, score, n) { S.tot = [0, 1, 2, 3].map(() => ({ ko: 0, out: 0, fall: 0, first: 0, second: 0, leap: 0 })); S.humans = humans; S.skill = skill; S.score = score || [0, 0, 0, 0]; S.n = n || 0; for (const k in keys) keys[k] = 0; round() }
-return { S, keys, TWISTS, fly, spot, ground: (x, y) => { let t = 99; for (const s of solids) if (x > s.x && x < s.x + s.w && s.y >= y - .1 && s.y < t) t = s.y; return t }, MAPS, GUNS, RIDES, gust, DT, LEAVE, leader, JUMP, aim, start, round, tick, hand, way, kill };
+return { S, keys, TWISTS, fly, lands, spot, ground: (x, y) => { let t = 99; for (const s of solids) if (x > s.x && x < s.x + s.w && s.y >= y - .1 && s.y < t) t = s.y; return t }, MAPS, GUNS, RIDES, gust, DT, LEAVE, leader, JUMP, aim, start, round, tick, hand, way, kill };
 })();

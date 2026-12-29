@@ -14,12 +14,13 @@ const Type = (() => {
     '.': '.. .. .. .. .. .. ## ##', ',': '.. .. .. .. .. ## ## #.', '%': '##..## ##..## ...##. ..##.. ..##.. .##... ##..## ##..##', '!': '## ## ## ## ## .. ## ##', '?': '####. ##### ...## ..### .###. ..... .##.. .##..', "'": '## ## #. .. .. .. .. ..', '-': '.... .... .... #### #### .... .... ....',
     ':': '.. .. ## ## .. ## ## ..', '/': '...## ...## ..### ..##. .##.. ###.. ##... ##...', '+': '...... ..##.. ..##.. ###### ###### ..##.. ..##.. ......', '<': '...## ..### .###. ###.. ###.. .###. ..### ...##', '>': '##... ###.. .###. ..### ..### .###. ###.. ##...',
     '↑': '...##... ..####.. .######. ######## ...##... ...##... ...##... ........', ';': '.. .. ## ## .. ## ## #.',
-    '←': '...##.. ..###.. .###... ####### ####### .###... ..###.. ...##..', '→': '..##... ..###.. ...###. ####### ####### ...###. ..###.. ..##...', '↓': '...##... ...##... ...##... ######## .######. ..####.. ...##... ........', ' ': '... ... ... ... ... ... ... ...'
+    '←': '...##.. ..###.. .###... ####### ####### .###... ..###.. ...##..', '→': '..##... ..###.. ...###. ####### ####### ...###. ..###.. ..##...', '↓': '...##... ...##... ...##... ######## .######. ..####.. ...##... ........', ' ': '... ... ... ... ... ... ... ...', '$': '..##.. .##### ##.#.. ##### .##### ..#.## #####. ..##..',
+    '✕': '##...## ###.### .#####. ..###.. ..###.. .#####. ###.### ##...##', '○': '..###.. .#####. ##...## ##...## ##...## ##...## .#####. ..###..', '□': '####### ####### ##...## ##...## ##...## ##...## ####### #######', '△': '...#... ..###.. ..###.. .##.##. .##.##. ##...## ####### #######', '"': '##.## ##.## #..#. ..... ..... ..... ..... .....'
   };
   for (const k in G) G[k] = G[k].split(' ');
   const K = { white: '#ffffff', red: '#f0483e', blue: '#4b7df0', green: '#5be04a', yellow: '#ffd93b', orange: '#ff9a3c' }, INK = '#0d0b14';
   const mix = (hex, by, f) => { const n = parseInt(hex.slice(1), 16); return '#' + [n >> 16, n >> 8 & 255, n & 255].map(v => Math.round(v*(1 - f) + by*f).toString(16).padStart(2, '0')).join('') };
-  const clean = t => String(t).toUpperCase().replace(/[^A-Z0-9%.,;!?'\-:/+<>←→↑↓ ]/g, ' ');
+  const clean = t => String(t).toUpperCase().replace(/[^A-Z0-9%.,;!?'"$\-:/+<>←→↑↓✕○□△ ]/g, ' ');
   const step = (c, edge) => G[c][0].length + (c === ' ' && edge > 1 ? 4 : 1), width = (t, edge) => { let w = -1; for (const c of clean(t)) w += step(c, edge); return Math.max(0, w) };
   /* One line of words on a little canvas, one pixel per dot. edge 0: bare, 1: dark edge, 2: thick dark edge with a thin white one round it. */
   function word(t, k = 'white', edge = 1) {
@@ -37,8 +38,8 @@ const Type = (() => {
   }
   /* A line of keys and what they do: [['WE', 'leap'], ['R', 'weapon']]. */
   function keys(list, col = '#f0483e') {
-    let w = 0; const parts = []; for (const [ks, t] of list) { for (const c of ks) { parts.push([w, c, 1]); w += 13 } w += 2; const v = get(t, 'white', 1); parts.push([w, v, 0]); w += v.width + 7 } const v = document.createElement('canvas'); v.width = w - 6; v.height = 14; const x = v.getContext('2d');
-    for (const [a, c, key] of parts) if (key) { x.fillStyle = INK; x.fillRect(a, 0, 12, 14); x.fillStyle = mix(K[col] || col, 0, .35); x.fillRect(a + 1, 1, 10, 12); x.fillStyle = K[col] || col; x.fillRect(a + 1, 1, 10, 10); const s = get(c, 'white', 0); x.drawImage(s, a + Math.round((12 - s.width)/2), 2) } else x.drawImage(c, a, 2); return v;
+    let w = 0; const parts = []; for (const [ks, t] of list) { for (const c of ks) { const n = Math.max(12, width(c) + 4); parts.push([w, c, n]); w += n + 1 } w += 2; const v = get(t, 'white', 1); parts.push([w, v, 0]); w += v.width + 7 } const v = document.createElement('canvas'); v.width = w - 6; v.height = 14; const x = v.getContext('2d');
+    for (const [a, c, key] of parts) if (key) { x.fillStyle = INK; x.fillRect(a, 0, key, 14); x.fillStyle = mix(K[col] || col, 0, .35); x.fillRect(a + 1, 1, key - 2, 12); x.fillStyle = K[col] || col; x.fillRect(a + 1, 1, key - 2, 10); const s = get(c, 'white', 0); x.drawImage(s, a + Math.round((key - s.width)/2), 2) } else x.drawImage(c, a, 2); return v;
   }
   return { word: get, width, button, keys, mix, K, INK };
 })();

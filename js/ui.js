@@ -1,9 +1,8 @@
 /* The screens, the keys, the touch buttons and the main loop.
    Screens: title, modes, maps, lineup (choose your crook), settings, paused, results. An empty `screen` means a round is being played. */
-const touch = matchMedia('(pointer:coarse)').matches;
-const KEY = { KeyW: '0L', KeyE: '0R', KeyR: '0F', KeyI: '1L', KeyO: '1R', KeyP: '1F', KeyA: '0L', KeyD: '0R', KeyS: '0F', ArrowLeft: '1L', ArrowRight: '1R', ArrowDown: '1F', ArrowUp: '1F' };
+const KEY = Input.race;
 const CASTN = Art.CAST.length;
-let skill = 1, place = -1, next = 0, brawl = false, duel = false, trial = false, players = 2, needs = [3, 5], screen = 'title', from = 'title', ready = [false, false], quiet = 0, touched = false;
+let skill = 1, place = -1, next = 0, brawl = false, duel = false, trial = false, players = 2, needs = [3, 5], screen = 'title', from = 'title', ready = [false, false], quiet = 0, touched = false, marks2 = true; // marks2: show where a leap will land
 document.body.classList.toggle('touch', touch);
 
 /* ---------- lettering: any element with data-t gets its words drawn as pixels, data-s dots big on a 1280 by 720 screen ---------- */
@@ -22,7 +21,7 @@ function fixed() { // the pieces that are not words: the way back, the big play 
   for (const b of document.querySelectorAll('.x')) { b.setAttribute('aria-label', 'Back'); b.replaceChildren(show1(Type.button('x', 'red', { w: 21 }), size(3))) }
   const tri = px(30, 40, p => { for (const [e, k] of [[3, '#fff'], [2, Type.INK], [0, '#5be04a']]) for (let j = -e; j < 32 + e; j++) { const w = 24 - Math.abs(j - 15.5)*1.5; if (w + e*1.6 > 0) p(4 - e, 4 + j, Math.round(Math.max(1, w + e*2.4)), 1, k === '#5be04a' && j > 19 ? '#37a838' : k) } }); $('play').replaceChildren(show1(tri, size(3.4))); if (document.activeElement === $('play')) aimAt($('play'));
   const s = Math.max(1, Math.round(Math.min(innerWidth/420, innerHeight/235, 3))); $('pb').replaceChildren(show1(px(14, 16, p => { for (const x of [0, 8]) { p(x, 0, 6, 16, Type.INK); p(x + 1, 1, 4, 14, '#fff') } }), s));
-  for (const p of [0, 1]) { const v = Type.keys([[p ? 'IO' : 'WE', 'Lean and leap'], [p ? 'P' : 'R', 'Weapon']], p ? 'blue' : 'red'); $('k' + p).replaceChildren(show1(v, Math.min(size(2), Math.max(1, Math.floor(innerWidth*(players > 1 ? .48 : .96)/v.width))))); $('k' + p).setAttribute('aria-label', p ? 'I and O lean and leap, P weapon' : 'W and E lean and leap, R weapon'); $('k' + p).setAttribute('role', 'text') }
+  for (const p of [0, 1]) { const v = Type.keys([[[Input.cap(p, 'L'), Input.cap(p, 'R')], 'Lean and leap'], [[Input.cap(p, 'F')], 'Weapon']], p ? 'blue' : 'red'); $('k' + p).replaceChildren(show1(v, Math.min(size(2), Math.max(1, Math.floor(innerWidth*(players > 1 ? .48 : .96)/v.width))))); $('k' + p).setAttribute('aria-label', `${Input.cap(p, 'L')} and ${Input.cap(p, 'R')} lean and leap, ${Input.cap(p, 'F')} weapon`); $('k' + p).setAttribute('role', 'text') }
 }
 addEventListener('resize', () => { letters(); if (screen === 'modes') gameCards(); if ((S.mode || Ring.on) && screen === 'results') stand() }); addEventListener('focusin', e => aimAt(e.target)); addEventListener('focusout', () => ptr.remove());
 
@@ -32,7 +31,7 @@ function show(name, focus) {
   for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== name;
   if (name) (focus && $(focus) || $(name).querySelector('[data-first]') || $(name).querySelector('button:not(.x)'))?.focus({ preventScroll: true }); else document.activeElement?.blur();
 }
-function blip(n = 'tick', v = .5) { if (sound === 2 || !touched) return; const a = voice(n); a.volume = clampN(v*(VOL[n] || .75)*.7, 0, 1); a.playbackRate = 1; a.play().catch(() => {}).then(() => a.fresh = 0) }
+function blip(n = 'tick', v = .5) { if (!vol.e || !touched) return; const a = voice(n); a.volume = clampN(v*(VOL[n] || .75)*.7*vol.e, 0, 1); a.playbackRate = 1; a.play().catch(() => {}).then(() => a.fresh = 0) }
 const go = (id, f) => $(id).onclick = () => { blip('get', .7); f() };
 
 /* ---------- title, how to play, settings ---------- */
@@ -51,20 +50,32 @@ go('mt', () => { trial = true; duel = brawl = false; players = 1; keep(); maps()
 for (const [id, d] of [['mr', false], ['md', true]]) go(id, () => { duel = d; trial = brawl = false; keep(); if (duel) lineup(); else maps() });
 go('mw', () => { brawl = true; duel = trial = false; keep(); Ring.pickScreen() }); go('bcpu', () => { Ring.more(); document.activeElement?.blur() });
 function settings(back) { from = back; $('settings').classList.toggle('dim', back === 'paused'); rows(); show('settings') }
-const cycle = (list, v) => list[(list.indexOf(v) + 1) % list.length];
+const cycle = (list, v, d = 1) => list[(list.indexOf(v) + d + list.length) % list.length], LOUD = [0, .5, 1], loudness = v => ({ 0: 'Off', .5: 'Low', 1: 'Full' })[v];
 const ROWS = {
-  bots: [() => ({ 0: 'None', .5: 'Easy', 1: 'Normal', 2: 'Hard' })[skill], () => skill = cycle([0, .5, 1, 2], skill)],
-  need: [() => needs[0] + (needs[0] > 1 ? ' points' : ' point'), () => needs[0] = cycle([1, 3, 5], needs[0])],
-  needd: [() => needs[1] + ' points', () => needs[1] = cycle([3, 5, 7], needs[1])],
+  bots: [() => ({ 0: 'None', .5: 'Easy', 1: 'Normal', 2: 'Hard' })[skill], d => skill = cycle([0, .5, 1, 2], skill, d)],
+  need: [() => needs[0] + (needs[0] > 1 ? ' points' : ' point'), d => needs[0] = cycle([1, 3, 5], needs[0], d)],
+  needd: [() => needs[1] + ' points', d => needs[1] = cycle([3, 5, 7], needs[1], d)],
   tw: [() => S.twists ? 'On' : 'Off', () => S.twists = !S.twists],
   bl: [() => String(Ring.lives), () => Ring.livesNext()],
   bi: [() => Ring.items ? 'On' : 'Off', () => Ring.itemsNext()],
-  mb: [() => ['All', 'No music', 'Off'][sound], () => { sound = (sound + 1) % 3; music() }]
+  mb: [() => loudness(vol.m), d => { vol.m = cycle(LOUD, vol.m, d); music() }],
+  se: [() => loudness(vol.e), d => { vol.e = cycle(LOUD, vol.e, d); Ring.loud(); music() }],
+  sh: [() => ({ 0: 'Off', .5: 'Low', 1: 'Full' })[shakes], d => { shakes = cycle(LOUD, shakes, d); if (shakes) Input.rumble(0, .7, 160) }],
+  lm: [() => marks2 ? 'On' : 'Off', () => marks2 = !marks2]
 };
 function rows() { for (const id in ROWS) { $(id).dataset.v = ROWS[id][0](); paint($(id)) } }
-for (const id in ROWS) $(id).onclick = () => { ROWS[id][1](); rows(); keep(); blip() };
-const keep = () => Save.put({ fight: brawl, duel, trial, pick, skill, place, needs, players, twists: S.twists });
-const back = () => { blip('swish', .5); if (screen === 'settings') show(from, from === 'title' ? 'set' : 'pset'); else if (screen === 'modes' || screen === 'how') home(); else if (screen === 'fighters') Ring.screenBack ? Ring.unphase() : modes(); else if (screen === 'stages') Ring.pickScreen(); else if (screen === 'bhow') home(); else if (screen === 'maps') modes(); else if (screen === 'lineup') duel ? modes() : maps(); else if (screen === 'paused') pause(); else if (screen === 'results' && quiet < performance.now()) home() };
+const turnRow = (id, d = 1) => { ROWS[id][1](d); rows(); keep(); blip() }; for (const id in ROWS) $(id).onclick = () => turnRow(id);
+const hush = () => { [vol.m, vol.e] = vol.m && vol.e ? [0, vol.e] : vol.e ? [0, 0] : [1, 1]; Ring.loud(); music(); keep(); if (screen === 'settings') rows() }; // M: everything, no music, nothing
+/* ---------- changing the keys: pick one, then press the key you want ---------- */
+const DOES = { race: [['L', 'Lean left'], ['R', 'Lean right'], ['F', 'Weapon']], brawl: [['l', 'Left'], ['r', 'Right'], ['u', 'Jump'], ['d', 'Down'], ['a', 'Attack'], ['b', 'Special'], ['s', 'Shield']] }; let asking = null;
+function keysScreen(focus) {
+  const word = (t, c, s) => show1(Type.word(t, c, 1), size(s)), boxes = []; for (const n in DOES) { const cells = [], h = document.createElement('p'); h.append(word(n === 'race' ? 'Race and duel' : 'Brawl', 'yellow', 2.4)); cells.push(h); for (const [k, t] of DOES[n]) { const w = document.createElement('p'); w.append(word(t, 'white', 2.4)); cells.push(w); for (const p of [0, 1]) { const b = document.createElement('button'), id = p + k, me = asking && asking[0] === n && asking[1] === id; b.id = `key-${n}-${id}`; b.append(show1(Type.button(me ? 'Press a key' : Input.letter(Input.main[n][id]), me ? 'green' : p ? 'blue' : 'red', { w: 34, white: me ? 1 : 0 }), size(2))); b.setAttribute('aria-label', `Player ${p + 1}, ${t}: ${Input.letter(Input.main[n][id])}`); b.onclick = () => { asking = [n, id]; blip(); keysScreen(b.id) }; cells.push(b) } } const d = document.createElement('div'); d.append(...cells); boxes.push(d) }
+  $('keylist').replaceChildren(...boxes); $('kreset').hidden = !Input.changed(); show('keys', focus);
+}
+go('kb', () => { asking = null; keysScreen() }); go('kreset', () => { Input.reset(); keysScreen() });
+function asked(e) { e.preventDefault(); const [n, id] = asking; asking = null; if (e.code !== 'Escape') blip(Input.change(n, id, e.code) ? 'get' : 'bonk', .7); keysScreen(`key-${n}-${id}`) }
+const keep = () => Save.put({ fight: brawl, duel, trial, pick, skill, place, needs, players, twists: S.twists, vol: [vol.m, vol.e], shakes, marks: marks2 });
+const back = () => { blip('swish', .5); if (screen === 'keys') { asking = null; show('settings', 'kb') } else if (screen === 'settings') show(from, from === 'title' ? 'set' : 'pset'); else if (screen === 'modes' || screen === 'how') home(); else if (screen === 'fighters') Ring.screenBack ? Ring.unphase() : modes(); else if (screen === 'stages') Ring.pickScreen(); else if (screen === 'bhow') home(); else if (screen === 'maps') modes(); else if (screen === 'lineup') duel ? modes() : maps(); else if (screen === 'paused') pause(); else if (screen === 'results' && quiet < performance.now()) home() };
 for (const b of document.querySelectorAll('.x')) b.onclick = back;
 function home() { Ring.leave(); S.mode = 0; paused = false; music(); show('title') }
 
@@ -101,12 +112,12 @@ function begin(h, score, n) {
 const met = {}; let set2 = [0, 0];
 function how() { // the race waits behind it until everybody has pressed their weapon key
   paused = true; set2 = [0, 0]; const n = S.humans, pic = (p, k) => { const v = document.createElement('canvas'); v.width = 56; v.height = 54; const x = v.getContext('2d'); x.imageSmoothingEnabled = false; x.translate(28, k === 1 ? 26 : 50); if (k < 2) x.rotate(k ? .75 : .5); drawCrook(x, pick[p], -10, k === 1 ? 24 : 0, 1, k === 2 ? { pose: 'aim', gun: 'pistol' } : { kick: k ? .3 : 0 }); if (k === 1) { x.fillStyle = '#fff'; for (const [a, b, h] of [[-9, 27, 7], [-2, 29, 9], [5, 27, 7]]) x.fillRect(a, b, 2, h) } return v };
-  $('hows').replaceChildren(...[...Array(n).keys()].map(p => { const box = document.createElement('div'), col = p ? 'blue' : 'red', s = size(n > 1 ? 2 : 3), key = t => show1(Type.button(t, col, { w: t.length > 1 ? 40 : 18 }), s), K = p ? ['I', 'O', 'P'] : ['W', 'E', 'R'], cell = (...a) => { const e = document.createElement('span'); e.append(...a); return e };
+  $('hows').replaceChildren(...[...Array(n).keys()].map(p => { const box = document.createElement('div'), col = p ? 'blue' : 'red', s = size(n > 1 ? 2 : 3), key = t => show1(Type.button(t, col, { w: t.length > 1 ? 40 : 18 }), s), K = ['L', 'R', 'F'].map(k => Input.cap(p, k)), cell = (...a) => { const e = document.createElement('span'); e.append(...a); return e };
     const b = document.createElement('button'); b.id = 'rd' + p; b.onclick = () => set(p); box.append(...[0, 1, 2].map(k => show1(pic(p, k), size(n > 1 ? 2 : 3))), cell(key(K[0]), key(K[1])), cell(key(K[0]), key(K[1])), cell(key(K[2])), ...['Hold to lean', 'Let go to leap', 'Tap for weapon'].map(t => show1(Type.word(t, 'white', 1), size(2))), b); return box }));
   const need = S.need, lines = trial ? ['Get to the ' + RIDES[S.map.ride].replace('!', '') + ' as fast as you can'] : duel ? ['Knock the other one off', 'First to ' + need + ' wins'] : ['Get to the getaway to score', 'First to ' + need + (need > 1 ? ' getaways' : ' getaway') + ' wins. No winning on a tie'];
   $('goal').replaceChildren(...lines.map((t, i) => { const v = Type.word(t, i ? 'white' : 'yellow', 1); return show1(v, Math.max(1, Math.min(size(3), Math.floor(innerWidth*.96/v.width)))) })); $('how').setAttribute('aria-label', 'Hold a lean key to lean, let go to leap, tap the weapon key to shoot. ' + lines.join('. ')); sets(); show('how');
 }
-function sets() { for (let p = 0; p < S.humans; p++) { const b = $('rd' + p); b.replaceChildren(show1(Type.button(set2[p] ? 'Ready!' : `Press ${p ? 'P' : 'R'} to start`, set2[p] ? 'green' : p ? 'blue' : 'red', { white: set2[p], w: 60 }), size(3))); b.setAttribute('aria-label', set2[p] ? 'Ready' : `Player ${p + 1}, press ${p ? 'P' : 'R'} to start`) } }
+function sets() { for (let p = 0; p < S.humans; p++) { const b = $('rd' + p); b.replaceChildren(show1(Type.button(set2[p] ? 'Ready!' : `Press ${Input.cap(p, 'F')} to start`, set2[p] ? 'green' : p ? 'blue' : 'red', { white: set2[p], w: 60 }), size(3))); b.setAttribute('aria-label', set2[p] ? 'Ready' : `Player ${p + 1}, press ${Input.cap(p, 'F')} to start`) } }
 function set(p) { if (screen !== 'how' || p >= S.humans || set2[p]) return; set2[p] = 1; sets(); blip('get', .7); if (set2.slice(0, S.humans).every(Boolean)) setTimeout(() => { if (screen !== 'how') return; for (const k in Sim.keys) Sim.keys[k] = 0; for (const r of S.R) r.fHeld = 1; paused = false; wipe = calm ? 0 : 1; show(''); music() }, 350) }
 
 function pause() {
@@ -127,21 +138,29 @@ const calmDown = f => () => { if (quiet > performance.now()) return; blip('get',
 $('again').onclick = calmDown(() => Ring.on ? Ring.begin() : begin(S.humans)); $('change').onclick = calmDown(() => Ring.on ? Ring.pickScreen() : duel ? lineup() : maps()); $('main').onclick = calmDown(home);
 
 /* ---------- keys ---------- */
+function prompts() { // somebody picked up something else: name the new buttons
+  fixed(); if (screen === 'how') { const was = set2; how(); set2 = was; sets() } }
+function menuPad(p, k) { // a controller in the menus
+  tune(); if (k === 'start') k = 'a'; if (k === 'b' && screen === 'stages') return back(); if (screen === 'fighters' || screen === 'stages' || screen === 'bhow') { if (!Ring.menuDo(p, k) && k === 'b') back(); return } if (k === 'x' || k === 'y') return;
+  const F = k === 'a', step = k === 'l' || k === 'u' ? -1 : k === 'r' || k === 'd' ? 1 : 0; if (screen === 'how') { if (F) set(S.humans > 1 ? p : 0); return } if (screen === 'lineup') { if (k === 'b') ready[p] ? lock(p) : back(); else if (F) lock(p); else if (k === 'l' || k === 'r') move(p, step); return } if (k === 'b') return back();
+  if (screen === 'maps') { if (F) $('mgo').click(); else turn(step); return } if (screen === 'settings' && (k === 'l' || k === 'r')) { const id = document.activeElement?.id; if (ROWS[id]) return turnRow(id, step) } const list = [...$(screen).querySelectorAll('button:not(.x)')].filter(b => b.offsetParent), at = list.indexOf(document.activeElement); if (!list.length) return;
+  if (F) (list[at] || $(screen).querySelector('[data-first]') || list[0]).click(); else { list[at < 0 ? 0 : (at + step*(screen === 'keys' && (k === 'u' || k === 'd') ? 2 : 1) + list.length*2) % list.length].focus(); blip() }
+}
 function menuKey(e) {
-  const k = KEY[e.code], enter = e.code === 'Enter' || e.code === 'Space', repeat = e.repeat; if (e.code === 'Escape' || e.code === 'Backspace') { e.preventDefault(); if (!repeat) back(); return } if (e.code === 'KeyM' && !repeat) return $('mb').click();
+  if (asking) return asked(e); const k = KEY[e.code], enter = e.code === 'Enter' || e.code === 'Space', repeat = e.repeat; if (e.code === 'Escape' || e.code === 'Backspace') { e.preventDefault(); if (!repeat) back(); return } if (e.code === 'KeyM' && !repeat) return hush(); if (k) Input.typing(k[0]);
   if (Ring.menuKey(e)) return; if (screen === 'how') { e.preventDefault(); if (repeat) return; if (enter) { for (let p = 0; p < S.humans; p++) set(p) } else if (k && (S.humans < 2 || k[1] === 'F')) set(S.humans < 2 ? 0 : +k[0]); return }
   if (screen === 'lineup' && k && !enter) { e.preventDefault(); const p = players > 1 ? +k[0] : 0; if (e.code === 'ArrowUp') return; if (k[1] === 'F') { if (!repeat) lock(p) } else move(p, k[1] === 'L' ? -1 : 1); return }
   if (screen === 'maps' && k && !enter) { e.preventDefault(); if (e.code === 'ArrowUp') return; if (k[1] === 'F') { if (!repeat) $('mgo').click() } else turn(k[1] === 'L' ? -1 : 1); return }
   if (enter && !$(screen).contains(document.activeElement)) { e.preventDefault(); if (!repeat) $(screen).querySelector('[data-first],button:not(.x)').click(); return }
-  if (!k || enter) return; e.preventDefault(); const list = [...$(screen).querySelectorAll('button:not(.x)')].filter(b => b.offsetParent), at = list.indexOf(document.activeElement), step = { ArrowUp: -1, ArrowDown: 1 }[e.code] || (k[1] === 'L' ? -1 : k[1] === 'R' ? 1 : 0); if (!list.length) return;
-  if (!step) { if (!repeat) (list[at] || $(screen).querySelector('[data-first]') || list[0]).click(); return } list[at < 0 ? 0 : (at + step + list.length) % list.length].focus(); blip();
+  if (!k || enter) return; e.preventDefault(); const list = [...$(screen).querySelectorAll('button:not(.x)')].filter(b => b.offsetParent), at = list.indexOf(document.activeElement), step = { ArrowUp: -1, ArrowDown: 1 }[e.code] || (k[1] === 'L' ? -1 : k[1] === 'R' ? 1 : 0); if (!list.length) return; if (screen === 'settings' && (e.code === 'ArrowLeft' || e.code === 'ArrowRight') && ROWS[document.activeElement?.id]) return turnRow(document.activeElement.id, step);
+  if (!step) { if (!repeat) (list[at] || $(screen).querySelector('[data-first]') || list[0]).click(); return } list[at < 0 ? 0 : (at + step*(screen === 'keys' && e.code !== 'ArrowLeft' && e.code !== 'ArrowRight' && e.code.startsWith('Arrow') ? 2 : 1) + list.length*2) % list.length].focus(); blip();
 }
 addEventListener('pointerdown', () => { touched = true; Replay.stop(); if (screen) tune() });
 // a tap shorter than one picture still counts: letting go waits until the game has seen the press for three steps (1/40 second)
 const seen = {}, late = new Set(); const down = k => { Sim.keys[k] = 1; seen[k] = 0; late.delete(k) }, lift = k => { if (Sim.keys[k] && seen[k] < 3 && S.mode && !paused) late.add(k); else Sim.keys[k] = 0 }, stepped = () => { for (const k in seen) if (seen[k] < 3) seen[k]++; for (const k of late) if (seen[k] >= 3) { Sim.keys[k] = 0; late.delete(k) } };
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; touched = true; if (Replay.on) { e.preventDefault(); if (!e.repeat) Replay.stop(); return } if (screen) { tune(); return menuKey(e) }
-  if (Ring.on && Ring.key(e, 1)) return e.preventDefault(); const k = Ring.on ? 0 : KEY[e.code]; if (k) { e.preventDefault(); if (!e.repeat) down(k) } else if (e.code === 'Escape' && !e.repeat) pause(); else if (e.code === 'KeyM' && !e.repeat) $('mb').click();
+  if (Ring.on && Ring.key(e, 1)) return e.preventDefault(); const k = Ring.on ? 0 : KEY[e.code]; if (k) { e.preventDefault(); if (!e.repeat) { Input.typing(k[0]); down(k) } } else if (e.code === 'Escape' && !e.repeat) pause(); else if (e.code === 'KeyM' && !e.repeat) hush();
 });
 addEventListener('keyup', e => { if (Ring.on) return void Ring.key(e, 0); const k = KEY[e.code]; if (k) lift(k) }); addEventListener('blur', () => { if ((S.mode || Ring.on) && !paused && !screen && !Replay.on) pause() }); addEventListener('contextmenu', e => e.preventDefault());
 for (const b of document.querySelectorAll('.screen button:not(.x):not(.arrow)')) b.onpointerenter = e => { if (e.pointerType === 'mouse') b.focus({ preventScroll: true }) };
@@ -149,9 +168,11 @@ for (const b of document.querySelectorAll('#touch button')) { b.onpointerdown = 
 
 /* ---------- the main loop ---------- */
 let last = 0, acc = 0; function frame(t) {
-  requestAnimationFrame(frame); if (S.mode && !paused && !screen) pace(t - last); const wall = Math.min(.08, (t - last)/1000 || 0), real = wall*(S.twist === 'fast' ? 1.5 : 1); last = t; if (Replay.on) return Replay.show(wall); if (Ring.on) { Ring.frame(wall); if (screen === 'bhow') Ring.howTo(t/1000); return } // asked for first, so one bad frame can't stop the game
+  requestAnimationFrame(frame); Input.poll(); try { picture(t) } finally { Input.note(Math.min(.08, 1/60)) } }
+function picture(t) {
+  if (S.mode && !paused && !screen) pace(t - last); const wall = Math.min(.08, (t - last)/1000 || 0), real = wall*(S.twist === 'fast' ? 1.5 : 1); last = t; if (Replay.on) return Replay.show(wall); if (Ring.on) { Ring.frame(wall); if (screen === 'bhow') Ring.howTo(t/1000); return } // asked for first, so one bad frame can't stop the game
   if (screen && !S.mode) { // the menus have their own picture
-    g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; const s = t/1000; if (screen === 'title') Scene.title(s); else if (screen === 'maps') Scene.maps(s, wall); else if (screen === 'fighters') Ring.fighters(s, wall); else if (screen === 'stages') Ring.stages(s); else if (screen === 'lineup') Scene.crooks(s, wall, players > 1, ready); else { Scene.tilted(s, screen !== 'modes' && screen !== 'settings'); if (screen === 'settings') Scene.shade(.18, .84); if (screen === 'modes') { Scene.shade(.2, .8); moving(s) } } return }
+    g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; const s = t/1000; if (screen === 'title') Scene.title(s); else if (screen === 'maps') Scene.maps(s, wall); else if (screen === 'fighters') Ring.fighters(s, wall); else if (screen === 'stages') Ring.stages(s); else if (screen === 'lineup') Scene.crooks(s, wall, players > 1, ready); else { Scene.tilted(s, screen !== 'modes' && screen !== 'settings' && screen !== 'keys'); if (screen === 'settings' || screen === 'keys') Scene.shade(.18, .84); if (screen === 'modes') { Scene.shade(.2, .8); moving(s) } } return }
   if (!paused && S.phase !== 'done') {
     let dt = real; if (hold > 0) { hold -= real; dt = real*.05 } else if (slow > 0) { slow -= real; dt = real*.35 } // a short freeze on hard hits, slow motion when somebody gets away
     acc += dt; while (acc > Sim.DT) { Sim.tick(); Trial.tick(); stepped(); acc -= Sim.DT } mix = acc/Sim.DT; scroll += dt; shake = Math.max(0, shake - real); wipe = Math.max(0, wipe - real*1.7); bolt = Math.max(0, bolt - real*1.6); ambient(dt); moveBits(dt); Critters.move(dt); if (!trial) Replay.record();
@@ -161,7 +182,7 @@ let last = 0, acc = 0; function frame(t) {
 }
 const boot = d => {
   d ||= Save.d; if (Array.isArray(d.pick) && d.pick.length === 4 && d.pick.every(n => Art.CAST[n])) pick = d.pick; if ([0, .5, 1, 2].includes(d.skill)) skill = d.skill; if (Number.isInteger(d.place) && d.place >= -1 && d.place < MAPS.length) place = d.place; if (d.next) next = d.next;
-  duel = d.duel === true; brawl = d.fight === true; Ring.load(d); if (Array.isArray(d.needs) && d.needs.length === 2 && d.needs.every(n => [1, 3, 5, 7].includes(n))) needs = d.needs; if (d.players === 1) players = 1; trial = d.trial === true && !duel && players === 1; S.twists = !!d.twists; others(); S.order = null; Sim.start(0, 1); S.mode = 0; Scene.makeCards(); letters(); faces(); show('title'); requestAnimationFrame(frame); document.body.classList.add('booted');
+  duel = d.duel === true; brawl = d.fight === true; Ring.load(d); if (Array.isArray(d.needs) && d.needs.length === 2 && d.needs.every(n => [1, 3, 5, 7].includes(n))) needs = d.needs; if (d.players === 1) players = 1; trial = d.trial === true && !duel && players === 1; S.twists = !!d.twists; if (Array.isArray(d.vol) && d.vol.length === 2 && d.vol.every(v => LOUD.includes(v))) [vol.m, vol.e] = d.vol; if (LOUD.includes(d.shakes)) shakes = d.shakes; if (d.marks === false) marks2 = false; others(); S.order = null; Sim.start(0, 1); S.mode = 0; Scene.makeCards(); letters(); faces(); show('title'); requestAnimationFrame(frame); document.body.classList.add('booted');
   if (d.mode) { begin(d.mode, d.score, d.n); pause() }
 }, hot = window.claude?.hot; hot?.snapshot?.(() => ({ fight: brawl, brawl: Save.d.brawl, duel, trial, pick, skill, place, next, needs, players, twists: S.twists, ...(S.mode && S.phase !== 'done' ? { mode: S.mode, score: S.score, n: S.n } : {}) }));
 Promise.race([document.fonts && Promise.all(['700 16px Silkscreen', '400 16px Silkscreen'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]).catch(() => {}).then(Art.write).then(() => hot?.ready ? hot.ready(boot) : boot(hot?.data));
