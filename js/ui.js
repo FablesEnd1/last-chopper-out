@@ -2,7 +2,7 @@
    Screens: title, modes, maps, lineup (choose your crook), settings, paused, results. An empty `screen` means a round is being played. */
 const KEY = Input.race;
 const CASTN = Art.CAST.length;
-let skill = 1, place = -1, next = 0, brawl = false, duel = false, trial = false, heist = false, easy = false, players = 2, needs = [3, 5], screen = 'title', from = 'title', ready = [false, false], quiet = 0, touched = false, marks2 = true; // marks2: show where a leap will land
+let skill = 1, place = -1, next = 0, brawl = false, duel = false, trial = false, heist = false, easy = false, players = 2, needs = [3, 5], screen = 'title', from = 'title', ready = [false, false], quiet = 0, touched = false;
 document.body.classList.toggle('touch', touch);
 
 /* ---------- lettering: any element with data-t gets its words drawn as pixels, data-s dots big on a 1280 by 720 screen ---------- */
@@ -64,7 +64,6 @@ const ROWS = {
   mb: [() => loudness(vol.m), d => { vol.m = cycle(LOUD, vol.m, d); music() }],
   se: [() => loudness(vol.e), d => { vol.e = cycle(LOUD, vol.e, d); Ring.loud(); music() }],
   sh: [() => ({ 0: 'Off', .5: 'Low', 1: 'Full' })[shakes], d => { shakes = cycle(LOUD, shakes, d); if (shakes) Input.rumble(0, .7, 160) }],
-  lm: [() => marks2 ? 'On' : 'Off', () => marks2 = !marks2]
 };
 function rows() { for (const id in ROWS) { $(id).dataset.v = ROWS[id][0](); paint($(id)) } }
 const turnRow = (id, d = 1) => { ROWS[id][1](d); rows(); keep(); blip() }; for (const id in ROWS) $(id).onclick = () => turnRow(id);
@@ -77,7 +76,7 @@ function keysScreen(focus) {
 }
 go('kb', () => { asking = null; keysScreen() }); go('kreset', () => { Input.reset(); keysScreen() });
 function asked(e) { e.preventDefault(); const [n, id] = asking; asking = null; if (e.code !== 'Escape') blip(Input.change(n, id, e.code) ? 'get' : 'bonk', .7); keysScreen(`key-${n}-${id}`) }
-const keep = () => Save.put({ fight: brawl, heist, duel, trial, pick: mine || pick, skill, place, needs, players, twists: S.twists, vol: [vol.m, vol.e], shakes, marks: marks2 });
+const keep = () => Save.put({ fight: brawl, heist, duel, trial, pick: mine || pick, skill, place, needs, players, twists: S.twists, vol: [vol.m, vol.e], shakes });
 const back = () => { blip('swish', .5); if (screen === 'keys') { asking = null; show('settings', 'kb') } else if (screen === 'settings') show(from, from === 'title' ? 'set' : 'pset'); else if (screen === 'modes' || screen === 'how' || screen === 'fence' || screen === 'ways') home(); else if (screen === 'lobby') modes(); else if (screen === 'page') { if (quiet < performance.now()) lobby() } else if (screen === 'fighters') Ring.screenBack ? Ring.unphase() : modes(); else if (screen === 'stages') Ring.pickScreen(); else if (screen === 'bhow') home(); else if (screen === 'maps') modes(); else if (screen === 'lineup') heist ? lobby() : duel ? modes() : maps(); else if (screen === 'paused') pause(); else if (screen === 'results' && quiet < performance.now()) home() };
 for (const b of document.querySelectorAll('.x')) b.onclick = back;
 function home() { Ring.leave(); offBig(); S.easy = 0; S.mode = 0; idle = 0; paused = false; music(); show('title') }
@@ -225,7 +224,7 @@ function picture(t) {
 }
 const boot = d => {
   d ||= Save.d; if (Array.isArray(d.pick) && d.pick.length === 4 && d.pick.every(n => Art.CAST[n])) pick = d.pick; if ([0, .5, 1, 2].includes(d.skill)) skill = d.skill; if (Number.isInteger(d.place) && d.place >= -1 && d.place < MAPS.length) place = d.place; if (d.next) next = d.next;
-  duel = d.duel === true; brawl = d.fight === true; heist = d.heist === true; Ring.load(d); if (Array.isArray(d.needs) && d.needs.length === 2 && d.needs.every(n => [1, 3, 5, 7].includes(n))) needs = d.needs; if (d.players === 1) players = 1; trial = d.trial === true && !duel && players === 1; S.twists = !!d.twists; if (!d.learned && (d.won || d.best)) Save.put({ learned: true }); if (Array.isArray(d.vol) && d.vol.length === 2 && d.vol.every(v => LOUD.includes(v))) [vol.m, vol.e] = d.vol; if (LOUD.includes(d.shakes)) shakes = d.shakes; if (d.marks === false) marks2 = false; others(); S.order = null; Sim.start(0, 1); S.mode = 0; Scene.makeCards(); letters(); faces(); show('title'); requestAnimationFrame(frame); document.body.classList.add('booted');
+  duel = d.duel === true; brawl = d.fight === true; heist = d.heist === true; Ring.load(d); if (Array.isArray(d.needs) && d.needs.length === 2 && d.needs.every(n => [1, 3, 5, 7].includes(n))) needs = d.needs; if (d.players === 1) players = 1; trial = d.trial === true && !duel && players === 1; S.twists = !!d.twists; if (!d.learned && (d.won || d.best)) Save.put({ learned: true }); if (Array.isArray(d.vol) && d.vol.length === 2 && d.vol.every(v => LOUD.includes(v))) [vol.m, vol.e] = d.vol; if (LOUD.includes(d.shakes)) shakes = d.shakes; others(); S.order = null; Sim.start(0, 1); S.mode = 0; Scene.makeCards(); letters(); faces(); show('title'); requestAnimationFrame(frame); document.body.classList.add('booted');
   if (d.mode) { begin(d.mode, d.score, d.n); pause() }
 }, hot = window.claude?.hot; hot?.snapshot?.(() => ({ fight: brawl, brawl: Save.d.brawl, duel, trial, pick, skill, place, next, needs, players, twists: S.twists, ...(S.mode && S.phase !== 'done' ? { mode: S.mode, score: S.score, n: S.n } : {}) }));
 Promise.race([document.fonts && Promise.all(['700 16px Silkscreen', '400 16px Silkscreen'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]).catch(() => {}).then(Art.write).then(() => hot?.ready ? hot.ready(boot) : boot(hot?.data));

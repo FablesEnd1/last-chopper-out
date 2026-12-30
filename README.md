@@ -28,7 +28,7 @@ Controllers work everywhere, in the menus too: press any button to join. One pla
 - **Duel:** ten arenas, first to 5. Knock the other player off.
 - **Brawl:** a platform fighter for one keyboard. Ten fighters with their own special moves, six stages, 2 to 4 fighters. The more damage somebody has, the further they fly. Player 1: WASD, F attack, G special, H shield. Player 2: arrow keys, K, L and ; On a phone or tablet there is a stick and four buttons on the screen.
 
-- **Practice:** any map, no rivals, and the whole path of your leap is drawn.
+- **Practice:** any map, with no rivals and nothing to lose.
 - **Time trial:** one player against the ghost of their best run.
 - **Watch:** in The Big Score, the game plays a whole run by itself. It also starts after a while on the title screen.
 

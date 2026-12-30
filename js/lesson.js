@@ -6,7 +6,7 @@ const STEPS = [
   { t: r => 'Hold to lean', k: 'R', ok: (r, q) => r.ch > .35 },
   { t: r => 'Now let go to leap', k: 'R', up: 1, ok: (r, q) => r.air > .12 && r.touch <= 0 },
   { t: r => 'Lean further, leap further', k: 'R', ok: (r, q) => q.far >= 3.2 },
-  { t: r => 'The mark is where you land. Get on the taxi', k: 'R', ok: (r, q) => r.touch > 0 && r.y < -.6 && r.x > 10 || r.x > 15 },
+  { t: r => 'Leap onto the taxi', k: 'R', ok: (r, q) => r.touch > 0 && r.y < -.6 && r.x > 10 || r.x > 15 },
   { t: r => 'Shoot. It aims by itself', k: 'F', go: r => { r.gun = 'pistol'; r.ammo = 4; r.fHeld = 1 }, ok: (r, q) => r.gun !== 'pistol' || r.ammo < 4 },
   { t: r => 'Tap, tap, tap: small quick leaps', k: 'R', ok: (r, q) => q.hops >= 3 || r.x > 20 }
 ];
